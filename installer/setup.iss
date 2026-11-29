@@ -23,7 +23,7 @@
 AppId={{D3V0P5-T00L5-1N5T4LL3R-2026-V2}}
 AppName=DevOps Tools Installer
 AppVersion={#AppVersion}
-AppVerName=DevOps Tools Installer {#AppVersion}
+AppVerName=DevOps Tools Installer
 AppPublisher=NotHarshhaa
 AppPublisherURL=https://github.com/NotHarshhaa/DevOpsToolsInstaller
 AppSupportURL=https://github.com/NotHarshhaa/DevOpsToolsInstaller/issues
@@ -42,7 +42,6 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableWelcomePage=no
 DisableDirPage=no

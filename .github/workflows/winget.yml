@@ -65,3 +65,83 @@ jobs:
           installers-regex: 'DevOpsToolsInstaller_x64_Setup\.exe$'
           token: ${{ secrets.WINGET_TOKEN || secrets.GH_TOKEN }}
           release-tag: ${{ steps.resolve_tag.outputs.tag }}
+
+      - name: Sanitize WinGet PR Manifest (Ensure Scope: user & single installer)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN || secrets.GH_TOKEN }}
+        run: |
+          $ver = "${{ steps.resolve_tag.outputs.tag }}".TrimStart('v')
+          Write-Host "Verifying PR manifest consistency for version $ver..."
+          
+          # Find latest open PR for this package in microsoft/winget-pkgs
+          $prs = gh pr list --repo microsoft/winget-pkgs --author "${{ github.repository_owner }}" --state open --json number,headRefName,title | ConvertFrom-Json
+          $targetPr = $prs | Where-Object { $_.title -match "NotHarshhaa\.DevOpsToolsInstaller version $ver" } | Select-Object -First 1
+          
+          if (-not $targetPr) {
+            Write-Warning "No open PR found on microsoft/winget-pkgs for $ver to sanitize."
+            exit 0
+          }
+          
+          $branch = $targetPr.headRefName
+          $repoOwner = "${{ github.repository_owner }}"
+          $manifestPath = "manifests/n/NotHarshhaa/DevOpsToolsInstaller/$ver/NotHarshhaa.DevOpsToolsInstaller.installer.yaml"
+          
+          Write-Host "Checking installer manifest from fork branch '$branch' (PR #$($targetPr.number))..."
+          $fileJson = gh api "repos/$repoOwner/winget-pkgs/contents/$manifestPath?ref=$branch" | ConvertFrom-Json
+          $rawYaml = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($fileJson.content))
+          
+          # Check if Scope: user is missing or if dual-scope / double brace was generated
+          if ($rawYaml -match "Scope:\s*machine" -or -not ($rawYaml -match "(?m)^Scope:\s*user") -or $rawYaml -match "\}\}_is1") {
+            Write-Host "Detected dual-scope or missing root Scope in $manifestPath. Sanitizing manifest..."
+            
+            $shaMatch = [regex]::Match($rawYaml, 'InstallerSha256:\s*([A-Fa-f0-9]{64})')
+            $sha256 = if ($shaMatch.Success) { $shaMatch.Groups[1].Value } else { "" }
+            
+            $dateMatch = [regex]::Match($rawYaml, 'ReleaseDate:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})')
+            $releaseDate = if ($dateMatch.Success) { $dateMatch.Groups[1].Value } else { (Get-Date -Format "yyyy-MM-dd") }
+            
+            $sanitizedYaml = @"
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: NotHarshhaa.DevOpsToolsInstaller
+PackageVersion: $ver
+InstallerType: inno
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+ReleaseDate: $releaseDate
+AppsAndFeaturesEntries:
+  - DisplayName: DevOps Tools Installer
+    Publisher: NotHarshhaa
+    ProductCode: '{D3V0P5-T00L5-1N5T4LL3R-2026-V2}_is1'
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/NotHarshhaa/DevOpsToolsInstaller/releases/download/v$ver/DevOpsToolsInstaller_x64_Setup.exe
+    InstallerSha256: $sha256
+ManifestType: installer
+ManifestVersion: 1.28.0
+"@
+            
+            $base64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($sanitizedYaml))
+            $updateBody = @{
+              message = "fix(winget): sanitize installer manifest (restore Scope: user, clean ProductCode)"
+              content = $base64
+              sha = $fileJson.sha
+              branch = $branch
+            } | ConvertTo-Json
+            
+            $tmp = [System.IO.Path]::GetTempFileName()
+            [System.IO.File]::WriteAllText($tmp, $updateBody)
+            try {
+              gh api --method PUT "repos/$repoOwner/winget-pkgs/contents/$manifestPath" --input $tmp | Out-Null
+              Write-Host "Successfully sanitized and pushed Scope: user manifest to PR #$($targetPr.number)!" -ForegroundColor Green
+            } finally {
+              Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+            }
+          } else {
+            Write-Host "Installer manifest already has valid root Scope: user. No sanitization required." -ForegroundColor Green
+          }
