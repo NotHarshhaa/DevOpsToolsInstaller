@@ -134,14 +134,13 @@
             <!-- ═══════════════════════════════════════════════ -->
             <!--  LOG LIST (VIRTUALIZED)                         -->
             <!-- ═══════════════════════════════════════════════ -->
-            <ListView x:Name="LogListView"
-                      Grid.Row="2"
-                      ItemsSource="{x:Bind ViewModel.FilteredEntries, Mode=OneWay}"
-                      SelectionMode="None"
-                      IsItemClickEnabled="False"
-                      Padding="12,0,12,8"
-                      Background="{ThemeResource LayerFillColorAltBrush}"
-                      AutomationProperties.Name="Live log event list">
+            <Grid Grid.Row="2" Background="{ThemeResource LayerFillColorAltBrush}">
+                <ListView x:Name="LogListView"
+                          ItemsSource="{x:Bind ViewModel.FilteredEntries, Mode=OneWay}"
+                          SelectionMode="None"
+                          IsItemClickEnabled="False"
+                          Padding="12,0,12,8"
+                          AutomationProperties.Name="Live log event list">
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
                         <ItemsStackPanel />
@@ -228,6 +227,19 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="6"
+                            Visibility="{x:Bind ViewModel.HasNoFilteredEntries, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE756;" FontSize="22"
+                              Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                              HorizontalAlignment="Center" />
+                    <TextBlock Text="No log events match the active filter."
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

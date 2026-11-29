@@ -33,8 +33,13 @@ public sealed partial class AboutPage : Page
         PathStatusBadgeText.Text = isPathConfigured ? "Configured in User PATH" : "Not yet added to PATH";
         if (isPathConfigured)
         {
-            PathStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            PathStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            PathStatusBadge.Background = Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            PathStatusBadgeText.Foreground = Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
+        }
+        else
+        {
+            PathStatusBadge.Background = Helpers.ThemeBrushHelper.GetBrush("CustomNeutralBadgeBackgroundBrush");
+            PathStatusBadgeText.Foreground = Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
         }
     }
 
@@ -82,7 +87,7 @@ public sealed partial class AboutPage : Page
             $"Operating System: {GetFriendlyOsVersion()} ({System.Runtime.InteropServices.RuntimeInformation.OSDescription})\n" +
             $"Architecture: {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
             $"Runtime: {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}\n" +
-            $"Windows App SDK: 1.6 / WinUI 3\n" +
+            $"Windows App SDK: 2.5 / WinUI 3\n" +
             $"Bin Path: {Services.ArtifactService.BinFolder}\n" +
             $"Downloads Path: {Services.DownloadService.DefaultDownloadsFolder}\n" +
             $"User PATH Configured: {Services.SettingsService.IsFolderOnUserPath(Services.ArtifactService.BinFolder)}";

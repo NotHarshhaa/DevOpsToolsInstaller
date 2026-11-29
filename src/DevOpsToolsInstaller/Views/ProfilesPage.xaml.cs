@@ -690,11 +690,21 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
                 foreach (var tool in toInstall.Where(t => t.Status == ToolStatus.Downloaded))
                 {
                     var res = ArtifactService.Perform(tool, dlFolder);
-                    if (res.Success) installed++;
-                    tool.IsInstalled = res.Success;
+                    if (res.Success)
+                    {
+                        installed++;
+                        dispatcher.TryEnqueue(() => tool.IsInstalled = true);
+                    }
+                    else
+                    {
+                        ActivityLogService.Warn(tool.Name, res.Message);
+                    }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                ActivityLogService.Error(label, $"Install failed: {ex.Message}");
+            }
 
             dispatcher.TryEnqueue(() =>
             {
@@ -930,21 +940,33 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             MigrationProgress.Value = pct;
         });
 
-        var res = await NewPcMigrationService.ApplyBundleAsync(
-            _selectedMigrationBundle,
-            mw.Tools,
-            options,
-            prog,
-            msg => MigrationProgressStatus.Text = msg);
+        try
+        {
+            var res = await NewPcMigrationService.ApplyBundleAsync(
+                _selectedMigrationBundle,
+                mw.Tools,
+                options,
+                prog,
+                msg => _ = DispatcherQueue.TryEnqueue(() => MigrationProgressStatus.Text = msg));
 
-        MigrationProgress.Visibility = Visibility.Collapsed;
-        MigrationProgressStatus.Visibility = Visibility.Collapsed;
-        BrowseMigrationBtn.IsEnabled = true;
-        ApplyMigrationBtn.IsEnabled = true;
-
-        NoticeInfoBar.IsOpen = true;
-        NoticeInfoBar.Severity = res.Success ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
-        NoticeInfoBar.Title = "Migration Restore Complete";
-        NoticeInfoBar.Message = $"{res.ToolsInstalled} tools installed, {res.ConfigsRestored} configs restored, {res.ExtensionsInstalled} VS Code extensions added.";
+            NoticeInfoBar.IsOpen = true;
+            NoticeInfoBar.Severity = res.Success ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
+            NoticeInfoBar.Title = "Migration Restore Complete";
+            NoticeInfoBar.Message = $"{res.ToolsInstalled} tools installed, {res.ConfigsRestored} configs restored, {res.ExtensionsInstalled} VS Code extensions added.";
+        }
+        catch (Exception ex)
+        {
+            NoticeInfoBar.IsOpen = true;
+            NoticeInfoBar.Severity = InfoBarSeverity.Error;
+            NoticeInfoBar.Title = "Migration Restore Failed";
+            NoticeInfoBar.Message = ex.Message;
+        }
+        finally
+        {
+            MigrationProgress.Visibility = Visibility.Collapsed;
+            MigrationProgressStatus.Visibility = Visibility.Collapsed;
+            BrowseMigrationBtn.IsEnabled = true;
+            ApplyMigrationBtn.IsEnabled = true;
+        }
     }
 }

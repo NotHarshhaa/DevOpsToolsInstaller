@@ -37,6 +37,10 @@
             <SolidColorBrush x:Key="CustomWarningBadgeBorderBrush" Color="#5A3F13" />
             <SolidColorBrush x:Key="CustomWarningBadgeTextBrush" Color="#FBBF24" />
 
+            <SolidColorBrush x:Key="CustomCriticalBadgeBackgroundBrush" Color="#35161B" />
+            <SolidColorBrush x:Key="CustomCriticalBadgeBorderBrush" Color="#6E2832" />
+            <SolidColorBrush x:Key="CustomCriticalBadgeTextBrush" Color="#F87171" />
+
             <SolidColorBrush x:Key="CustomPurpleBadgeBackgroundBrush" Color="#251838" />
             <SolidColorBrush x:Key="CustomPurpleBadgeBorderBrush" Color="#462B6D" />
             <SolidColorBrush x:Key="CustomPurpleBadgeTextBrush" Color="#C084FC" />
@@ -111,6 +115,10 @@
             <SolidColorBrush x:Key="CustomWarningBadgeBackgroundBrush" Color="#FFFBEB" />
             <SolidColorBrush x:Key="CustomWarningBadgeBorderBrush" Color="#FDE68A" />
             <SolidColorBrush x:Key="CustomWarningBadgeTextBrush" Color="#B45309" />
+
+            <SolidColorBrush x:Key="CustomCriticalBadgeBackgroundBrush" Color="#FEF2F2" />
+            <SolidColorBrush x:Key="CustomCriticalBadgeBorderBrush" Color="#FECACA" />
+            <SolidColorBrush x:Key="CustomCriticalBadgeTextBrush" Color="#B91C1C" />
 
             <SolidColorBrush x:Key="CustomPurpleBadgeBackgroundBrush" Color="#FAF5FF" />
             <SolidColorBrush x:Key="CustomPurpleBadgeBorderBrush" Color="#E9D5FF" />
@@ -371,6 +379,15 @@
     <Style x:Key="WarningBadgeStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource CustomWarningBadgeBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CustomWarningBadgeBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="CriticalBadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CustomCriticalBadgeBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CustomCriticalBadgeBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="7,2" />

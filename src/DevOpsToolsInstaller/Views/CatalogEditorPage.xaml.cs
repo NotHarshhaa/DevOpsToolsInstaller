@@ -110,7 +110,13 @@ public sealed partial class CatalogEditorPage : Page, IRefreshablePage
             return;
         }
 
+        var previousId = _editingId;
         CustomCatalogService.Save(tool);
+        if (!string.IsNullOrWhiteSpace(previousId) &&
+            !string.Equals(previousId, tool.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            CustomCatalogService.Delete(previousId);
+        }
         _editingId = tool.Id;
         DeleteButton.IsEnabled = true;
         RefreshList();

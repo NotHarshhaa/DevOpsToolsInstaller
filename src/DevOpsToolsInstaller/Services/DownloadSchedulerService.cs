@@ -44,10 +44,13 @@ public sealed class DownloadSchedulerService : IDisposable
 
         if (tool.IsDownloadedOrInstalled || tool.Status == ToolStatus.Downloading) return;
 
-        if (!mw.DownloadQueue.Contains(tool))
+        UiDispatcher.Run(() =>
         {
-            mw.DownloadQueue.Add(tool);
-        }
+            if (!mw.DownloadQueue.Contains(tool))
+            {
+                mw.DownloadQueue.Add(tool);
+            }
+        });
 
         if (IsOffPeakActive)
         {
@@ -122,14 +125,7 @@ public sealed class DownloadSchedulerService : IDisposable
         bool canRun = bypassWindowCheck || SettingsService.IsWithinScheduleWindow();
         if (!canRun) return;
 
-        List<ToolDefinition> scheduledTools;
-        lock (mw.DownloadQueue)
-        {
-            scheduledTools = mw.DownloadQueue
-                .Where(t => t.Status == ToolStatus.Scheduled)
-                .ToList();
-        }
-
+        var scheduledTools = await SnapshotQueueAsync(mw, t => t.Status == ToolStatus.Scheduled);
         if (scheduledTools.Count == 0) return;
 
         var dlFolder = DownloadService.DefaultDownloadsFolder;
@@ -153,20 +149,10 @@ public sealed class DownloadSchedulerService : IDisposable
         if (!SettingsService.IsWithinScheduleWindow()) return;
 
         var cutoff = DateTime.Now.AddMinutes(-Math.Max(1, SettingsService.AutoRetryIntervalMinutes));
-        var toRetry = new List<ToolDefinition>();
-
-        lock (mw.DownloadQueue)
-        {
-            foreach (var tool in mw.DownloadQueue)
-            {
-                if (tool.Status == ToolStatus.Failed &&
-                    _failedTimestamps.TryGetValue(tool.Id, out var failedAt) &&
-                    failedAt <= cutoff)
-                {
-                    toRetry.Add(tool);
-                }
-            }
-        }
+        var toRetry = await SnapshotQueueAsync(mw, tool =>
+            tool.Status == ToolStatus.Failed &&
+            _failedTimestamps.TryGetValue(tool.Id, out var failedAt) &&
+            failedAt <= cutoff);
 
         if (toRetry.Count == 0) return;
 
@@ -185,6 +171,32 @@ public sealed class DownloadSchedulerService : IDisposable
         {
             ActivityLogService.Error("AutoRetry", $"Auto-retry batch encountered error: {ex.Message}");
         }
+    }
+
+    private static Task<List<ToolDefinition>> SnapshotQueueAsync(MainWindow mw, Func<ToolDefinition, bool> predicate)
+    {
+        if (UiDispatcher.Queue is null)
+        {
+            return Task.FromResult(new List<ToolDefinition>());
+        }
+
+        var tcs = new TaskCompletionSource<List<ToolDefinition>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!UiDispatcher.Queue.TryEnqueue(() =>
+        {
+            try
+            {
+                tcs.TrySetResult(mw.DownloadQueue.Where(predicate).ToList());
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        }))
+        {
+            tcs.TrySetResult(new List<ToolDefinition>());
+        }
+
+        return tcs.Task;
     }
 
     public void Dispose()

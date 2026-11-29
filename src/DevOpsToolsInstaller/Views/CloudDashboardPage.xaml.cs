@@ -68,15 +68,19 @@ public sealed partial class CloudDashboardPage : Page, IRefreshablePage
             var state = await CloudConnectionsService.ScanAllAsync();
             _currentState = state;
 
+            var configuredBrush = Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
+            var mutedBrush = Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
+            var cautionBrush = Helpers.ThemeBrushHelper.GetBrush("SystemFillColorCautionBrush");
+
             // 1. Kubernetes
             if (state.Kube.HasKubeConfig)
             {
                 KubeStatusSubtitle.Text = $"{state.Kube.Contexts.Count} context(s) configured in ~/.kube/config";
-                KubeActiveBadgeText.Text = string.IsNullOrWhiteSpace(state.Kube.ActiveContextName)
-                    ? "No Active Context"
-                    : state.Kube.ActiveContextName;
+                bool hasCtx = !string.IsNullOrWhiteSpace(state.Kube.ActiveContextName);
+                KubeActiveBadgeText.Text = hasCtx ? state.Kube.ActiveContextName : "No Active Context";
+                KubeActiveBadgeText.Foreground = hasCtx ? configuredBrush : cautionBrush;
 
-                KubeActiveContextText.Text = string.IsNullOrWhiteSpace(state.Kube.ActiveContextName) ? "None" : state.Kube.ActiveContextName;
+                KubeActiveContextText.Text = hasCtx ? state.Kube.ActiveContextName : "None";
                 KubeClusterText.Text = string.IsNullOrWhiteSpace(state.Kube.ActiveCluster) ? "—" : state.Kube.ActiveCluster;
                 KubeNamespaceText.Text = string.IsNullOrWhiteSpace(state.Kube.ActiveNamespace) ? "default" : state.Kube.ActiveNamespace;
 
@@ -87,6 +91,7 @@ public sealed partial class CloudDashboardPage : Page, IRefreshablePage
             {
                 KubeStatusSubtitle.Text = "No kubeconfig found at ~/.kube/config. Install kubectl or configure your cluster.";
                 KubeActiveBadgeText.Text = "Not configured";
+                KubeActiveBadgeText.Foreground = mutedBrush;
                 KubeActiveContextText.Text = "None";
                 KubeClusterText.Text = "—";
                 KubeNamespaceText.Text = "—";
@@ -95,18 +100,22 @@ public sealed partial class CloudDashboardPage : Page, IRefreshablePage
 
             // 2. AWS
             AwsStatusBadge.Text = state.Aws.StatusBadge;
+            AwsStatusBadge.Foreground = !string.IsNullOrWhiteSpace(state.Aws.Region) || !string.IsNullOrWhiteSpace(state.Aws.AccountSummary)
+                ? configuredBrush : mutedBrush;
             AwsProfileText.Text = state.Aws.ActiveProfile;
             AwsRegionText.Text = string.IsNullOrWhiteSpace(state.Aws.Region) ? "Not set" : state.Aws.Region;
             AwsAccountSummaryText.Text = string.IsNullOrWhiteSpace(state.Aws.AccountSummary) ? "No active keys" : state.Aws.AccountSummary;
 
             // 3. Azure
             AzureStatusBadge.Text = state.Azure.StatusBadge;
+            AzureStatusBadge.Foreground = !string.IsNullOrWhiteSpace(state.Azure.UserAccount) ? configuredBrush : mutedBrush;
             AzureAccountText.Text = string.IsNullOrWhiteSpace(state.Azure.UserAccount) ? "Not logged in" : state.Azure.UserAccount;
             AzureSubscriptionText.Text = string.IsNullOrWhiteSpace(state.Azure.SubscriptionName) ? "None" : state.Azure.SubscriptionName;
             AzureEnvText.Text = state.Azure.EnvironmentName;
 
             // 4. GCP
             GcpStatusBadge.Text = state.Gcp.StatusBadge;
+            GcpStatusBadge.Foreground = !string.IsNullOrWhiteSpace(state.Gcp.AccountEmail) ? configuredBrush : mutedBrush;
             GcpAccountText.Text = string.IsNullOrWhiteSpace(state.Gcp.AccountEmail) ? "Not logged in" : state.Gcp.AccountEmail;
             GcpProjectText.Text = string.IsNullOrWhiteSpace(state.Gcp.ProjectId) ? "No active project" : state.Gcp.ProjectId;
             GcpZoneText.Text = string.IsNullOrWhiteSpace(state.Gcp.DefaultZone) ? (string.IsNullOrWhiteSpace(state.Gcp.DefaultRegion) ? "Not set" : state.Gcp.DefaultRegion) : state.Gcp.DefaultZone;

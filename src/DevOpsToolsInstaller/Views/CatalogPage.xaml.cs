@@ -73,9 +73,11 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     private readonly HashSet<ToolDefinition> _hookedTools = new();
 
     private bool _busy;
+    private int _activeSingleDownloads;
     private bool _hooked;
     private CancellationTokenSource? _downloadCts;
     private string _selectedCategory = "All";
+    private string _categorySignature = string.Empty;
     private string _sortMode = "category"; // az, za, category, kind, downloaded, favorites
     private string _statusFilter = "all";  // all, not_installed, installed, updates, favorites
     private string _density = "cards";     // cards, list
@@ -134,6 +136,8 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             }
         }
 
+        EnsureCategoryChipsUpToDate();
+
         if (!string.IsNullOrWhiteSpace(mw.PendingCatalogSearchQuery))
         {
             var query = mw.PendingCatalogSearchQuery;
@@ -190,6 +194,8 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     {
         // The page is cached by the Frame, so unhook the long-lived catalog
         // subscriptions here to avoid leaking handlers across navigations.
+        _searchDebounceTimer?.Stop();
+
         var mw = App.MainWindowInstance;
         if (mw is not null)
         {
@@ -434,6 +440,22 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     }
 
     // ── Category chips ───────────────────────────────────────────────────
+
+    private void EnsureCategoryChipsUpToDate()
+    {
+        var mw = App.MainWindowInstance;
+        if (mw is null) return;
+
+        var sig = string.Join("|", mw.Tools
+            .Select(t => t.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c, StringComparer.OrdinalIgnoreCase));
+
+        if (string.Equals(sig, _categorySignature, StringComparison.Ordinal)) return;
+        _categorySignature = sig;
+        BuildCategoryChips();
+    }
 
     private void BuildCategoryChips()
     {
@@ -1187,14 +1209,18 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            _searchDebounceTimer?.Stop();
-            _searchDebounceTimer = DispatcherQueue.CreateTimer();
-            _searchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
-            _searchDebounceTimer.Tick += (s, e) =>
+            if (_searchDebounceTimer is null)
             {
-                _searchDebounceTimer?.Stop();
-                ApplyFilter();
-            };
+                _searchDebounceTimer = DispatcherQueue.CreateTimer();
+                _searchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
+                _searchDebounceTimer.Tick += (s, e) =>
+                {
+                    _searchDebounceTimer.Stop();
+                    ApplyFilter();
+                };
+            }
+
+            _searchDebounceTimer.Stop();
             _searchDebounceTimer.Start();
         }
     }
@@ -1553,7 +1579,8 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             var clean = v.Trim().TrimStart('v', 'V');
             if (clean.EndsWith("(Latest)")) clean = clean.Replace("(Latest)", "").Trim();
 
-            previewBox.Text = $"Target version: v{clean}\nFile: {tool.FileName}";
+            var targetFile = tool.PreviewFileNameForVersion(clean);
+            previewBox.Text = $"Target version: v{clean}\nFile: {targetFile}";
         }
 
         combo.SelectionChanged += (s, ev) =>
@@ -1625,8 +1652,10 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         };
         var ghReleasesByVersion = new Dictionary<string, ToolReleaseVersion>(StringComparer.OrdinalIgnoreCase);
 
+        CancellationTokenSource? ghCts = null;
         if (canFetchLive)
         {
+            ghCts = new CancellationTokenSource();
             panel.Children.Add(new TextBlock
             {
                 Text = "Recent releases (last 5, fetched live):",
@@ -1636,11 +1665,10 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             panel.Children.Add(ghCombo);
             panel.Children.Add(ghStatus);
 
-            _ = LoadGitHubReleasesAsync(tool, ghCombo, ghStatus, ghReleasesByVersion, customBox, UpdatePreview)
+            _ = LoadGitHubReleasesAsync(tool, ghCombo, ghStatus, ghReleasesByVersion, customBox, UpdatePreview, ghCts.Token)
                 .ContinueWith(t =>
                 {
-                    // A throw here would be an unobserved task exception and the
-                    // combo would sit on "Fetching…" forever.
+                    if (t.IsCanceled) return;
                     _ = DispatcherQueue.TryEnqueue(() =>
                         ghStatus.Text = "Couldn't fetch recent GitHub releases — use the catalog versions or enter a version manually.");
                 }, TaskContinuationOptions.OnlyOnFaulted);
@@ -1661,7 +1689,16 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        var result = await dialog.ShowAsync();
+        ContentDialogResult result;
+        try
+        {
+            result = await dialog.ShowAsync();
+        }
+        finally
+        {
+            ghCts?.Cancel();
+            ghCts?.Dispose();
+        }
         if (result == ContentDialogResult.Primary)
         {
             var chosen = customBox.Text.Trim();
@@ -1726,9 +1763,11 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         TextBlock ghStatus,
         Dictionary<string, ToolReleaseVersion> ghReleasesByVersion,
         TextBox customBox,
-        Action<string> updatePreview)
+        Action<string> updatePreview,
+        CancellationToken ct = default)
     {
         var releases = await ToolVersionHistoryService.GetRecentReleasesAsync(tool.Id, tool.DownloadUrl);
+        if (ct.IsCancellationRequested) return;
         if (releases is null || releases.Count == 0)
         {
             ghStatus.Text = "Couldn't fetch recent GitHub releases — use the catalog versions or enter a version manually.";
@@ -1817,13 +1856,20 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     private async Task RunSingleToolAsync(ToolDefinition tool, bool installAfter)
     {
         var mw = App.MainWindowInstance;
-        if (mw is null || _busy) return;
+        if (mw is null) return;
 
         if (tool.IsDownloadedOrInstalled || tool.Status == ToolStatus.Downloading) return;
 
-        _downloadCts = new CancellationTokenSource();
+        if (_downloadCts is null || _downloadCts.IsCancellationRequested)
+        {
+            _downloadCts?.Dispose();
+            _downloadCts = new CancellationTokenSource();
+        }
+        var token = _downloadCts.Token;
+
+        _activeSingleDownloads++;
         CancelButton.Visibility = Visibility.Visible;
-        SetBusy(true, $"Installing {tool.Name}...");
+        StatusText.Text = $"Installing {tool.Name}...";
 
         if (!mw.DownloadQueue.Contains(tool))
             mw.DownloadQueue.Add(tool);
@@ -1831,7 +1877,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         try
         {
             var dlFolder = DownloadService.DefaultDownloadsFolder;
-            await mw.DownloadSvc.DownloadBatchAsync(new[] { tool }, dlFolder, maxConcurrency: 1, ct: _downloadCts.Token);
+            await mw.DownloadSvc.DownloadBatchAsync(new[] { tool }, dlFolder, maxConcurrency: 1, ct: token);
 
             if (tool.Status == ToolStatus.Downloaded)
             {
@@ -1869,10 +1915,14 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         }
         finally
         {
-            CancelButton.Visibility = Visibility.Collapsed;
-            _downloadCts?.Dispose();
-            _downloadCts = null;
-            SetBusy(false);
+            _activeSingleDownloads = Math.Max(0, _activeSingleDownloads - 1);
+            if (_activeSingleDownloads == 0 && !_busy)
+            {
+                CancelButton.Visibility = Visibility.Collapsed;
+                _downloadCts?.Dispose();
+                _downloadCts = null;
+            }
+            if (_detailTool == tool) RefreshDetailPane();
         }
     }
 

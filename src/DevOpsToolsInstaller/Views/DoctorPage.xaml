@@ -72,7 +72,7 @@
                         </VisualStateManager.VisualStateGroups>
 
                         <!-- Left: Metrics & Status -->
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <appControls:WrapPanel Grid.Column="0" HorizontalSpacing="10" VerticalSpacing="8" VerticalAlignment="Center">
                             <!-- Health Score Badge -->
                             <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -131,7 +131,7 @@
                                            FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
-                        </StackPanel>
+                        </appControls:WrapPanel>
 
                         <!-- Right: Action Buttons -->
                         <StackPanel Grid.Row="0" Grid.Column="1" x:Name="DoctorSummaryActions"

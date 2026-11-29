@@ -106,7 +106,7 @@
                                 <Rectangle>
                                     <Rectangle.Fill>
                                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                            <GradientStop Color="{ThemeResource SolidBackgroundFillColorBase}" Offset="0.0" />
+                                            <GradientStop x:Name="HeroFadeStop" Color="{ThemeResource SolidBackgroundFillColorBase}" Offset="0.0" />
                                             <GradientStop Color="Transparent" Offset="0.45" />
                                             <GradientStop Color="Transparent" Offset="1.0" />
                                         </LinearGradientBrush>
@@ -144,7 +144,7 @@
                                            TextWrapping="Wrap" />
 
                                 <!-- Bottom row: Primary and Secondary CTAs -->
-                                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,2,0,0">
+                                <appControls:WrapPanel Grid.Row="2" HorizontalSpacing="10" VerticalSpacing="8" Margin="0,2,0,0">
                                     <Button x:Name="HeroBrowseCatalogButton"
                                             Style="{StaticResource AccentButtonStyle}"
                                             Click="BrowseCatalog_Click"
@@ -186,7 +186,7 @@
                                             <TextBlock Text="Cloud &amp; Contexts" FontWeight="SemiBold" FontSize="13" />
                                         </StackPanel>
                                     </Button>
-                                </StackPanel>
+                                </appControls:WrapPanel>
 
                                 <!-- Next best action: one concrete thing to do right now, so the
                                      banner carries signal instead of dead space. -->

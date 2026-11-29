@@ -169,11 +169,12 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             await mw.EnsureCatalogLoadedAsync();
 
             var dlFolder = DownloadService.DefaultDownloadsFolder;
+            var toolsSnapshot = mw.Tools.ToList();
 
             var detected = await Task.Run(() =>
             {
                 var results = new List<InstalledScanRow>();
-                foreach (var tool in mw.Tools)
+                foreach (var tool in toolsSnapshot)
                 {
                     if (!UninstallService.IsInstalled(tool, dlFolder)) continue;
 
@@ -190,6 +191,15 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 }
                 return results;
             });
+
+        var detectedSet = detected.Select(r => r.Tool).ToHashSet();
+        foreach (var missing in toolsSnapshot)
+        {
+            if (!detectedSet.Contains(missing) && missing.IsInstalled)
+            {
+                missing.IsInstalled = false;
+            }
+        }
 
         _allInstalledTools = new List<ToolDefinition>(detected.Count);
         foreach (var row in detected)
@@ -817,6 +827,9 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         try
         {
             var dlFolder = DownloadService.DefaultDownloadsFolder;
+            // Drop any previously cached artifact with a fixed filename (e.g. kubectl.exe)
+            // so the downloader fetches the new release rather than re-installing the old file.
+            DownloadService.DiscardDownloadedArtifact(tool, dlFolder);
             await mw.DownloadSvc.DownloadAsync(tool, dlFolder);
 
             if (tool.Status != ToolStatus.Downloaded)
@@ -1042,29 +1055,49 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         int healthyCount = 0;
         ResetLatencySamples();
 
-        foreach (var tool in _allInstalledTools)
+        var targets = _allInstalledTools.ToList();
+        using var gate = new System.Threading.SemaphoreSlim(4, 4);
+        var resultsLock = new object();
+
+        await Task.WhenAll(targets.Select(async tool =>
         {
-            tool.HealthStatus = "Testing…";
-            var result = await CliHealthService.ProbeToolAsync(tool);
-            tool.HealthStatus = result.Success ? "Healthy" : "Failed";
-            tool.HealthOutput = result.RawOutput;
-            if (result.Success)
+            await gate.WaitAsync();
+            try
             {
-                healthyCount++;
-                _latencyNames.Add(tool.Name);
-                _latencyValuesMs.Add(result.ElapsedMilliseconds);
-                if (!string.IsNullOrWhiteSpace(result.DetectedVersion))
+                _ = DispatcherQueue.TryEnqueue(() => tool.HealthStatus = "Testing…");
+                var result = await CliHealthService.ProbeToolAsync(tool);
+
+                _ = DispatcherQueue.TryEnqueue(() =>
                 {
-                    tool.DetectedVersion = result.DetectedVersion;
+                    tool.HealthStatus = result.Success ? "Healthy" : "Failed";
+                    tool.HealthOutput = result.RawOutput;
+                    if (result.Success && !string.IsNullOrWhiteSpace(result.DetectedVersion))
+                    {
+                        tool.DetectedVersion = result.DetectedVersion;
+                    }
+                });
+
+                if (result.Success)
+                {
+                    lock (resultsLock)
+                    {
+                        healthyCount++;
+                        _latencyNames.Add(tool.Name);
+                        _latencyValuesMs.Add(result.ElapsedMilliseconds);
+                    }
                 }
             }
-        }
+            finally
+            {
+                gate.Release();
+            }
+        }));
 
         // Latency chart: successful probes only; empty state when none ran.
         RenderLatencyChart(_latencyNames.ToArray(), _latencyValuesMs.ToArray());
         ApplyFilter();
 
-        StatusText.Text = $"Health check complete: {healthyCount}/{_allInstalledTools.Count} CLIs healthy.";
+        StatusText.Text = $"Health check complete: {healthyCount}/{targets.Count} CLIs healthy.";
     }
 
     private async void ShellCompletion_Click(object sender, RoutedEventArgs e)
@@ -1222,7 +1255,8 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
             return;
 
-        var result = UninstallService.Uninstall(tool, dlFolder, removeDownload: false);
+        StatusText.Text = $"Removing {tool.Name}…";
+        var result = await Task.Run(() => UninstallService.Uninstall(tool, dlFolder, removeDownload: false));
         StatusText.Text = result.Message;
 
         if (result.Success)
@@ -1230,6 +1264,14 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             tool.IsInstalled = false;
             // Re-scan to refresh the list
             await ScanInstalledToolsAsync();
+        }
+    }
+
+    private void ToolLogo_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+    {
+        if (sender is Image img)
+        {
+            img.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -1271,9 +1313,12 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         var removed = 0;
         var failures = new List<string>();
 
-        foreach (var tool in targets)
+        StatusText.Text = $"Removing {targets.Count} tool(s)…";
+        var outcomes = await Task.Run(() =>
+            targets.Select(tool => (tool, result: UninstallService.Uninstall(tool, dlFolder, removeDownload: false))).ToList());
+
+        foreach (var (tool, result) in outcomes)
         {
-            var result = UninstallService.Uninstall(tool, dlFolder, removeDownload: false);
             if (result.Success)
             {
                 tool.IsInstalled = false;

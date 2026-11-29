@@ -190,6 +190,7 @@ public sealed partial class SettingsPage : Page
 
     private void BandwidthLimitComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_suppressSettingsEvents) return;
         if (BandwidthLimitComboBox.SelectedItem is ComboBoxItem item &&
             item.Tag is string tag &&
             int.TryParse(tag, out var limit) &&

@@ -398,6 +398,7 @@
                                                               Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                                     <Image Width="26" Height="26" Stretch="Uniform"
                                                            Source="{Binding LogoUrl, Converter={StaticResource StringToImageSourceConverter}}"
+                                                           ImageFailed="ToolLogo_ImageFailed"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Grid>
                                             </Border>

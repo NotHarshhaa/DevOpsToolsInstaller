@@ -21,6 +21,8 @@ public sealed partial class LogDrawerControl : UserControl
     private bool _isResizing;
     private double _startPointerY;
     private double _startHeight;
+    private Storyboard? _activeStoryboard;
+    private bool _isSubscribed;
 
     public LogDrawerControl()
     {
@@ -34,7 +36,12 @@ public sealed partial class LogDrawerControl : UserControl
 
     private void LogDrawerControl_Loaded(object sender, RoutedEventArgs e)
     {
-        ViewModel.Initialize();
+        if (!_isSubscribed)
+        {
+            _isSubscribed = true;
+            ViewModel.Initialize();
+            ActualThemeChanged += LogDrawerControl_ActualThemeChanged;
+        }
 
         // Restore filter selection from settings
         var savedFilter = SettingsService.LogDrawerLevelFilter;
@@ -63,7 +70,19 @@ public sealed partial class LogDrawerControl : UserControl
 
     private void LogDrawerControl_Unloaded(object sender, RoutedEventArgs e)
     {
-        ViewModel.Teardown();
+        if (_isSubscribed)
+        {
+            _isSubscribed = false;
+            ActualThemeChanged -= LogDrawerControl_ActualThemeChanged;
+            ViewModel.Teardown();
+        }
+        _activeStoryboard?.Stop();
+        _activeStoryboard = null;
+    }
+
+    private void LogDrawerControl_ActualThemeChanged(FrameworkElement sender, object args)
+    {
+        ViewModel.RefreshThemeBrushes();
     }
 
     public void Open(bool animate = true)
@@ -73,8 +92,11 @@ public sealed partial class LogDrawerControl : UserControl
         SettingsService.LogDrawerIsOpen = true;
         SettingsService.SaveSettings();
 
+        _activeStoryboard?.Stop();
+        _activeStoryboard = null;
+
         double targetHeight = SettingsService.LogDrawerHeight >= 120.0
-            ? SettingsService.LogDrawerHeight
+            ? Math.Clamp(SettingsService.LogDrawerHeight, 120.0, 650.0)
             : 260.0;
 
         Visibility = Visibility.Visible;
@@ -89,7 +111,7 @@ public sealed partial class LogDrawerControl : UserControl
 
         var anim = new DoubleAnimation
         {
-            From = 0,
+            From = ActualHeight,
             To = targetHeight,
             Duration = TimeSpan.FromMilliseconds(220),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -98,8 +120,11 @@ public sealed partial class LogDrawerControl : UserControl
         Storyboard.SetTargetProperty(anim, "Height");
         var sb = new Storyboard();
         sb.Children.Add(anim);
+        _activeStoryboard = sb;
         sb.Completed += (s, ev) =>
         {
+            if (!IsOpen || !ReferenceEquals(_activeStoryboard, sb)) return;
+            _activeStoryboard = null;
             Height = targetHeight;
             OpenStateChanged?.Invoke(true);
             ScrollToBottom();
@@ -113,6 +138,9 @@ public sealed partial class LogDrawerControl : UserControl
         IsOpen = false;
         SettingsService.LogDrawerIsOpen = false;
         SettingsService.SaveSettings();
+
+        _activeStoryboard?.Stop();
+        _activeStoryboard = null;
 
         if (!animate || !AnimationSettingsHelper.AnimationsEnabled)
         {
@@ -133,8 +161,11 @@ public sealed partial class LogDrawerControl : UserControl
         Storyboard.SetTargetProperty(anim, "Height");
         var sb = new Storyboard();
         sb.Children.Add(anim);
+        _activeStoryboard = sb;
         sb.Completed += (s, ev) =>
         {
+            if (IsOpen || !ReferenceEquals(_activeStoryboard, sb)) return;
+            _activeStoryboard = null;
             Height = 0;
             Visibility = Visibility.Collapsed;
             OpenStateChanged?.Invoke(false);
@@ -215,8 +246,7 @@ public sealed partial class LogDrawerControl : UserControl
         {
             _isResizing = false;
             ResizeGrip.ReleasePointerCapture(e.Pointer);
-            SettingsService.LogDrawerHeight = Height;
-            SettingsService.SaveSettings();
+            PersistDrawerHeight();
             try { ProtectedCursor = null; } catch { }
             e.Handled = true;
         }
@@ -224,10 +254,22 @@ public sealed partial class LogDrawerControl : UserControl
 
     private void ResizeGrip_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
+        var wasResizing = _isResizing;
         _isResizing = false;
         try { ProtectedCursor = null; } catch { }
-        SettingsService.LogDrawerHeight = Height;
-        SettingsService.SaveSettings();
+        if (wasResizing)
+        {
+            PersistDrawerHeight();
+        }
+    }
+
+    private void PersistDrawerHeight()
+    {
+        if (!double.IsNaN(Height) && Height >= 120.0)
+        {
+            SettingsService.LogDrawerHeight = Math.Clamp(Height, 120.0, 650.0);
+            SettingsService.SaveSettings();
+        }
     }
 
     // ── Toolbar Actions ──────────────────────────────────────────────────

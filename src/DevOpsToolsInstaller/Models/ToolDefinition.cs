@@ -784,6 +784,9 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     public bool IsScheduled => Status == ToolStatus.Scheduled;
 
     [JsonIgnore]
+    public bool IsFailed => Status == ToolStatus.Failed;
+
+    [JsonIgnore]
     public string ActionStatusText => IsDownloadedOrInstalled ? "Installed" : "Install";
 
     [JsonIgnore]
@@ -841,6 +844,32 @@ public sealed class ToolDefinition : INotifyPropertyChanged
             }
             return list;
         }
+    }
+
+    /// <summary>
+    /// Computes the expected download filename for a target version without mutating state.
+    /// </summary>
+    public string PreviewFileNameForVersion(string newVersion)
+    {
+        if (string.IsNullOrWhiteSpace(newVersion)) return FileName;
+
+        var cleanTarget = newVersion.Trim().TrimStart('v', 'V');
+        var origVersion = (_originalVersion ?? Version).Trim().TrimStart('v', 'V');
+        var origFileName = _originalFileName ?? FileName;
+
+        if (string.Equals(cleanTarget, origVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            return origFileName;
+        }
+        if (!string.IsNullOrWhiteSpace(FileNameTemplate))
+        {
+            return FileNameTemplate.Replace("{version}", cleanTarget);
+        }
+        if (!string.IsNullOrWhiteSpace(origVersion) && origFileName.Contains(origVersion))
+        {
+            return origFileName.Replace(origVersion, cleanTarget);
+        }
+        return origFileName;
     }
 
     /// <summary>

@@ -64,9 +64,7 @@ public sealed class DoctorCheckItemViewModel : ObservableObject
             DoctorStatus.Failed => "SystemFillColorCriticalBrush",
             _ => "TextFillColorSecondaryBrush"
         };
-        return Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(key, out var b) && b is Microsoft.UI.Xaml.Media.Brush brush
-            ? brush
-            : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray);
+        return Helpers.ThemeBrushHelper.GetBrush(key, new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gray));
     }
 
     /// <summary>Theme-aware background for a status badge.</summary>
@@ -79,9 +77,7 @@ public sealed class DoctorCheckItemViewModel : ObservableObject
             DoctorStatus.Failed => "SystemFillColorCriticalBackgroundBrush",
             _ => "CardBackgroundFillColorDefaultBrush"
         };
-        return Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(key, out var b) && b is Microsoft.UI.Xaml.Media.Brush brush
-            ? brush
-            : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        return Helpers.ThemeBrushHelper.GetBrush(key, new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent));
     }
 
     public bool HasFixAction => Result.HasFixAction;

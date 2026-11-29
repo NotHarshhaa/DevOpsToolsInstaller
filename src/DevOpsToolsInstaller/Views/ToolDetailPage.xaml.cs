@@ -22,11 +22,15 @@ namespace DevOpsToolsInstaller.Views;
 public sealed partial class ToolDetailPage : Page
 {
     public ToolDefinition Tool { get; private set; } = new();
+    private bool _suppressBackendSelection;
+    private ToolDefinition? _subscribedTool;
 
     public ToolDetailPage()
     {
         InitializeComponent();
         Loaded += ToolDetailPage_Loaded;
+        Unloaded += ToolDetailPage_Unloaded;
+        ActualThemeChanged += (_, _) => BindStatusCard();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -36,7 +40,49 @@ public sealed partial class ToolDetailPage : Page
         {
             Tool = tool;
         }
+        SubscribeToolChanges();
+        _liveReleasesLoaded = false;
         BindTool();
+    }
+
+    private void SubscribeToolChanges()
+    {
+        if (_subscribedTool is not null)
+        {
+            _subscribedTool.PropertyChanged -= Tool_PropertyChanged;
+        }
+        _subscribedTool = Tool;
+        if (_subscribedTool is not null)
+        {
+            _subscribedTool.PropertyChanged += Tool_PropertyChanged;
+        }
+    }
+
+    private void ToolDetailPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        if (_subscribedTool is not null)
+        {
+            _subscribedTool.PropertyChanged -= Tool_PropertyChanged;
+            _subscribedTool = null;
+        }
+    }
+
+    private void Tool_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ToolDefinition.IsInstalled)
+            or nameof(ToolDefinition.Status)
+            or nameof(ToolDefinition.DetectedVersion)
+            or nameof(ToolDefinition.Version)
+            or nameof(ToolDefinition.SelectedVersion))
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                BindStatusCard();
+                CurrentVersionText.Text = Tool.DisplayVersionWithV;
+                HeroVersion.Text = Tool.DisplayVersionWithV;
+                HeroName.Text = Tool.NameWithVersion;
+            });
+        }
     }
 
     private void ToolDetailPage_Loaded(object sender, RoutedEventArgs e)
@@ -239,7 +285,7 @@ public sealed partial class ToolDetailPage : Page
             {
                 Glyph = "\uE73E",
                 FontSize = 13,
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"],
+                Foreground = ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush"),
                 Visibility = alreadyUsed ? Visibility.Visible : Visibility.Collapsed,
             };
         }
@@ -261,7 +307,7 @@ public sealed partial class ToolDetailPage : Page
                 Padding = new Microsoft.UI.Xaml.Thickness(12, 5, 12, 5),
             };
 
-            installButton.Click += async (_, _) =>
+            installButton.Click += (_, _) =>
             {
                 try
                 {
@@ -327,7 +373,7 @@ public sealed partial class ToolDetailPage : Page
     {
         string label;
         string detail;
-        var brush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+        var brush = ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
 
         if (Tool.IsInstalled)
         {
@@ -337,8 +383,7 @@ public sealed partial class ToolDetailPage : Page
                 : $"Detected version {Tool.DetectedVersion}";
             if (Application.Current.Resources.TryGetValue("SuccessBadgeStyle", out var s) && s is Style ss)
                 StatusBadge.Style = ss;
-            if (Application.Current.Resources.TryGetValue("CustomSuccessBadgeTextBrush", out var b) && b is Microsoft.UI.Xaml.Media.Brush bb)
-                brush = bb;
+            brush = ThemeBrushHelper.GetBrush("CustomSuccessBadgeTextBrush", brush);
         }
         else if (Tool.Status == ToolStatus.Downloaded)
         {
@@ -346,8 +391,7 @@ public sealed partial class ToolDetailPage : Page
             detail = "Ready to install";
             if (Application.Current.Resources.TryGetValue("AccentBadgeStyle", out var s) && s is Style ss)
                 StatusBadge.Style = ss;
-            if (Application.Current.Resources.TryGetValue("CustomAccentBadgeTextBrush", out var b) && b is Microsoft.UI.Xaml.Media.Brush bb)
-                brush = bb;
+            brush = ThemeBrushHelper.GetBrush("CustomAccentBadgeTextBrush", brush);
         }
         else
         {
@@ -355,8 +399,7 @@ public sealed partial class ToolDetailPage : Page
             detail = "Available in the catalog";
             if (Application.Current.Resources.TryGetValue("BadgeStyle", out var s) && s is Style ss)
                 StatusBadge.Style = ss;
-            if (Application.Current.Resources.TryGetValue("CustomNeutralBadgeTextBrush", out var b) && b is Microsoft.UI.Xaml.Media.Brush bb)
-                brush = bb;
+            brush = ThemeBrushHelper.GetBrush("CustomNeutralBadgeTextBrush", brush);
         }
 
         StatusBadgeText.Text = label;
@@ -554,13 +597,21 @@ public sealed partial class ToolDetailPage : Page
         var selected = Tool.SelectedBackend != ToolBackend.Direct ? Tool.SelectedBackend : SettingsService.DefaultBackend;
         Tool.SelectedBackend = selected;
 
-        BackendCombo.SelectedIndex = selected switch
+        _suppressBackendSelection = true;
+        try
         {
-            ToolBackend.Winget when ToolBackendService.IsWingetAvailable => 1,
-            ToolBackend.Scoop when ToolBackendService.IsScoopAvailable => 2,
-            ToolBackend.Chocolatey when ToolBackendService.IsChocolateyAvailable => 3,
-            _ => 0
-        };
+            BackendCombo.SelectedIndex = selected switch
+            {
+                ToolBackend.Winget when ToolBackendService.IsWingetAvailable => 1,
+                ToolBackend.Scoop when ToolBackendService.IsScoopAvailable => 2,
+                ToolBackend.Chocolatey when ToolBackendService.IsChocolateyAvailable => 3,
+                _ => 0
+            };
+        }
+        finally
+        {
+            _suppressBackendSelection = false;
+        }
 
         UpdateInstallButtonText();
     }
@@ -574,6 +625,7 @@ public sealed partial class ToolDetailPage : Page
 
     private void BackendCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_suppressBackendSelection) return;
         if (BackendCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
         {
             Tool.SelectedBackend = ToolBackendExtensions.Parse(tag);

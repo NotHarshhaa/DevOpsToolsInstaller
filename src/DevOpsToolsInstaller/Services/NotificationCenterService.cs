@@ -47,17 +47,7 @@ public sealed class NotificationItem
     };
 
     public Microsoft.UI.Xaml.Media.Brush ForegroundBrush
-    {
-        get
-        {
-            var key = KindBrushKey;
-            if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(key, out var res) && res is Microsoft.UI.Xaml.Media.Brush brush)
-            {
-                return brush;
-            }
-            return (Microsoft.UI.Xaml.Media.Brush)Microsoft.UI.Xaml.Application.Current.Resources["AccentTextFillColorPrimaryBrush"];
-        }
-    }
+        => Helpers.ThemeBrushHelper.GetBrush(KindBrushKey);
 
     public string TimeLabel
     {

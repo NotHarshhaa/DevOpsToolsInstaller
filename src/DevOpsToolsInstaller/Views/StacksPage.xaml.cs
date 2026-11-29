@@ -48,6 +48,7 @@ public sealed class BundleCardViewModel
     public string Category => Bundle.Category;
     public int TotalCount => Bundle.Tools.Count;
     public int InstalledCount { get; set; }
+    public bool IsCustom { get; set; }
     public int PendingCount => Math.Max(0, TotalCount - InstalledCount);
     public bool IsFullyInstalled => TotalCount > 0 && InstalledCount >= TotalCount;
     public bool CanDownload => !IsFullyInstalled;
@@ -209,11 +210,17 @@ public sealed partial class StacksPage : Page, IRefreshablePage
         if (mw is null) return;
 
         var toolsById = mw.Tools.ToDictionary(t => t.Id, t => t, StringComparer.OrdinalIgnoreCase);
+        var customIds = CustomStacksService.LoadCustomStacks()
+            .Select(b => b.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var list = new List<BundleCardViewModel>();
         foreach (var bundle in mw.Bundles)
         {
-            var card = new BundleCardViewModel(bundle);
+            var card = new BundleCardViewModel(bundle)
+            {
+                IsCustom = customIds.Contains(bundle.Id)
+            };
             int installed = 0;
 
             foreach (var toolId in bundle.Tools)
@@ -884,15 +891,48 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                 ToastService.Show(
                     $"{stackName}: {installedCount}/{toDownload.Count} downloaded",
                     "Downloaded tools are ready to deploy from the Downloads page.");
+                _ = DispatcherQueue.TryEnqueue(() =>
+                {
+                    RefreshCardModels();
+                    ApplyFilter();
+                });
             }
-            catch
+            catch (Exception ex)
             {
-                // Managed by DownloadsPage
+                ActivityLogService.Error(stackName, $"Stack download failed: {ex.Message}");
             }
         });
 
         // Navigate directly to Downloads so the user immediately sees live progress.
         mw.NavigateTo("Downloads");
+    }
+
+    private async void DeleteCustomStack_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string bundleId }) return;
+        var mw = App.MainWindowInstance;
+        if (mw is null) return;
+
+        var target = mw.Bundles.FirstOrDefault(b => string.Equals(b.Id, bundleId, StringComparison.OrdinalIgnoreCase));
+        if (target is null) return;
+
+        var dialog = new ContentDialog
+        {
+            Title = $"Delete custom stack '{target.Name}'?",
+            Content = "This removes the saved custom stack preset. Installed tools are not affected.",
+            PrimaryButtonText = "Delete",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = this.XamlRoot
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        CustomStacksService.DeleteCustomStack(target.Id);
+        mw.Bundles.Remove(target);
+        RefreshCardModels();
+        ApplyFilter();
+        ShowInfoBar(InfoBarSeverity.Informational, "Custom Stack Deleted", $"Removed '{target.Name}' from your stacks.");
     }
 
     private async void ExportStackDevContainer_Click(object sender, RoutedEventArgs e)

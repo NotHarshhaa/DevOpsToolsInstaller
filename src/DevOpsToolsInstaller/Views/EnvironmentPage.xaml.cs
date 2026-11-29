@@ -579,7 +579,11 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
     private void AddPathEntry_Click(object sender, RoutedEventArgs e)
     {
         var input = NewPathInput.Text.Trim();
-        if (string.IsNullOrWhiteSpace(input)) return;
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            ShowNotice("Enter or browse a folder path first.", InfoBarSeverity.Warning);
+            return;
+        }
 
         var entries = _currentPathEntries;
         if (!entries.Contains(input, StringComparer.OrdinalIgnoreCase))
@@ -590,13 +594,21 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             ShowNotice($"Added '{input}' to User PATH.", InfoBarSeverity.Success);
             _ = LoadPathAndVariablesSectionAsync();
         }
+        else
+        {
+            ShowNotice($"'{input}' is already in User PATH.", InfoBarSeverity.Informational);
+        }
     }
 
     private void AddVariable_Click(object sender, RoutedEventArgs e)
     {
         var name = NewVarNameInput.Text.Trim();
         var val = NewVarValueInput.Text.Trim();
-        if (string.IsNullOrWhiteSpace(name)) return;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            ShowNotice("Enter a variable name first.", InfoBarSeverity.Warning);
+            return;
+        }
 
         EnvironmentVariableService.SetVariable(name, val, EnvironmentVariableTarget.User);
         NewVarNameInput.Text = "";

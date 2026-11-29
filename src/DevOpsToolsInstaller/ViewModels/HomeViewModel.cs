@@ -610,6 +610,18 @@ public sealed partial class HomeViewModel : ObservableObject
                 return list;
             }, ct);
 
+            var detectedSet = detected.Select(d => d.Tool).ToHashSet();
+            foreach (var tool in snapshot)
+            {
+                if (!detectedSet.Contains(tool) &&
+                    tool.IsInstalled &&
+                    tool.Status != ToolStatus.Downloading &&
+                    tool.Status != ToolStatus.Scheduled)
+                {
+                    tool.IsInstalled = false;
+                }
+            }
+
             foreach (var (tool, versionToApply) in detected)
             {
                 tool.IsInstalled = true;
@@ -1089,12 +1101,16 @@ public sealed partial class HomeViewModel : ObservableObject
 
         SyncActiveDownloads();
 
-        var wasInstalled = tool.IsInstalled || tool.Status == ToolStatus.Downloaded;
+        var wasInstalled = tool.IsInstalled;
         _ = Task.Run(async () =>
         {
             try
             {
                 var dlFolder = DownloadService.DefaultDownloadsFolder;
+                if (wasInstalled)
+                {
+                    DownloadService.DiscardDownloadedArtifact(tool, dlFolder);
+                }
                 await mw.DownloadSvc.DownloadAsync(tool, dlFolder);
                 if (tool.Status == ToolStatus.Downloaded)
                 {
@@ -1119,12 +1135,16 @@ public sealed partial class HomeViewModel : ObservableObject
                 _ = mw.DispatcherQueue.TryEnqueue(() =>
                 {
                     SyncActiveDownloads();
-                    if (!wasInstalled && tool.IsInstalled && !tool.HasUpdate)
+                    if (tool.IsInstalled)
                     {
-                        InstalledCount++;
-                        HasInstalledTools = true;
+                        if (!wasInstalled && !_installedTools.Contains(tool))
+                        {
+                            _installedTools.Add(tool);
+                            InstalledCount = _installedTools.Count;
+                        }
+                        HasInstalledTools = InstalledCount > 0;
                         var matchedUpdate = Updates.FirstOrDefault(u => u.Tool == tool);
-                        if (matchedUpdate is not null)
+                        if (matchedUpdate is not null && !tool.HasActionableUpdate)
                         {
                             Updates.Remove(matchedUpdate);
                         }
@@ -1208,8 +1228,15 @@ public sealed partial class HomeViewModel : ObservableObject
                 {
                     Updates.Remove(upd);
                 }
-                InstalledCount += succeeded.Count;
-                HasInstalledTools = HasInstalledTools || InstalledCount > 0;
+                foreach (var t in succeeded)
+                {
+                    if (!_installedTools.Contains(t))
+                    {
+                        _installedTools.Add(t);
+                    }
+                }
+                InstalledCount = _installedTools.Count;
+                HasInstalledTools = InstalledCount > 0;
                 UpdateCount = Updates.Count;
                 HasUpdates = UpdateCount > 0;
                 CanUpdateAll = UpdateCount >= 2;

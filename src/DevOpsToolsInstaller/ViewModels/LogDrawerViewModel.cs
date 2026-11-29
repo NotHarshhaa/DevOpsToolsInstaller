@@ -49,9 +49,7 @@ public sealed class LogEntryItemViewModel : ObservableObject
                 LogSeverity.Error   => "SystemFillColorCriticalBackgroundBrush",
                 _                   => "SystemFillColorAttentionBackgroundBrush"
             };
-            return Application.Current.Resources.TryGetValue(key, out var b) && b is Brush brush
-                ? brush
-                : new SolidColorBrush(Colors.Transparent);
+            return Helpers.ThemeBrushHelper.GetBrush(key, new SolidColorBrush(Colors.Transparent));
         }
     }
 
@@ -66,9 +64,7 @@ public sealed class LogEntryItemViewModel : ObservableObject
                 LogSeverity.Error   => "SystemFillColorCriticalBrush",
                 _                   => "SystemFillColorAttentionBrush"
             };
-            return Application.Current.Resources.TryGetValue(key, out var b) && b is Brush brush
-                ? brush
-                : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+            return Helpers.ThemeBrushHelper.GetBrush(key);
         }
     }
 
@@ -83,10 +79,15 @@ public sealed class LogEntryItemViewModel : ObservableObject
                 LogSeverity.Error   => "SystemFillColorCriticalBrush",
                 _                   => "CardStrokeColorDefaultBrush"
             };
-            return Application.Current.Resources.TryGetValue(key, out var b) && b is Brush brush
-                ? brush
-                : new SolidColorBrush(Colors.Transparent);
+            return Helpers.ThemeBrushHelper.GetBrush(key, new SolidColorBrush(Colors.Transparent));
         }
+    }
+
+    public void RefreshThemeBrushes()
+    {
+        OnPropertyChanged(nameof(SeverityBadgeBackground));
+        OnPropertyChanged(nameof(SeverityBadgeForeground));
+        OnPropertyChanged(nameof(SeverityBorderBrush));
     }
 
     public string AutomationName => $"{TimeLabel} [{SeverityBadgeText}] {ToolName}: {Message}";
@@ -111,6 +112,7 @@ public sealed class LogDrawerViewModel : ObservableObject
             if (SetProperty(ref _filterLevel, value))
             {
                 SettingsService.LogDrawerLevelFilter = value;
+                SettingsService.SaveSettings();
                 ApplyFilter();
             }
         }
@@ -138,6 +140,7 @@ public sealed class LogDrawerViewModel : ObservableObject
             if (SetProperty(ref _isAutoScrollEnabled, value))
             {
                 SettingsService.LogDrawerAutoScroll = value;
+                SettingsService.SaveSettings();
                 if (value && FilteredEntries.Count > 0)
                 {
                     RequestScrollToBottom?.Invoke();
@@ -157,7 +160,13 @@ public sealed class LogDrawerViewModel : ObservableObject
     public int FilteredCount
     {
         get => _filteredCount;
-        set => SetProperty(ref _filteredCount, value);
+        set
+        {
+            if (SetProperty(ref _filteredCount, value))
+            {
+                OnPropertyChanged(nameof(HasNoFilteredEntries));
+            }
+        }
     }
 
     private int _errorCount;
@@ -177,6 +186,16 @@ public sealed class LogDrawerViewModel : ObservableObject
     public string HeaderSummaryText => $"{TotalCount} events" +
         (ErrorCount > 0 ? $" ({ErrorCount} err)" : "") +
         (WarningCount > 0 ? $" ({WarningCount} warn)" : "");
+
+    public bool HasNoFilteredEntries => FilteredCount == 0;
+
+    public void RefreshThemeBrushes()
+    {
+        foreach (var entry in _allEntries)
+        {
+            entry.RefreshThemeBrushes();
+        }
+    }
 
     public event Action? RequestScrollToBottom;
 

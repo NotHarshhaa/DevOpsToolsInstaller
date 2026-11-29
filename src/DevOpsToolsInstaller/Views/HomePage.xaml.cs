@@ -30,8 +30,12 @@ public sealed partial class HomePage : Page, IRefreshablePage
         HeroVersionChipText.Text = $"v{AppUpdaterService.CurrentVersion} • WinUI 3";
 
         Loaded += HomePage_Loaded;
+        Unloaded += (_, _) => _metricAnimCts?.Cancel();
         ActualThemeChanged += (s, e) =>
         {
+            HeroFadeStop.Color = ActualTheme == ElementTheme.Light
+                ? Windows.UI.Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3)
+                : Windows.UI.Color.FromArgb(0xFF, 0x20, 0x20, 0x20);
             RenderActivityTrends();
             RenderActivityHeatmap();
             RenderMetricMiniBars();
@@ -230,6 +234,8 @@ public sealed partial class HomePage : Page, IRefreshablePage
 
     // ── Count-up animation for the metric tiles ──────────────────────────
 
+    private System.Threading.CancellationTokenSource? _metricAnimCts;
+
     private async void AnimateMetricNumbers()
     {
         // Respect the Windows "reduce animations" accessibility setting.
@@ -238,12 +244,22 @@ public sealed partial class HomePage : Page, IRefreshablePage
             return;
         }
 
+        _metricAnimCts?.Cancel();
+        _metricAnimCts?.Dispose();
+        var cts = new System.Threading.CancellationTokenSource();
+        _metricAnimCts = cts;
+
         try
         {
-            await CountUpAsync(MetricInstalledNumber, ViewModel.InstalledCount, "InstalledCount");
-            await CountUpAsync(MetricUpdatesNumberCaution, ViewModel.UpdateCount, "UpdateCount");
-            await CountUpAsync(MetricUpdatesNumberPlain, ViewModel.UpdateCount, "UpdateCount");
-            await CountUpAsync(MetricDownloadsNumber, ViewModel.ActiveDownloadsCount, "ActiveDownloadsCount");
+            await System.Threading.Tasks.Task.WhenAll(
+                CountUpAsync(MetricInstalledNumber, ViewModel.InstalledCount, "InstalledCount", cts.Token),
+                CountUpAsync(MetricUpdatesNumberCaution, ViewModel.UpdateCount, "UpdateCount", cts.Token),
+                CountUpAsync(MetricUpdatesNumberPlain, ViewModel.UpdateCount, "UpdateCount", cts.Token),
+                CountUpAsync(MetricDownloadsNumber, ViewModel.ActiveDownloadsCount, "ActiveDownloadsCount", cts.Token));
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled due to rapid reload or theme refresh.
         }
         catch
         {
@@ -251,7 +267,11 @@ public sealed partial class HomePage : Page, IRefreshablePage
         }
     }
 
-    private static async System.Threading.Tasks.Task CountUpAsync(TextBlock target, int finalValue, string bindingPath)
+    private static async System.Threading.Tasks.Task CountUpAsync(
+        TextBlock target,
+        int finalValue,
+        string bindingPath,
+        System.Threading.CancellationToken ct)
     {
         if (finalValue <= 0)
         {
@@ -261,10 +281,11 @@ public sealed partial class HomePage : Page, IRefreshablePage
         const int steps = 12;
         for (int step = 1; step <= steps; step++)
         {
+            ct.ThrowIfCancellationRequested();
             double t = step / (double)steps;
             double eased = 1 - Math.Pow(1 - t, 2); // ease-out quadratic
             target.Text = Math.Max(1, (int)Math.Round(finalValue * Math.Min(1, eased))).ToString();
-            await System.Threading.Tasks.Task.Delay(22);
+            await System.Threading.Tasks.Task.Delay(20, ct);
         }
 
         target.Text = finalValue.ToString();

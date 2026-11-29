@@ -70,9 +70,12 @@ public sealed class PageContainer : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         var pad = PagePadding;
-        var width = double.IsInfinity(availableSize.Width)
+        var rawWidth = double.IsInfinity(availableSize.Width)
             ? double.PositiveInfinity
             : Math.Max(0, availableSize.Width - pad.Left - pad.Right);
+        var width = (!FullWidth && MaxContentWidth > 0 && !double.IsInfinity(rawWidth))
+            ? Math.Min(rawWidth, MaxContentWidth)
+            : rawWidth;
         var height = double.IsInfinity(availableSize.Height)
             ? double.PositiveInfinity
             : Math.Max(0, availableSize.Height - pad.Top - pad.Bottom);
@@ -101,12 +104,16 @@ public sealed class PageContainer : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var pad = PagePadding;
-        var childWidth = Math.Max(0, finalSize.Width - pad.Left - pad.Right);
+        var availWidth = Math.Max(0, finalSize.Width - pad.Left - pad.Right);
+        var childWidth = (!FullWidth && MaxContentWidth > 0)
+            ? Math.Min(availWidth, MaxContentWidth)
+            : availWidth;
+        var offsetX = pad.Left + Math.Max(0, (availWidth - childWidth) / 2d);
         var childHeight = Math.Max(0, finalSize.Height - pad.Top - pad.Bottom);
 
         foreach (UIElement child in Children)
         {
-            child.Arrange(new Rect(pad.Left, pad.Top, childWidth, childHeight));
+            child.Arrange(new Rect(offsetX, pad.Top, childWidth, childHeight));
         }
 
         return finalSize;

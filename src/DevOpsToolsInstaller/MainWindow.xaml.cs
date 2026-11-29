@@ -342,7 +342,8 @@ public sealed partial class MainWindow : Window
         // Ensure keyboard accelerator tooltips (such as floating 'Ctrl+K' badge) are suppressed
         RootGrid.KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
 
-        // Shortcut Ctrl+` to toggle collapsible bottom live log drawer
+        // Shortcuts handled through KeyboardAccelerators so each chord fires once
+        // even when controls inside the visual tree handle KeyDown.
         var logDrawerAccel = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
         {
             Modifiers = Windows.System.VirtualKeyModifiers.Control,
@@ -355,26 +356,13 @@ public sealed partial class MainWindow : Window
         };
         RootGrid.KeyboardAccelerators.Add(logDrawerAccel);
 
-        RootGrid.KeyDown += (s, e) =>
+        var openSettingsAccel = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
         {
-            var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control)
-                .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
-            if (ctrl && ((int)e.Key == 192 || (int)e.OriginalKey == 192))
-            {
-                BottomLogDrawer.Toggle(animate: true);
-                e.Handled = true;
-            }
-            else if (ctrl && (e.Key == Windows.System.VirtualKey.K || e.OriginalKey == Windows.System.VirtualKey.K))
-            {
-                _ = ShowCommandPaletteAsync();
-                e.Handled = true;
-            }
-            else if (ctrl && (int)e.Key == 188) // Ctrl + ,  → Settings
-            {
-                NavigateTo("Settings");
-                e.Handled = true;
-            }
+            Modifiers = Windows.System.VirtualKeyModifiers.Control,
+            Key = (Windows.System.VirtualKey)188 // VK_OEM_COMMA (Ctrl+,)
         };
+        openSettingsAccel.Invoked += OpenSettings_Invoked;
+        RootGrid.KeyboardAccelerators.Add(openSettingsAccel);
     }
 
     private void LogDrawerToggleBtn_Click(object sender, RoutedEventArgs e)
@@ -583,27 +571,31 @@ public sealed partial class MainWindow : Window
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            _navSearchDebounceTimer?.Stop();
-            _navSearchDebounceTimer = DispatcherQueue.CreateTimer();
-            _navSearchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
-            _navSearchDebounceTimer.Tick += (s, e) =>
+            if (_navSearchDebounceTimer is null)
             {
-                _navSearchDebounceTimer?.Stop();
-                var text = sender.Text?.Trim();
-                if (string.IsNullOrEmpty(text))
+                _navSearchDebounceTimer = DispatcherQueue.CreateTimer();
+                _navSearchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
+                _navSearchDebounceTimer.Tick += (s, e) =>
                 {
-                    sender.ItemsSource = null;
-                    return;
-                }
+                    _navSearchDebounceTimer.Stop();
+                    var text = NavSearchBox.Text?.Trim();
+                    if (string.IsNullOrEmpty(text))
+                    {
+                        NavSearchBox.ItemsSource = null;
+                        return;
+                    }
 
-                var matches = Tools
-                    .Where(t => t.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                                t.Category.Contains(text, StringComparison.OrdinalIgnoreCase))
-                    .Take(5)
-                    .Select(t => t.Name)
-                    .ToList();
-                sender.ItemsSource = matches;
-            };
+                    var matches = Tools
+                        .Where(t => t.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                                    t.Category.Contains(text, StringComparison.OrdinalIgnoreCase))
+                        .Take(5)
+                        .Select(t => t.Name)
+                        .ToList();
+                    NavSearchBox.ItemsSource = matches;
+                };
+            }
+
+            _navSearchDebounceTimer.Stop();
             _navSearchDebounceTimer.Start();
         }
     }
@@ -825,9 +817,14 @@ public sealed partial class MainWindow : Window
         NavigateTo(tag);
     }
 
+    private bool _commandPaletteOpen;
+
     private async System.Threading.Tasks.Task ShowCommandPaletteAsync()
     {
-        if (ContentFrame.XamlRoot is null) return;
+        if (_commandPaletteOpen || ContentFrame.XamlRoot is null) return;
+        _commandPaletteOpen = true;
+        try
+        {
 
         var search = new AutoSuggestBox
         {
@@ -929,6 +926,11 @@ public sealed partial class MainWindow : Window
         if (chosen is not null)
         {
             DispatcherQueue.TryEnqueue(() => chosen.Run());
+        }
+        }
+        finally
+        {
+            _commandPaletteOpen = false;
         }
     }
 
@@ -1190,13 +1192,14 @@ public sealed partial class MainWindow : Window
             });
 
             var updates = await new ToolUpdateService().CheckForUpdatesAsync(installed);
-            int count = updates.Count;
+            var actionable = updates.Where(u => u.Tool.HasActionableUpdate).ToList();
+            int count = actionable.Count;
 
             UpdateInstalledBadge(count);
 
-            if (count > 0 && count != _lastUpdateBadgeCount)
+            if (toastOnNew && count > 0 && count != _lastUpdateBadgeCount)
             {
-                var names = string.Join(", ", updates.Take(3).Select(u => u.Name)) +
+                var names = string.Join(", ", actionable.Take(3).Select(u => u.Name)) +
                             (count > 3 ? $" and {count - 3} more" : "");
                 ToastService.Show(
                     $"{count} tool update{(count == 1 ? "" : "s")} available",
@@ -1264,6 +1267,7 @@ public sealed partial class MainWindow : Window
         if (active is not null)
         {
             DownloadPillRing.Visibility = Visibility.Visible;
+            DownloadPillRing.Value = Math.Clamp(active.ProgressPercent, 0, 100);
             DownloadPillText.Text = activeCount > 1
                 ? $"{activeCount} active · {active.Name} {active.ProgressPercent}% · {active.DownloadSpeed}"
                 : $"{active.Name} {active.ProgressPercent}% · {active.DownloadSpeed}";

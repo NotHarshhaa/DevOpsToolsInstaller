@@ -39,6 +39,11 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
             TeardownThroughputChart();
             _searchDebounceTimer?.Stop();
             DownloadSchedulerService.Instance.SchedulerTicked -= OnSchedulerTicked;
+            var mw = App.MainWindowInstance;
+            if (mw is not null)
+            {
+                mw.DownloadQueue.CollectionChanged -= DownloadQueue_CollectionChanged;
+            }
         };
         LogList.ItemsSource = ActivityLogService.Entries;
     }
@@ -432,13 +437,17 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
                 tool.SignatureResult = AuthenticodeService.VerifyFile(filePath);
             }
 
-            var isTrustworthy = tool.SignatureResult is null ||
-                                tool.SignatureResult.IsValid ||
-                                tool.SignatureResult.Status == SignatureStatus.Unknown;
+            // Fail closed to match ArtifactService: only SignatureStatus.IsValid is trusted.
+            var isTrustworthy = tool.SignatureResult is not null && tool.SignatureResult.IsValid;
+            var blockedByPolicy = SettingsService.SignaturePolicy == SignaturePolicy.BlockUnsigned ||
+                                  EnterprisePolicyService.IsUnsignedBlocked;
 
-            if (!isTrustworthy && SettingsService.SignaturePolicy == SignaturePolicy.BlockUnsigned)
+            if (!isTrustworthy && blockedByPolicy)
             {
-                ActivityLogService.Error(tool.Name, $"Launch blocked by signature policy: {tool.SignatureResult?.StatusBadge}");
+                var blockedReason = EnterprisePolicyService.IsUnsignedBlocked
+                    ? "Your administrator has enforced an enterprise policy that blocks unsigned installers."
+                    : "Your security policy is set to block unsigned installers. You can change this in Settings > Security.";
+                ActivityLogService.Error(tool.Name, $"Launch blocked by signature policy: {tool.SignatureResult?.StatusBadge ?? "Missing signature"}");
                 StatusText.Text = $"{tool.Name}: launch blocked by signature policy.";
 
                 var blockDialog = new ContentDialog
@@ -446,9 +455,9 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
                     Title = "Launch Blocked by Security Policy",
                     Content = $"The installer for '{tool.Name}' does not have a verified digital signature from a " +
                               $"trusted certificate authority.\n\n" +
-                              $"Status: {tool.SignatureResult?.StatusBadge}\n" +
-                              $"Details: {tool.SignatureResult?.Summary}\n\n" +
-                              "Your security policy is set to block unsigned installers. You can change this in Settings > Security.",
+                              $"Status: {tool.SignatureResult?.StatusBadge ?? "Unverified"}\n" +
+                              $"Details: {tool.SignatureResult?.Summary ?? "Signature could not be verified."}\n\n" +
+                              blockedReason,
                     CloseButtonText = "OK",
                     DefaultButton = ContentDialogButton.Close,
                     XamlRoot = this.XamlRoot
@@ -510,7 +519,10 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
             {
                 if (res.Success)
                 {
-                    tool.IsInstalled = true;
+                    if (tool.Kind != ArtifactKind.Installer)
+                    {
+                        tool.IsInstalled = true;
+                    }
                     processed++;
                 }
             }
@@ -549,6 +561,50 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         var dlFolder = DownloadService.DefaultDownloadsFolder;
         var filePath = Path.Combine(dlFolder, tool.FileName);
         LauncherService.OpenFileInFolder(filePath);
+    }
+
+    private void ToolLogo_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+    {
+        if (sender is Image img)
+        {
+            img.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void RetryDownload_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ToolDefinition tool }) return;
+        DownloadSchedulerService.Instance.ClearFailure(tool.Id);
+        tool.Status = ToolStatus.NotDownloaded;
+        tool.Progress = 0;
+        ToolActions.RunInBackground(tool, installAfter: false);
+        ApplyFilter();
+        UpdateMetrics();
+    }
+
+    private void StartScheduledNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ToolDefinition tool }) return;
+        tool.Status = ToolStatus.NotDownloaded;
+        tool.Progress = 0;
+        ToolActions.RunInBackground(tool, installAfter: false);
+        ApplyFilter();
+        UpdateMetrics();
+    }
+
+    private void RemoveFromQueue_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ToolDefinition tool }) return;
+        var mw = App.MainWindowInstance;
+        if (mw is null) return;
+        if (tool.Status == ToolStatus.Downloading)
+        {
+            StatusText.Text = $"Cannot remove {tool.Name} while it is downloading.";
+            return;
+        }
+        mw.DownloadQueue.Remove(tool);
+        ApplyFilter();
+        UpdateMetrics();
     }
 
     private async void Uninstall_Click(object sender, RoutedEventArgs e)
@@ -594,7 +650,8 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
             return;
 
-        var result = UninstallService.Uninstall(tool, dlFolder, removeDownload: true);
+        StatusText.Text = $"Removing {tool.Name}…";
+        var result = await Task.Run(() => UninstallService.Uninstall(tool, dlFolder, removeDownload: true));
         StatusText.Text = result.Message;
 
         if (result.Success)
