@@ -1195,6 +1195,9 @@ public sealed partial class HomeViewModel : ObservableObject
 
         try
         {
+            var catalogSnapshot = mw.Tools.ToList();
+            await Task.Run(() => SnapshotService.CapturePreUpdateSnapshot(catalogSnapshot));
+
             var dlFolder = DownloadService.DefaultDownloadsFolder;
             await mw.DownloadSvc.DownloadBatchAsync(toolsToUpdate, dlFolder);
 

@@ -181,6 +181,20 @@
             <ScrollViewer Grid.Row="2" Padding="0,2,32,24">
                 <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
 
+                    <controls:InfoBar x:Name="PrerequisiteBanner"
+                                      IsOpen="False"
+                                      IsClosable="False"
+                                      Severity="Warning"
+                                      Title="Prerequisite tools not installed"
+                                      AutomationProperties.Name="Missing tool prerequisites">
+                        <controls:InfoBar.ActionButton>
+                            <Button x:Name="InstallWithPrereqsButton"
+                                    Content="Install all"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Click="InstallWithPrereqs_Click" />
+                        </controls:InfoBar.ActionButton>
+                    </controls:InfoBar>
+
                     <tk:SettingsCard x:Name="DescriptionCard"
                                            Header="Description"
                                            IsClickEnabled="False">

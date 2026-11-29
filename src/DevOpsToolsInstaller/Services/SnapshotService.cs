@@ -157,6 +157,41 @@ public static class SnapshotService
         return snapshot;
     }
 
+    private const string PreUpdatePrefix = "auto-pre-update-";
+
+    /// <summary>
+    /// Automatically captures a lightweight pre-update restore point and retains
+    /// at most the 5 newest automatic pre-update snapshots.
+    /// </summary>
+    public static void CapturePreUpdateSnapshot(IReadOnlyList<ToolDefinition> catalogTools)
+    {
+        try
+        {
+            var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var snap = Capture($"{PreUpdatePrefix}{stamp}", catalogTools);
+            ActivityLogService.Info("Snapshot", $"Captured pre-update restore point '{snap.Name}' ({snap.ToolCount} tools).");
+            NotificationCenterService.Post(
+                NoteKind.Info,
+                "Pre-update snapshot created",
+                $"Saved '{snap.Name}' ({snap.ToolCount} tools) before updating.");
+
+            var autoSnapshots = LoadAll()
+                .Where(s => s.Name.StartsWith(PreUpdatePrefix, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(s => s.CreatedAt)
+                .Skip(5)
+                .ToList();
+
+            foreach (var old in autoSnapshots)
+            {
+                Delete(old.Name);
+            }
+        }
+        catch
+        {
+            // Best-effort safety guard — never block updates.
+        }
+    }
+
     public static void Save(WorkstationSnapshot snapshot)
     {
         try

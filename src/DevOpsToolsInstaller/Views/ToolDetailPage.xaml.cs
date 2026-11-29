@@ -78,6 +78,7 @@ public sealed partial class ToolDetailPage : Page
             DispatcherQueue.TryEnqueue(() =>
             {
                 BindStatusCard();
+                BindPrerequisites();
                 CurrentVersionText.Text = Tool.DisplayVersionWithV;
                 HeroVersion.Text = Tool.DisplayVersionWithV;
                 HeroName.Text = Tool.NameWithVersion;
@@ -138,6 +139,7 @@ public sealed partial class ToolDetailPage : Page
         DownloadUrlText.Text = Tool.DownloadUrl;
 
         BindStatusCard();
+        BindPrerequisites();
         BindRelatedTools();
         _ = LoadReleaseNotesAsync();
 
@@ -678,7 +680,75 @@ public sealed partial class ToolDetailPage : Page
 
     private void DownloadOnly_Click(object sender, RoutedEventArgs e) => RunTool(installAfter: false);
 
-    private void RunTool(bool installAfter) => ToolActions.RunInBackground(Tool, installAfter);
+    private void BindPrerequisites()
+    {
+        if (PrerequisiteBanner is null) return;
+        var mw = App.MainWindowInstance;
+        if (mw is null || Tool.IsInstalled)
+        {
+            PrerequisiteBanner.IsOpen = false;
+            return;
+        }
+
+        var missing = ToolDependencyService.GetMissingPrerequisites(Tool, mw.Tools.ToList());
+        if (missing.Count == 0)
+        {
+            PrerequisiteBanner.IsOpen = false;
+            return;
+        }
+
+        var names = string.Join(", ", missing.Select(m => m.Tool.Name));
+        PrerequisiteBanner.Title = $"Requires {names}";
+        PrerequisiteBanner.Message = $"{missing[0].Reason} Install missing prerequisite{(missing.Count == 1 ? "" : "s")} alongside {Tool.Name}.";
+        if (InstallWithPrereqsButton is not null)
+        {
+            InstallWithPrereqsButton.Content = $"Install all ({missing.Count + 1})";
+        }
+        PrerequisiteBanner.IsOpen = true;
+    }
+
+    private void InstallWithPrereqs_Click(object sender, RoutedEventArgs e)
+    {
+        var mw = App.MainWindowInstance;
+        if (mw is null) return;
+
+        var missing = ToolDependencyService.GetMissingPrerequisites(Tool, mw.Tools.ToList());
+        foreach (var dep in missing)
+        {
+            ToolActions.RunInBackground(dep.Tool, installAfter: true);
+        }
+        ToolActions.RunInBackground(Tool, installAfter: true);
+    }
+
+    private async void RunTool(bool installAfter)
+    {
+        try
+        {
+            var mw = App.MainWindowInstance;
+            if (installAfter && mw is not null && XamlRoot is not null && !Tool.IsInstalled)
+            {
+                var missing = ToolDependencyService.GetMissingPrerequisites(Tool, mw.Tools.ToList());
+                if (missing.Count > 0)
+                {
+                    var decision = await Controls.PrerequisiteGuardDialog.PromptAsync(XamlRoot, Tool, missing);
+                    if (decision == Controls.PrerequisiteDecision.Cancel) return;
+                    if (decision == Controls.PrerequisiteDecision.InstallWithPrerequisites)
+                    {
+                        foreach (var dep in missing)
+                        {
+                            ToolActions.RunInBackground(dep.Tool, installAfter: true);
+                        }
+                    }
+                }
+            }
+
+            ToolActions.RunInBackground(Tool, installAfter);
+        }
+        catch (Exception ex)
+        {
+            ActivityLogService.Error(Tool.Name, $"Install launch failed: {ex.Message}");
+        }
+    }
 
     private async void ChooseVersion_Click(object sender, RoutedEventArgs e)
     {

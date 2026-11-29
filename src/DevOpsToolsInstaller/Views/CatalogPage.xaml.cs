@@ -1860,6 +1860,21 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
         if (tool.IsDownloadedOrInstalled || tool.Status == ToolStatus.Downloading) return;
 
+        var batch = new List<ToolDefinition> { tool };
+        if (installAfter && this.XamlRoot is not null)
+        {
+            var missingPrereqs = ToolDependencyService.GetMissingPrerequisites(tool, mw.Tools.ToList());
+            if (missingPrereqs.Count > 0)
+            {
+                var decision = await Controls.PrerequisiteGuardDialog.PromptAsync(this.XamlRoot, tool, missingPrereqs);
+                if (decision == Controls.PrerequisiteDecision.Cancel) return;
+                if (decision == Controls.PrerequisiteDecision.InstallWithPrerequisites)
+                {
+                    batch = missingPrereqs.Select(m => m.Tool).Concat(new[] { tool }).ToList();
+                }
+            }
+        }
+
         if (_downloadCts is null || _downloadCts.IsCancellationRequested)
         {
             _downloadCts?.Dispose();
@@ -1869,36 +1884,54 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
         _activeSingleDownloads++;
         CancelButton.Visibility = Visibility.Visible;
-        StatusText.Text = $"Installing {tool.Name}...";
+        StatusText.Text = batch.Count > 1
+            ? $"Installing {tool.Name} + {batch.Count - 1} prerequisite(s)..."
+            : $"Installing {tool.Name}...";
 
-        if (!mw.DownloadQueue.Contains(tool))
-            mw.DownloadQueue.Add(tool);
+        foreach (var item in batch)
+        {
+            if (!mw.DownloadQueue.Contains(item))
+                mw.DownloadQueue.Add(item);
+        }
 
         try
         {
             var dlFolder = DownloadService.DefaultDownloadsFolder;
-            await mw.DownloadSvc.DownloadBatchAsync(new[] { tool }, dlFolder, maxConcurrency: 1, ct: token);
+            await mw.DownloadSvc.DownloadBatchAsync(batch, dlFolder, maxConcurrency: batch.Count > 1 ? 3 : 1, ct: token);
 
-            if (tool.Status == ToolStatus.Downloaded)
+            if (installAfter)
             {
-                if (installAfter)
+                int succeeded = 0;
+                foreach (var item in batch.Where(t => t.Status == ToolStatus.Downloaded))
                 {
-                    StatusText.Text = $"{tool.Name} downloaded successfully.";
-                    var res = ArtifactService.Perform(tool, dlFolder);
-                    if (!string.IsNullOrWhiteSpace(res.Message))
+                    var res = ArtifactService.Perform(item, dlFolder);
+                    if (res.Success) succeeded++;
+                    if (item == tool && !string.IsNullOrWhiteSpace(res.Message))
                     {
                         StatusText.Text = res.Message;
                     }
+                }
 
+                if (batch.Count > 1)
+                {
+                    StatusText.Text = $"Completed {succeeded}/{batch.Count} tool(s) ({tool.Name} + prerequisites).";
+                    ToastService.Show($"{tool.Name} + prerequisites", $"Installed {succeeded}/{batch.Count} tool(s).");
+                }
+                else if (tool.Status == ToolStatus.Downloaded)
+                {
                     ToastService.Show(
                         $"{tool.Name} ready",
-                        res.Success ? res.Message : $"{tool.Name} was downloaded but the install step needs attention.");
+                        StatusText.Text);
                 }
                 else
                 {
-                    StatusText.Text = $"{tool.Name} downloaded (install skipped).";
-                    ToastService.Show($"{tool.Name} downloaded", "Install it from the Downloads page whenever you're ready.");
+                    StatusText.Text = $"{tool.Name} download failed.";
                 }
+            }
+            else if (tool.Status == ToolStatus.Downloaded)
+            {
+                StatusText.Text = $"{tool.Name} downloaded (install skipped).";
+                ToastService.Show($"{tool.Name} downloaded", "Install it from the Downloads page whenever you're ready.");
             }
             else
             {

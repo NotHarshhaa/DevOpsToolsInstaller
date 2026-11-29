@@ -284,6 +284,7 @@ public sealed partial class MainWindow : Window
 
         Closed += (s, e) =>
         {
+            SingleInstanceService.Shutdown();
             TrayIconService.Shutdown();
             SaveWindowState();
             ToastService.Shutdown();
@@ -669,8 +670,13 @@ public sealed partial class MainWindow : Window
         _trayMenuWindow.ShowAt(point);
     }
 
-    private void ShowMainWindow()
+    internal void ShowMainWindow()
     {
+        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+            presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+        {
+            presenter.Restore();
+        }
         AppWindow.Show();
         Activate();
     }

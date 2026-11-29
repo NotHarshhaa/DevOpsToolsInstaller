@@ -49,13 +49,17 @@ public partial class App : Application
             return;
         }
 
-        // Splash screen: shown until the main window activates (>= ~600 ms).
-        SplashWindow? splash = null;
-        if (!Services.CliHost.IsCliRequest(cliArgs))
+        // Enforce single GUI instance: activate the already-running window
+        // (including hidden tray instances) instead of spawning a duplicate.
+        if (!SingleInstanceService.TryAcquireOrActivateExisting(() => MainWindowInstance?.ShowMainWindow()))
         {
-            splash = new SplashWindow();
-            splash.Activate();
+            Exit();
+            return;
         }
+
+        // Splash screen: shown until the main window activates (>= ~600 ms).
+        SplashWindow? splash = new SplashWindow();
+        splash.Activate();
 
         MainWindowInstance = new MainWindow();
         MainWindowInstance.Activate();

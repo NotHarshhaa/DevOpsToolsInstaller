@@ -796,8 +796,11 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             ToastService.Show("Updating tools", $"Downloading and installing {targets.Count} updates.");
         }
 
+        var catalogSnapshot = mw.Tools.ToList();
         _ = Task.Run(async () =>
         {
+            SnapshotService.CapturePreUpdateSnapshot(catalogSnapshot);
+
             // Bounded concurrency keeps the network and the disk busy without
             // stampeding either; three matches the install scan's own limit.
             using var gate = new System.Threading.SemaphoreSlim(3, 3);
