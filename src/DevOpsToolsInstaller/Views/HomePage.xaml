@@ -178,6 +178,16 @@
                                         </StackPanel>
                                     </Button>
 
+                                    <Button x:Name="HeroScanRepoButton"
+                                            Click="ScanRepo_Click"
+                                            Padding="16,9"
+                                            ToolTipService.ToolTip="Scan a local project folder for Cargo.toml, Dockerfile, *.tf, Chart.yaml and install matching tools">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE721;" FontSize="13" />
+                                            <TextBlock Text="Scan repo" FontWeight="SemiBold" FontSize="13" />
+                                        </StackPanel>
+                                    </Button>
+
                                     <Button x:Name="HeroCloudButton"
                                             Click="CloudDashboard_Click"
                                             Padding="16,9">

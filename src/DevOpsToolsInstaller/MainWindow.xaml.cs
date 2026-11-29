@@ -983,6 +983,15 @@ public sealed partial class MainWindow : Window
             new("Run CLI Health Checks", "\uE9D9", "Diagnostics", () => NavigateTo("Installed")),
             new("Fix PATH Duplicates & Dead Entries", "\uE90F", "Diagnostics", () => NavigateTo("Doctor")),
             new("New-PC Migration Wizard", "\uE8B7", "Profiles", () => NavigateTo("Profiles")),
+            new("Scan Local Repo for DevOps Tools", "\uE721", "Workspace", () =>
+            {
+                if (ContentFrame.XamlRoot is not null)
+                {
+                    _ = DevOpsToolsInstaller.Controls.RepoScannerDialog
+                        .ShowAsync(ContentFrame.XamlRoot, this)
+                        .ContinueWith(t => { }, TaskContinuationOptions.OnlyOnFaulted);
+                }
+            }),
         };
 
         foreach (var tool in Tools)
@@ -1011,6 +1020,17 @@ public sealed partial class MainWindow : Window
                             }
                         }));
                 }
+
+                commands.Add(new PaletteCommand($"CLI Cheat-Sheet & Runner: {tool.Name}", "\uE756", "CLI",
+                    () =>
+                    {
+                        if (ContentFrame.XamlRoot is not null)
+                        {
+                            _ = DevOpsToolsInstaller.Controls.CliCheatSheetDialog
+                                .ShowAsync(ContentFrame.XamlRoot, tool)
+                                .ContinueWith(t => { }, TaskContinuationOptions.OnlyOnFaulted);
+                        }
+                    }));
             }
         }
 

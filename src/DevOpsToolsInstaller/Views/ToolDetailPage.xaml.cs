@@ -170,6 +170,7 @@ public sealed partial class ToolDetailPage : Page
         }
 
         BindHooks();
+        BindCliCheatSheet();
         _ = LoadLiveReleasesAsync();
 
         // Corporate feed badge
@@ -337,6 +338,25 @@ public sealed partial class ToolDetailPage : Page
         }
 
         return card;
+    }
+
+    // ── CLI Cheat-Sheet & Quick Runner ──────────────────────────────────
+
+    private void BindCliCheatSheet()
+    {
+        if (CliRecipesHost is null || CliOutputBorder is null || CliOutputText is null) return;
+
+        CliRecipesHost.Children.Clear();
+        CliOutputBorder.Visibility = Visibility.Collapsed;
+        CliOutputText.Text = string.Empty;
+
+        var recipes = CliCheatSheetService.GetRecipes(Tool);
+        CliRecipesCountText.Text = $"{recipes.Count} recipe{(recipes.Count == 1 ? "" : "s")}";
+
+        foreach (var recipe in recipes)
+        {
+            CliRecipesHost.Children.Add(Controls.CliCheatSheetDialog.BuildRecipeCard(recipe, CliOutputBorder, CliOutputText));
+        }
     }
 
     // ── Pre/post-install hooks (user-authored; opt-in) ──────────────────

@@ -681,6 +681,13 @@ public sealed partial class HomePage : Page, IRefreshablePage
         await DevOpsToolsInstaller.Controls.ProjectManifestDialog.ShowAsync(XamlRoot, mw.Tools);
     }
 
+    private async void ScanRepo_Click(object sender, RoutedEventArgs e)
+    {
+        var mw = App.MainWindowInstance;
+        if (mw is null) return;
+        await DevOpsToolsInstaller.Controls.RepoScannerDialog.ShowAsync(XamlRoot, mw);
+    }
+
     private void CloudDashboard_Click(object sender, RoutedEventArgs e)
     {
         App.MainWindowInstance?.NavigateTo("Cloud");

@@ -353,6 +353,40 @@
                         </tk:SettingsExpander.Items>
                     </tk:SettingsExpander>
 
+                    <tk:SettingsExpander x:Name="CliCheatSheetExpander"
+                                               Header="CLI cheat-sheet &amp; quick runner"
+                                               Description="Everyday CLI recipes — copy snippets, preview safe inspection output inline, or launch in Terminal.">
+                        <tk:SettingsExpander.HeaderIcon>
+                            <FontIcon Glyph="&#xE756;" />
+                        </tk:SettingsExpander.HeaderIcon>
+                        <TextBlock x:Name="CliRecipesCountText"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <tk:SettingsExpander.Items>
+                            <tk:SettingsCard IsClickEnabled="False">
+                                <StackPanel Spacing="10" HorizontalAlignment="Stretch">
+                                    <StackPanel x:Name="CliRecipesHost" Spacing="8" />
+                                    <Border x:Name="CliOutputBorder"
+                                            Background="{ThemeResource LayerFillColorAltBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="12,8"
+                                            Visibility="Collapsed">
+                                        <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                                            <TextBlock x:Name="CliOutputText"
+                                                       FontFamily="Cascadia Mono, Consolas"
+                                                       FontSize="12"
+                                                       TextWrapping="Wrap"
+                                                       IsTextSelectionEnabled="True" />
+                                        </ScrollViewer>
+                                    </Border>
+                                </StackPanel>
+                            </tk:SettingsCard>
+                        </tk:SettingsExpander.Items>
+                    </tk:SettingsExpander>
+
                     <tk:SettingsExpander x:Name="HooksExpander"
                                                Header="Pre/post-install hooks"
                                                Description="Run your own shell commands before and after installing this tool. Requires hooks to be enabled in Settings; every command is written to the activity and audit log before it runs.">
