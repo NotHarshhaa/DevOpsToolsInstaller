@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Download &amp; Installation — DevOps Tools Installer</title>
   <meta name="description" content="Download DevOps Tools Installer for Windows 11/10. Available on Microsoft Store, WinGet, Windows Setup Wizard, and portable single-file executable.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/download.html">
@@ -53,6 +54,10 @@
           <li><a href="faq.html" class="nav-link">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -331,41 +336,6 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
     </div>
   </footer>
 
-  <!-- Essential Minimal JavaScript (<60 lines total) -->
-  <script>
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
-
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-
-    document.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const codeEl = btn.closest('.code-block').querySelector('.code-content');
-        if (codeEl) {
-          navigator.clipboard.writeText(codeEl.textContent.trim()).then(() => {
-            const old = btn.textContent;
-            btn.textContent = 'COPIED';
-            setTimeout(() => { btn.textContent = old; }, 1800);
-          });
-        }
-      });
-    });
-  </script>
+  <script src="assets/js/site.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Features — DevOps Tools Installer</title>
   <meta name="description" content="Explore features of DevOps Tools Installer: Curated Stacks, Custom Stack Builder, Workstation Doctor, Live Log Drawer, Resumable Downloads, and Shell Completions.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/features.html">
@@ -53,6 +54,10 @@
           <li><a href="faq.html" class="nav-link">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -252,6 +257,95 @@ helm completion powershell | Out-String | Invoke-Expression
           </div>
         </article>
 
+        <!-- Feature 6: Project & Repo Auto-Detector -->
+        <article class="feature-showcase-card reverse corner-box mb-6" aria-labelledby="repo-scanner-title">
+          <div>
+            <span class="micro-label">WORKFLOW INTELLIGENCE</span>
+            <h2 id="repo-scanner-title" class="mb-2">Project &amp; Repo Auto-Detector</h2>
+            <p class="text-mute mb-3">
+              Point the scanner at any local repository or project directory — or run <code>--detect-project .</code> from the CLI — to identify DevOps files such as <code>Dockerfile</code>, <code>Chart.yaml</code>, <code>*.tf</code>, <code>Pulumi.yaml</code>, and <code>.github/workflows</code>.
+            </p>
+            <p class="text-mute mb-3">
+              The detector checks which inferred tools are already present on your workstation and queues only what is missing for immediate installation.
+            </p>
+            <div class="badge-row">
+              <span class="badge-chip badge-chip-fill">GUI + CLI (--detect-project)</span>
+              <span class="badge-chip">ZERO-CONFIG REPO SCAN</span>
+            </div>
+          </div>
+          <div class="corner-box">
+            <h3 class="mb-2 font-mono">DETECTED MARKER MAPPINGS</h3>
+            <div class="code-block mt-0 mb-0">
+              <div class="code-header">
+                <span>Sample Detection Output</span>
+                <button class="copy-btn" aria-label="Copy detect-project command">COPY</button>
+              </div>
+              <div class="code-content">PS&gt; .\DevOpsToolsInstaller.exe --detect-project C:\src\platform-infra
+[scan] Found: main.tf, Chart.yaml, .github/workflows/ci.yml
+[ok  ] Present : terraform, kubectl, git
+[todo] Missing : tflint, helm, trivy</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 7: CLI Cheat-Sheet & Quick Runner -->
+        <article class="feature-showcase-card corner-box mb-6" aria-labelledby="cheatsheet-feature-title">
+          <div>
+            <span class="micro-label">COCKPIT PRODUCTIVITY</span>
+            <h2 id="cheatsheet-feature-title" class="mb-2">CLI Cheat-Sheet &amp; Quick Runner</h2>
+            <p class="text-mute mb-3">
+              Skip hunting through browser tabs for forgotten flags. The built-in <strong>CLI Cheat-Sheet</strong> dialog indexes practical command recipes across Kubernetes, Terraform, Docker, AWS, Azure, and Git — complete with 1-click clipboard copy and an inline runner inside the app.
+            </p>
+            <div class="badge-row">
+              <span class="badge-chip">CURATED RECIPES</span>
+              <span class="badge-chip">INLINE COMMAND RUNNER</span>
+              <span class="badge-chip">RUST / ZED COCKPIT UI</span>
+            </div>
+          </div>
+          <div class="corner-box">
+            <h3 class="mb-2 font-mono">EVERYDAY RECIPES AT HAND</h3>
+            <div class="code-block mt-0 mb-0">
+              <div class="code-header">
+                <span>Quick Diagnostic Snippet</span>
+                <button class="copy-btn" aria-label="Copy diagnostic snippet">COPY</button>
+              </div>
+              <div class="code-content">kubectl get pods -A --field-selector=status.phase!=Running
+terraform fmt -check -recursive &amp;&amp; terraform validate
+trivy fs --severity HIGH,CRITICAL .</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 8: Dependency Guard, Pre-Update Snapshots & Single-Instance -->
+        <article class="feature-showcase-card reverse corner-box mb-6" aria-labelledby="guardrails-feature-title">
+          <div>
+            <span class="micro-label">RESILIENT OPERATIONS</span>
+            <h2 id="guardrails-feature-title" class="mb-2">Dependency Guard &amp; Pre-Update Snapshots</h2>
+            <p class="text-mute mb-3">
+              Before installing ecosystem CLIs such as <code>helm</code>, <code>k9s</code>, or <code>terragrunt</code>, the <strong>Dependency &amp; Prerequisite Guard</strong> surfaces missing companion runtimes or base binaries and lets you add them in one confirmation step.
+            </p>
+            <p class="text-mute mb-3">
+              Whenever you run multi-tool updates, the app automatically captures a <strong>Pre-Update Auto-Snapshot</strong> so you can roll back cleanly if an upstream release introduces breaking behavior. Single-instance IPC activation ensures secondary launches simply focus the open window.
+            </p>
+            <div class="badge-row">
+              <span class="badge-chip">PREREQUISITE GUARD</span>
+              <span class="badge-chip">AUTO-SNAPSHOTS</span>
+              <span class="badge-chip">SINGLE-INSTANCE ACTIVATION</span>
+            </div>
+          </div>
+          <div class="corner-box">
+            <h3 class="mb-2 font-mono">AUTOMATIC ROLLBACK CHECKPOINT</h3>
+            <div class="code-block mt-0 mb-0">
+              <div class="code-header">
+                <span>Rollback Snapshot CLI</span>
+                <button class="copy-btn" aria-label="Copy rollback CLI">COPY</button>
+              </div>
+              <div class="code-content">.\DevOpsToolsInstaller.exe --history
+.\DevOpsToolsInstaller.exe --restore-snapshot pre-update-20261129</div>
+            </div>
+          </div>
+        </article>
+
       </div>
     </section>
 
@@ -331,28 +425,6 @@ helm completion powershell | Out-String | Invoke-Expression
     </div>
   </footer>
 
-  <!-- Essential Minimal JavaScript (<60 lines total) -->
-  <script>
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
-
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-  </script>
+  <script src="assets/js/site.js"></script>
 </body>
 </html>

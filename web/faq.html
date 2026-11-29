@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Frequently Asked Questions — DevOps Tools Installer</title>
   <meta name="description" content="Answers to common questions about DevOps Tools Installer safety, zero silent installs, zero telemetry, supported Windows versions, stacks, and uninstallation.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/faq.html">
@@ -53,6 +54,10 @@
           <li><a href="faq.html" class="nav-link" aria-current="page">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -236,6 +241,46 @@
                 </p>
               </div>
             </details>
+
+            <!-- Question 13 -->
+            <details class="faq-item">
+              <summary class="faq-summary">How does the Project &amp; Repo Auto-Detector work?</summary>
+              <div class="faq-content">
+                <p>
+                  When you scan a folder inside the app (or pass <code>--detect-project &lt;dir&gt;</code> on the CLI), the scanner inspects local infrastructure markers such as <code>Dockerfile</code>, <code>Chart.yaml</code>, <code>*.tf</code>, <code>Pulumi.yaml</code>, and <code>.github/workflows</code> completely offline on your machine. It compares inferred tools against what is already on PATH and lets you stage only missing tools.
+                </p>
+              </div>
+            </details>
+
+            <!-- Question 14 -->
+            <details class="faq-item">
+              <summary class="faq-summary">What happens when a tool requires another prerequisite binary?</summary>
+              <div class="faq-content">
+                <p>
+                  The <strong>Dependency &amp; Prerequisite Guard</strong> checks known companion dependencies before starting downloads (for example <code>kubectl</code> before <code>helm</code> or <code>k9s</code>). If any prerequisite is missing, a prompt asks whether to add it to the queue or proceed without it.
+                </p>
+              </div>
+            </details>
+
+            <!-- Question 15 -->
+            <details class="faq-item">
+              <summary class="faq-summary">How do Pre-Update Auto-Snapshots protect upgrades?</summary>
+              <div class="faq-content">
+                <p>
+                  Before performing multi-tool updates, DevOps Tools Installer automatically records a checkpoint under <strong>Profiles &amp; History</strong> listing active tool versions. If a newer release causes issues, you can inspect the checkpoint and run <code>--restore-snapshot</code> to roll back.
+                </p>
+              </div>
+            </details>
+
+            <!-- Question 16 -->
+            <details class="faq-item">
+              <summary class="faq-summary">Does launching the app twice open duplicate windows?</summary>
+              <div class="faq-content">
+                <p>
+                  No. Single-instance IPC activation forwards subsequent GUI launches to your already-running instance and brings its window to the foreground, preventing conflicting download locks or duplicate tray icons.
+                </p>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -317,28 +362,6 @@
     </div>
   </footer>
 
-  <!-- Essential Minimal JavaScript (<60 lines total) -->
-  <script>
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
-
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-  </script>
+  <script src="assets/js/site.js"></script>
 </body>
 </html>

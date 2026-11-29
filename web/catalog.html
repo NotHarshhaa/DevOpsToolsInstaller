@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Tool Catalog — DevOps Tools Installer</title>
   <meta name="description" content="Browse all 90 official DevOps tools and cloud CLIs available in DevOps Tools Installer, with vendor logos, versions, and 12 curated stacks. Every download is pulled directly from the vendor's own endpoint.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/catalog.html">
@@ -53,6 +54,10 @@
           <li><a href="faq.html" class="nav-link">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -106,6 +111,19 @@
               <span class="search-field__prefix" aria-hidden="true">⌕</span>
               <input id="catalog-search" type="search" class="search-field__input" placeholder="Search 90 tools — e.g. terraform, kubectl, aws"
                      autocomplete="off" aria-label="Search tools by name, category, or description">
+            </div>
+            <div class="catalog-controls">
+              <select id="catalog-kind" class="select-control" aria-label="Filter by delivery type">
+                <option value="all">All Types</option>
+                <option value="installer">Installer</option>
+                <option value="archive">Archive</option>
+                <option value="binary">Binary</option>
+              </select>
+              <select id="catalog-sort" class="select-control" aria-label="Sort catalog tools">
+                <option value="default">Sort: Catalog Order</option>
+                <option value="name-asc">Sort: Name A–Z</option>
+                <option value="name-desc">Sort: Name Z–A</option>
+              </select>
             </div>
             <span class="catalog-count" id="catalog-count" role="status" aria-live="polite">Loading catalog…</span>
           </div>
@@ -220,41 +238,102 @@
     </div>
   </footer>
 
+  <!-- Sticky Workstation Selection Dock -->
+  <aside id="selection-dock" class="selection-dock" aria-label="Selected workstation bundle">
+    <div class="selection-dock__inner">
+      <div class="selection-dock__info">
+        <span class="selection-dock__title" id="selection-dock-title">0 tools selected</span>
+        <code class="selection-dock__cmd" id="selection-dock-cmd">.\DevOpsToolsInstaller.exe --install ...</code>
+      </div>
+      <div class="selection-dock__actions">
+        <button type="button" class="tool-mini-btn is-active" id="dock-copy-install">Copy --install</button>
+        <button type="button" class="tool-mini-btn" id="dock-copy-doctor">Install + Doctor</button>
+        <button type="button" class="tool-mini-btn" id="dock-export-manifest">Export devtools.json</button>
+        <button type="button" class="tool-mini-btn" id="dock-clear">Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Tool Quick-Inspect Modal -->
+  <div id="tool-detail-modal" class="detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="detail-modal">
+      <div class="detail-modal__head">
+        <div class="flex items-center gap-2">
+          <span class="tool-logo" id="detail-modal-logo"></span>
+          <div>
+            <h3 id="detail-modal-title" style="margin:0;">Tool</h3>
+            <span class="tool-card__cat" id="detail-modal-cat"></span>
+          </div>
+        </div>
+        <button type="button" class="cmd-close" id="detail-modal-close" aria-label="Close tool details">ESC</button>
+      </div>
+      <div class="detail-modal__body">
+        <div class="detail-modal__meta" id="detail-modal-meta"></div>
+        <p id="detail-modal-desc" class="text-mute"></p>
+        <p id="detail-modal-prereq" class="text-mute" style="font-size: var(--font-small);"></p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>CLI Install Command</span>
+            <button type="button" class="copy-btn">COPY</button>
+          </div>
+          <div class="code-content" id="detail-modal-cli"></div>
+        </div>
+        <div class="detail-modal__actions">
+          <button type="button" class="btn-primary" id="detail-modal-toggle">+ Add to Workstation Bundle</button>
+          <a href="#" id="detail-modal-homepage" class="btn-secondary" target="_blank" rel="noopener noreferrer">Official Vendor ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/site.js"></script>
   <script>
-    // Theme + mobile nav (shared with every page)
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
-
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-
-    // ── Catalog rendering ────────────────────────────────────────────
+    // ── Catalog rendering, quick-inspect modal & workstation bundle dock ──
     const grid = document.getElementById('catalog-grid');
     const stackGrid = document.getElementById('stack-grid');
     const filters = document.getElementById('catalog-filters');
     const search = document.getElementById('catalog-search');
+    const kindSelect = document.getElementById('catalog-kind');
+    const sortSelect = document.getElementById('catalog-sort');
     const countEl = document.getElementById('catalog-count');
     const kindLabel = { installer: 'Installer', archive: 'Archive', binary: 'Binary', script: 'Script' };
+
+    const dockEl = document.getElementById('selection-dock');
+    const dockTitleEl = document.getElementById('selection-dock-title');
+    const dockCmdEl = document.getElementById('selection-dock-cmd');
+    const detailModal = document.getElementById('tool-detail-modal');
+    const detailLogo = document.getElementById('detail-modal-logo');
+    const detailTitle = document.getElementById('detail-modal-title');
+    const detailCat = document.getElementById('detail-modal-cat');
+    const detailMeta = document.getElementById('detail-modal-meta');
+    const detailDesc = document.getElementById('detail-modal-desc');
+    const detailPrereq = document.getElementById('detail-modal-prereq');
+    const detailCli = document.getElementById('detail-modal-cli');
+    const detailToggle = document.getElementById('detail-modal-toggle');
+    const detailHomepage = document.getElementById('detail-modal-homepage');
+    const detailClose = document.getElementById('detail-modal-close');
+
+    const prereqHints = {
+      helm: 'Prerequisite hint: typically paired with kubectl for Kubernetes chart deployments.',
+      k9s: 'Prerequisite hint: reads your active kubeconfig managed by kubectl.',
+      kubectx: 'Prerequisite hint: switches contexts generated by kubectl.',
+      stern: 'Prerequisite hint: streams pod logs across contexts configured by kubectl.',
+      argocd: 'Prerequisite hint: pairs with git and kubectl for GitOps workflows.',
+      terragrunt: 'Prerequisite hint: wraps terraform or opentofu binaries on PATH.',
+      tflint: 'Prerequisite hint: statically analyzes terraform or opentofu configurations.',
+      lazydocker: 'Prerequisite hint: connects to a running Docker daemon (Docker Desktop / Rancher Desktop).',
+      dive: 'Prerequisite hint: inspects local container images built via Docker Desktop or Podman Desktop.',
+      eksctl: 'Prerequisite hint: pairs with awscli and kubectl for EKS clusters.'
+    };
 
     let tools = [];
     let stacks = [];
     let activeCategory = 'all';
+    let activeKind = 'all';
+    let sortMode = 'default';
     let query = '';
+    let selectedIds = new Set();
+    let inspectedToolId = null;
 
     const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, ch => (
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
@@ -264,20 +343,96 @@
       ? `<img class="tool-logo__img" src="${escapeHtml(tool.logo)}" alt="" width="40" height="40" decoding="async">`
       : `<span class="tool-logo__mono" aria-hidden="true">${escapeHtml(tool.name.slice(0, 2).toUpperCase())}</span>`;
 
+    const buildInstallCmd = () => {
+      const ids = [...selectedIds];
+      return ids.length ? `.\\DevOpsToolsInstaller.exe --install ${ids.join(' ')}` : '';
+    };
+
+    const updateDock = () => {
+      const n = selectedIds.size;
+      if (!n) {
+        dockEl.classList.remove('is-visible');
+        return;
+      }
+      dockEl.classList.add('is-visible');
+      dockTitleEl.textContent = `${n} tool${n === 1 ? '' : 's'} staged for workstation`;
+      dockCmdEl.textContent = buildInstallCmd();
+    };
+
+    const toggleSelect = (id, forceState) => {
+      if (forceState === true) selectedIds.add(id);
+      else if (forceState === false) selectedIds.delete(id);
+      else if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      renderTools();
+      updateDock();
+      if (inspectedToolId === id) {
+        detailToggle.textContent = selectedIds.has(id) ? '✓ Remove from Bundle' : '+ Add to Workstation Bundle';
+      }
+    };
+
+    const openDetailModal = (id) => {
+      const tool = tools.find(t => t.id === id);
+      if (!tool) return;
+      inspectedToolId = tool.id;
+      detailLogo.innerHTML = logoFor(tool);
+      detailTitle.textContent = tool.name;
+      detailCat.textContent = `${tool.category} · ${tool.id}`;
+      detailMeta.innerHTML = `
+        <span class="badge-chip badge-chip-fill">v${escapeHtml(tool.version)}</span>
+        <span class="badge-chip">${escapeHtml(kindLabel[tool.kind] || tool.kind || 'Tool')}</span>
+        <span class="badge-chip badge-chip-mute">Upstream HTTPS</span>
+      `;
+      detailDesc.textContent = tool.description;
+      detailPrereq.textContent = prereqHints[tool.id] || 'Standalone upstream package verified against SHA-256 and Authenticode prior to installation.';
+      detailCli.textContent = `.\\DevOpsToolsInstaller.exe --install ${tool.id}`;
+      detailToggle.textContent = selectedIds.has(tool.id) ? '✓ Remove from Bundle' : '+ Add to Workstation Bundle';
+      if (tool.homepage) {
+        detailHomepage.href = tool.homepage;
+        detailHomepage.style.display = 'inline-flex';
+      } else {
+        detailHomepage.style.display = 'none';
+      }
+      detailModal.classList.add('is-open');
+      detailClose.focus();
+    };
+
+    const closeDetailModal = () => {
+      detailModal.classList.remove('is-open');
+      inspectedToolId = null;
+    };
+
+    detailClose.addEventListener('click', closeDetailModal);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+    detailToggle.addEventListener('click', () => {
+      if (inspectedToolId) toggleSelect(inspectedToolId);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && detailModal.classList.contains('is-open')) closeDetailModal();
+    });
+
     const renderTools = () => {
       const needle = query.trim().toLowerCase();
-      const list = tools.filter(tool => {
+      let list = tools.filter(tool => {
         if (activeCategory !== 'all' && tool.category !== activeCategory) return false;
+        if (activeKind !== 'all' && (tool.kind || '').toLowerCase() !== activeKind) return false;
         if (!needle) return true;
-        return (tool.name + ' ' + tool.category + ' ' + tool.description + ' ' + tool.version)
+        return (tool.name + ' ' + tool.id + ' ' + tool.category + ' ' + tool.description + ' ' + tool.version)
           .toLowerCase().includes(needle);
       });
 
+      if (sortMode === 'name-asc') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+      if (sortMode === 'name-desc') list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+
       if (!list.length) {
-        grid.innerHTML = '<p class="text-mute" style="grid-column: 1 / -1;">No tools match that filter. Try another keyword or category.</p>';
+        grid.innerHTML = '<p class="text-mute" style="grid-column: 1 / -1;">No tools match that filter. Try another keyword, type, or category.</p>';
       } else {
-        grid.innerHTML = list.map(tool => `
-          <article class="tool-card" id="${escapeHtml(tool.id)}">
+        grid.innerHTML = list.map(tool => {
+          const isSelected = selectedIds.has(tool.id);
+          return `
+          <article class="tool-card ${isSelected ? 'is-selected' : ''}" id="${escapeHtml(tool.id)}">
             <div class="tool-card__head">
               <span class="tool-logo">${logoFor(tool)}</span>
               <div>
@@ -288,9 +443,21 @@
             <p class="tool-card__desc">${escapeHtml(tool.description)}</p>
             <div class="tool-card__foot">
               <span class="tool-card__version">v${escapeHtml(tool.version)}</span>
-              ${tool.homepage ? `<a class="tool-card__kind" href="${escapeHtml(tool.homepage)}" target="_blank" rel="noopener noreferrer">Vendor ↗</a>` : `<span class="tool-card__kind">${escapeHtml(kindLabel[tool.kind] || tool.kind || 'Tool')}</span>`}
+              <div class="tool-card__actions">
+                <button type="button" class="tool-mini-btn js-inspect" data-id="${escapeHtml(tool.id)}">Inspect</button>
+                <button type="button" class="tool-mini-btn js-select ${isSelected ? 'is-active' : ''}" data-id="${escapeHtml(tool.id)}" aria-pressed="${isSelected}">${isSelected ? '✓ Staged' : '+ Select'}</button>
+                ${tool.homepage ? `<a class="tool-card__kind" href="${escapeHtml(tool.homepage)}" target="_blank" rel="noopener noreferrer" title="Official vendor homepage">↗</a>` : ''}
+              </div>
             </div>
-          </article>`).join('');
+          </article>`;
+        }).join('');
+
+        grid.querySelectorAll('.js-select').forEach(btn => {
+          btn.addEventListener('click', () => toggleSelect(btn.dataset.id));
+        });
+        grid.querySelectorAll('.js-inspect').forEach(btn => {
+          btn.addEventListener('click', () => openDetailModal(btn.dataset.id));
+        });
       }
 
       countEl.textContent = list.length === tools.length
@@ -306,7 +473,7 @@
         const chips = stack.tools.map(id => {
           const tool = byId.get(id);
           if (!tool) return '';
-          return `<span class="stack-tool" title="${escapeHtml(tool.name)}">${logoFor(tool)}<span>${escapeHtml(tool.name)}</span></span>`;
+          return `<a class="stack-tool" href="#${escapeHtml(tool.id)}" title="${escapeHtml(tool.name)}">${logoFor(tool)}<span>${escapeHtml(tool.name)}</span></a>`;
         }).join('');
         return `
           <article class="stack-card">
@@ -314,9 +481,34 @@
             <h3 class="stack-card__name">${escapeHtml(stack.name)}</h3>
             <p class="text-mute" style="font-size: var(--font-small);">${escapeHtml(stack.description)}</p>
             <div class="stack-tools">${chips}</div>
-            <span class="stack-card__count">${stack.tools.length} tool${stack.tools.length === 1 ? '' : 's'}</span>
+            <div class="stack-card__foot">
+              <span class="stack-card__count">${stack.tools.length} tool${stack.tools.length === 1 ? '' : 's'}</span>
+              <div class="tool-card__actions">
+                <button type="button" class="tool-mini-btn js-stack-select" data-stack="${escapeHtml(stack.id)}">+ Stage Stack</button>
+                <button type="button" class="tool-mini-btn js-stack-cli" data-stack="${escapeHtml(stack.id)}">Copy CLI</button>
+              </div>
+            </div>
           </article>`;
       }).join('');
+
+      stackGrid.querySelectorAll('.js-stack-select').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = stacks.find(s => s.id === btn.dataset.stack);
+          if (!st) return;
+          st.tools.forEach(id => selectedIds.add(id));
+          renderTools();
+          updateDock();
+          window.dtiToast && window.dtiToast(`Staged ${st.tools.length} tools from ${st.name}`);
+        });
+      });
+
+      stackGrid.querySelectorAll('.js-stack-cli').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cmd = `.\\DevOpsToolsInstaller.exe --install-bundle ${btn.dataset.stack}`;
+          window.dtiCopyText && window.dtiCopyText(cmd, `Copied bundle command (${btn.dataset.stack})`);
+        });
+      });
+
       stackGrid.setAttribute('aria-busy', 'false');
     };
 
@@ -347,6 +539,44 @@
 
     window.addEventListener('hashchange', scrollToHash);
 
+    document.getElementById('dock-copy-install').addEventListener('click', () => {
+      const cmd = buildInstallCmd();
+      if (cmd && window.dtiCopyText) window.dtiCopyText(cmd, 'Copied workstation install command');
+    });
+
+    document.getElementById('dock-copy-doctor').addEventListener('click', () => {
+      const cmd = buildInstallCmd();
+      if (cmd && window.dtiCopyText) {
+        window.dtiCopyText(`${cmd}; if ($LASTEXITCODE -eq 0) { .\\DevOpsToolsInstaller.exe --path-doctor }`, 'Copied install + PATH doctor command');
+      }
+    });
+
+    document.getElementById('dock-export-manifest').addEventListener('click', () => {
+      const byId = new Map(tools.map(t => [t.id, t]));
+      const manifest = {
+        schemaVersion: 1,
+        generatedBy: 'DevOpsToolsInstaller Web Catalog',
+        tools: [...selectedIds].map(id => {
+          const t = byId.get(id);
+          return t ? { id: t.id, name: t.name, version: t.version } : { id };
+        })
+      };
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'devtools.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.dtiToast && window.dtiToast('Downloaded devtools.json manifest');
+    });
+
+    document.getElementById('dock-clear').addEventListener('click', () => {
+      selectedIds.clear();
+      renderTools();
+      updateDock();
+    });
+
     fetch('assets/catalog.json')
       .then(response => {
         if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -371,6 +601,18 @@
     if (search) {
       search.addEventListener('input', (event) => {
         query = event.target.value;
+        renderTools();
+      });
+    }
+    if (kindSelect) {
+      kindSelect.addEventListener('change', (event) => {
+        activeKind = event.target.value;
+        renderTools();
+      });
+    }
+    if (sortSelect) {
+      sortSelect.addEventListener('change', (event) => {
+        sortMode = event.target.value;
         renderTools();
       });
     }

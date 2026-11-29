@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>DevOps Tools Installer — Native Windows 11 Workstation Provisioning</title>
   <meta name="description" content="Provision a complete DevOps workstation on Windows in minutes. 90 official tools, 12 curated stacks, resumable downloads, and a cryptographic security pipeline.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/">
@@ -73,6 +74,10 @@
           <li><a href="faq.html" class="nav-link">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -85,20 +90,19 @@
     <section class="section hero-grid-pattern" aria-labelledby="hero-title">
       <div class="container hero-content">
         <div>
-          <span class="micro-label">[00] NATIVE WINDOWS 11 WORKSTATION MANAGER</span>
+          <span class="micro-label">[00] NATIVE WINDOWS 11 WORKSTATION COCKPIT</span>
           <h1 id="hero-title" class="display-title mb-2">Provision a complete DevOps workstation in minutes.</h1>
           <p class="text-mute mb-3">
-            90 official tools and 12 curated stacks downloaded directly from upstream vendor endpoints.
-            Built with WinUI 3 and Mica Alt. Zero silent installs, zero bundled binaries, zero telemetry.
+            90 official tools, 12 curated stacks, automatic repository stack detection, pre-update snapshots, and a Rust/Zed-inspired WinUI 3 cockpit. Zero silent installs, zero bundled binaries, zero telemetry.
           </p>
 
           <div class="hero-actions">
             <a href="download.html" class="btn-primary">Download for Windows</a>
-            <a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller" class="btn-secondary" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+            <a href="catalog.html" class="btn-secondary">Browse 90 Tools</a>
           </div>
 
           <div class="badge-row mt-3">
-            <span class="badge-chip badge-chip-fill">WINUI 3</span>
+            <span class="badge-chip badge-chip-fill">WINUI 3 · APP SDK 2.5</span>
             <span class="badge-chip">.NET 8.0</span>
             <span class="badge-chip">WINDOWS 10/11</span>
             <span class="badge-chip">90 TOOLS</span>
@@ -198,6 +202,37 @@
               <div class="flex gap-2 flex-wrap mt-2">
                 <a href="download.html" class="btn-primary">Get the app</a>
                 <a href="features.html" class="btn-secondary">How stacks work ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Repo Stack Advisor -->
+          <div class="advisor-box mt-4 reveal" id="repo-advisor">
+            <div class="flex justify-between items-center flex-wrap gap-2">
+              <div>
+                <span class="micro-label">PROJECT &amp; REPO AUTO-DETECTOR PREVIEW</span>
+                <h3 style="margin: 2px 0 0;">Pick repository marker files to preview suggested tools</h3>
+              </div>
+              <span class="badge-chip">Matches App Repo Scanner</span>
+            </div>
+            <div class="advisor-chips" id="advisor-chips" role="group" aria-label="Select repository files">
+              <button type="button" class="advisor-chip is-active" data-marker="Dockerfile">Dockerfile</button>
+              <button type="button" class="advisor-chip" data-marker="Chart.yaml">Chart.yaml</button>
+              <button type="button" class="advisor-chip" data-marker="*.tf">*.tf / OpenTofu</button>
+              <button type="button" class="advisor-chip" data-marker=".github/workflows">.github/workflows</button>
+              <button type="button" class="advisor-chip" data-marker="Pulumi.yaml">Pulumi.yaml</button>
+              <button type="button" class="advisor-chip" data-marker="kustomization.yaml">kustomization.yaml</button>
+              <button type="button" class="advisor-chip" data-marker="ansible">playbook.yml</button>
+              <button type="button" class="advisor-chip" data-marker="rust-cli">Cargo.toml / Shell</button>
+            </div>
+            <div class="advisor-result">
+              <div>
+                <div class="micro-label" id="advisor-summary">RECOMMENDED TOOLSET (4 TOOLS)</div>
+                <code id="advisor-cmd">.\DevOpsToolsInstaller.exe --install docker-desktop lazydocker dive trivy</code>
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" class="tool-mini-btn is-active" id="advisor-copy">Copy --install</button>
+                <a href="catalog.html" class="tool-mini-btn" style="text-decoration:none;">Inspect in Catalog</a>
               </div>
             </div>
           </div>
@@ -467,18 +502,34 @@
             </article>
 
             <article class="corner-box">
-              <span class="micro-label">MANAGEMENT</span>
-              <h3 class="mb-1">Installed Inventory &amp; Updates</h3>
+              <span class="micro-label">AUTO-DETECT</span>
+              <h3 class="mb-1">Project &amp; Repo Scanner</h3>
               <p class="text-mute">
-                Latency benchmarking on CLI binaries, 1-click shell completion script generation for PowerShell/Bash, and native InfoBadge update counters.
+                Point at any folder or Git repo (<code>Terraform</code>, <code>Dockerfile</code>, <code>Chart.yaml</code>, <code>Pulumi</code>) to infer missing CLI tools and queue them in one click.
+              </p>
+            </article>
+
+            <article class="corner-box">
+              <span class="micro-label">GUARDRAILS</span>
+              <h3 class="mb-1">Dependency Guard &amp; Auto-Snapshots</h3>
+              <p class="text-mute">
+                Detects companion prerequisites (such as <code>kubectl</code> before <code>helm</code> or <code>k9s</code>) and automatically captures a rollback snapshot before bulk updates.
+              </p>
+            </article>
+
+            <article class="corner-box">
+              <span class="micro-label">MANAGEMENT</span>
+              <h3 class="mb-1">Installed Inventory &amp; Cheat-Sheet</h3>
+              <p class="text-mute">
+                Built-in CLI Cheat-Sheet with quick-copy recipes and inline runner alongside PATH latency benchmarking, PowerShell/Bash completions, and update counters.
               </p>
             </article>
 
             <article class="corner-box">
               <span class="micro-label">DESKTOP</span>
-              <h3 class="mb-1">System Tray &amp; Scheduler</h3>
+              <h3 class="mb-1">Single-Instance, Tray &amp; Scheduler</h3>
               <p class="text-mute">
-                Close-to-tray mode, periodic 30-minute background tool-update checks, and native Windows toast notifications configured via Settings toggles.
+                Activated launches focus the active window rather than spawning duplicates, paired with close-to-tray mode and 30-minute background update checks.
               </p>
             </article>
           </div>
@@ -682,44 +733,54 @@
     </div>
   </footer>
 
-  <!-- Essential Minimal JavaScript (<60 lines total) -->
+  <script src="assets/js/site.js"></script>
   <script>
-    // Theme toggle with preference persistence
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
+    // ── Repo Stack Advisor (Interactive marker selector) ──────────────
+    const advisorMap = {
+      'Dockerfile': ['docker-desktop', 'lazydocker', 'dive', 'trivy'],
+      'Chart.yaml': ['kubectl', 'helm', 'k9s', 'helmfile'],
+      '*.tf': ['terraform', 'opentofu', 'tflint', 'terragrunt', 'infracost'],
+      '.github/workflows': ['github-cli', 'act', 'gitleaks', 'cosign', 'syft'],
+      'Pulumi.yaml': ['pulumi', 'awscli', 'azure-cli', 'gcloud-cli'],
+      'kustomization.yaml': ['kubectl', 'kustomize', 'argocd', 'flux', 'kyverno-cli'],
+      'ansible': ['ansible', 'packer', 'vault', 'sops'],
+      'rust-cli': ['git', 'ripgrep', 'fd', 'delta', 'eza', 'zoxide', 'just', 'starship']
+    };
+    const advisorChips = document.querySelectorAll('#advisor-chips .advisor-chip');
+    const advisorCmdEl = document.getElementById('advisor-cmd');
+    const advisorSumEl = document.getElementById('advisor-summary');
+    const advisorCopyBtn = document.getElementById('advisor-copy');
 
-    // Mobile nav toggle
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-
-    // Copy to clipboard buttons
-    document.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const codeEl = btn.closest('.code-block').querySelector('.code-content');
-        if (codeEl) {
-          navigator.clipboard.writeText(codeEl.textContent.trim()).then(() => {
-            const old = btn.textContent;
-            btn.textContent = 'COPIED';
-            setTimeout(() => { btn.textContent = old; }, 1800);
-          });
+    const updateAdvisor = () => {
+      if (!advisorCmdEl) return;
+      const picked = new Set();
+      advisorChips.forEach(btn => {
+        if (btn.classList.contains('is-active')) {
+          (advisorMap[btn.dataset.marker] || []).forEach(id => picked.add(id));
         }
       });
+      if (!picked.size) {
+        advisorSumEl.textContent = 'SELECT ONE OR MORE MARKERS ABOVE';
+        advisorCmdEl.textContent = '.\\DevOpsToolsInstaller.exe --detect-project .';
+        return;
+      }
+      const list = [...picked];
+      advisorSumEl.textContent = `RECOMMENDED TOOLSET (${list.length} TOOLS)`;
+      advisorCmdEl.textContent = `.\\DevOpsToolsInstaller.exe --install ${list.join(' ')}`;
+    };
+
+    advisorChips.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('is-active');
+        updateAdvisor();
+      });
     });
+
+    if (advisorCopyBtn && advisorCmdEl) {
+      advisorCopyBtn.addEventListener('click', () => {
+        window.dtiCopyText && window.dtiCopyText(advisorCmdEl.textContent.trim(), 'Copied Repo Advisor CLI command');
+      });
+    }
 
     // ── Reading progress rail ─────────────────────────────────────────
     const progress = document.getElementById('page-progress');
@@ -817,7 +878,7 @@
         toolsEl.innerHTML = stack.tools.map(id => {
           const tool = byId.get(id);
           if (!tool) return '';
-          return `<span class="stack-picker__tool" title="${tool.name} — v${tool.version}">${markFor(tool, 20)}<span>${tool.name}</span></span>`;
+          return `<a class="stack-picker__tool" href="catalog.html#${tool.id}" title="${tool.name} — v${tool.version}">${markFor(tool, 20)}<span>${tool.name}</span></a>`;
         }).join('');
       };
 

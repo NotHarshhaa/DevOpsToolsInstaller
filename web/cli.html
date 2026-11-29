@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Headless CLI Automation — DevOps Tools Installer</title>
   <meta name="description" content="Automate workstation provisioning and CI runners with the DevOps Tools Installer headless CLI. Install tools, stacks, inspect PATH, and export profiles.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/cli.html">
@@ -53,6 +54,10 @@
           <li><a href="faq.html" class="nav-link">FAQ</a></li>
         </ul>
         <div class="header-actions">
+          <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <span>Search</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
           <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
         </div>
       </nav>
@@ -76,8 +81,59 @@
         <span class="micro-label">[01] TERMINAL AUTOMATION</span>
         <h1 id="page-title" class="mb-2">Headless CLI Commands &amp; Automation</h1>
         <p class="text-mute" style="max-width: 760px;">
-          Everything the GUI performs is completely scriptable. The portable binary attaches directly to your terminal session, outputs streaming events, and exits with standard exit codes for unattended provisioning, CI runners, and enterprise scripts.
+          Everything the GUI performs is completely scriptable. The portable binary attaches directly to your terminal session, outputs streaming events, and exits with standard exit codes for unattended provisioning, manifest enforcement, repo detection, SBOM export, and CI runners.
         </p>
+
+        <!-- Interactive CLI Command Composer -->
+        <div class="cli-composer mt-4" id="cli-composer">
+          <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+            <div>
+              <span class="micro-label">INTERACTIVE BUILDER</span>
+              <h2 style="font-size: var(--font-h3); margin: 2px 0 0;">CLI Command Composer</h2>
+            </div>
+            <span class="badge-chip badge-chip-fill">Ready for PowerShell &amp; CI</span>
+          </div>
+          <div class="cli-composer__controls">
+            <div class="cli-composer__field">
+              <label for="composer-action">Primary Action</label>
+              <select id="composer-action" class="cli-composer__select">
+                <option value="--install">--install (Install specific tools)</option>
+                <option value="--install-bundle">--install-bundle (Install curated stack)</option>
+                <option value="--detect-project">--detect-project (Scan repo directory)</option>
+                <option value="--install-manifest">--install-manifest (Apply devtools.json)</option>
+                <option value="--check-manifest">--check-manifest (Drift compliance check)</option>
+                <option value="--sbom">--sbom (Generate CycloneDX/SPDX SBOM)</option>
+                <option value="--snapshot">--snapshot (Capture restore point)</option>
+                <option value="--restore-snapshot">--restore-snapshot (Rollback tools)</option>
+                <option value="--export-migration">--export-migration (Package workstation bundle)</option>
+                <option value="--path-doctor">--path-doctor (Audit User PATH)</option>
+                <option value="--wsl">--wsl (Inspect WSL &amp; bridge status)</option>
+                <option value="--check-policy">--check-policy (Verify enterprise policy)</option>
+                <option value="--clean-downloads">--clean-downloads (Prune installer cache)</option>
+              </select>
+            </div>
+            <div class="cli-composer__field">
+              <label for="composer-arg">Target / Argument</label>
+              <input id="composer-arg" type="text" class="cli-composer__input" value="kubectl,terraform,helm" placeholder="Tool IDs, bundle ID, or file path">
+            </div>
+            <div class="cli-composer__field">
+              <label for="composer-option">Execution Modifier</label>
+              <select id="composer-option" class="cli-composer__select">
+                <option value="">None (Standard run)</option>
+                <option value="--run-hooks">Include lifecycle hooks (--run-hooks)</option>
+                <option value="--downloads-folder D:\ToolCache">Custom cache (--downloads-folder D:\ToolCache)</option>
+                <option value="--ci">Wrap with CI exit-code guard</option>
+              </select>
+            </div>
+          </div>
+          <div class="code-block mt-0 mb-0">
+            <div class="code-header">
+              <span>Generated Command</span>
+              <button type="button" class="copy-btn" aria-label="Copy generated CLI command">COPY</button>
+            </div>
+            <div class="code-content" id="composer-output">.\DevOpsToolsInstaller.exe --install kubectl,terraform,helm</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -318,6 +374,74 @@ PS&gt; .\DevOpsToolsInstaller.exe --generate-script bootstrap-new-hire.ps1</div>
                   <td>Redirect download directory (e.g. to a USB flash drive) for this execution.</td>
                 </tr>
                 <tr>
+                  <td><code>--detect-project [dir]</code></td>
+                  <td>Scan a repository or directory for DevOps markers (Terraform, Docker, Helm, Pulumi, workflows) and install/report inferred tools.</td>
+                </tr>
+                <tr>
+                  <td><code>--install-manifest &lt;file&gt;</code></td>
+                  <td>Install and reconcile all tools declared in a declarative <code>devtools.json</code> manifest (alias: <code>--manifest</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--check-manifest [file]</code></td>
+                  <td>Verify workstation compliance against a manifest without making changes (alias: <code>--check</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--export-manifest &lt;file&gt;</code> / <code>--lock-manifest</code></td>
+                  <td>Export active workstation tools to <code>devtools.json</code> or freeze resolved versions into a lockfile.</td>
+                </tr>
+                <tr>
+                  <td><code>--versions &lt;id&gt;</code> / <code>--switch &lt;id&gt; &lt;ver&gt;</code></td>
+                  <td>List cached/managed tool versions or switch active symlink/shim version (alias: <code>--use</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--sbom &lt;file&gt; [--sbom-format cyclonedx|spdx]</code></td>
+                  <td>Generate a CycloneDX or SPDX Software Bill of Materials covering installed tools and versions.</td>
+                </tr>
+                <tr>
+                  <td><code>--export-migration &lt;file&gt;</code> / <code>--apply-migration &lt;file&gt;</code></td>
+                  <td>Package installed tools, settings, and profiles into a portable workstation migration archive or restore onto a new PC.</td>
+                </tr>
+                <tr>
+                  <td><code>--cloud-status</code> / <code>--kube-context</code></td>
+                  <td>Inspect authenticated AWS/Azure/GCP CLI identities and current Kubernetes context/namespace.</td>
+                </tr>
+                <tr>
+                  <td><code>--list-feeds</code> / <code>--add-feed &lt;url&gt;</code> / <code>--sync-feeds</code></td>
+                  <td>Manage and synchronize signed team or internal Enterprise Tool Feeds alongside the default catalog.</td>
+                </tr>
+                <tr>
+                  <td><code>--export-offline-bundle &lt;dir&gt;</code> / <code>--install-offline-bundle &lt;dir&gt;</code></td>
+                  <td>Create or deploy an air-gapped offline package bundle with SHA-256 verification metadata.</td>
+                </tr>
+                <tr>
+                  <td><code>--check-policy</code> / <code>--export-intune-script &lt;file&gt;</code></td>
+                  <td>Evaluate enterprise allow/deny policy compliance or emit an Intune/MDM deployment PowerShell script.</td>
+                </tr>
+                <tr>
+                  <td><code>--backends</code> / <code>--backend &lt;name&gt;</code></td>
+                  <td>List available provisioning backends (Upstream Direct, WinGet, Chocolatey, Scoop) or pin a run to one backend.</td>
+                </tr>
+                <tr>
+                  <td><code>--wsl</code> / <code>--wsl-tools</code> / <code>--wsl-fix</code></td>
+                  <td>Inspect WSL distros, list tools installed across Windows/WSL, or repair common WSL PATH bridge issues.</td>
+                </tr>
+                <tr>
+                  <td><code>--env</code> / <code>--set-env</code> / <code>--del-env</code></td>
+                  <td>Inspect, set, or remove User environment variables safely from the CLI.</td>
+                </tr>
+                <tr>
+                  <td><code>--setup-powershell</code> / <code>--git-status</code> / <code>--setup-git</code></td>
+                  <td>Configure PowerShell completions/aliases, inspect Git config, configure Git user identity, or generate an SSH key (<code>--generate-ssh-key</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--storage</code> / <code>--clean-downloads [scope]</code></td>
+                  <td>Inspect disk consumption of cached archives and tool binaries, or prune stale downloads.</td>
+                </tr>
+                <tr>
+                  <td><code>--export-settings &lt;file&gt;</code> / <code>--import-settings &lt;file&gt;</code></td>
+                  <td>Back up or restore app settings cleanly (opt in with <code>--include-secrets</code> when needed).</td>
+                </tr>
+                <tr>
                   <td><code>--version</code></td>
                   <td>Print application version and exit.</td>
                 </tr>
@@ -447,41 +571,52 @@ if ($LASTEXITCODE -ne 0) {
     </div>
   </footer>
 
-  <!-- Essential Minimal JavaScript (<60 lines total) -->
+  <script src="assets/js/site.js"></script>
   <script>
-    const rootEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const isDark = rootEl.getAttribute('data-theme') === 'dark' ||
-          (!rootEl.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = isDark ? 'light' : 'dark';
-        rootEl.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
-      });
-    }
+    (() => {
+      const actionEl = document.getElementById('composer-action');
+      const argEl = document.getElementById('composer-arg');
+      const optEl = document.getElementById('composer-option');
+      const outEl = document.getElementById('composer-output');
+      if (!actionEl || !argEl || !optEl || !outEl) return;
 
-    const navBtn = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('site-nav');
-    if (navBtn && navMenu) {
-      navBtn.addEventListener('click', () => {
-        const isOpen = navMenu.classList.toggle('is-open');
-        navBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
+      const defaults = {
+        '--install': 'kubectl,terraform,helm',
+        '--install-bundle': 'k8s-starter',
+        '--detect-project': '.',
+        '--install-manifest': 'devtools.json',
+        '--check-manifest': 'devtools.json',
+        '--sbom': 'sbom.cdx.json --sbom-format cyclonedx',
+        '--snapshot': 'pre-upgrade-checkpoint',
+        '--restore-snapshot': 'pre-upgrade-checkpoint',
+        '--export-migration': 'workstation-migration.zip',
+        '--path-doctor': '',
+        '--wsl': '',
+        '--check-policy': '',
+        '--clean-downloads': 'stale'
+      };
 
-    document.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const codeEl = btn.closest('.code-block').querySelector('.code-content');
-        if (codeEl) {
-          navigator.clipboard.writeText(codeEl.textContent.trim()).then(() => {
-            const old = btn.textContent;
-            btn.textContent = 'COPIED';
-            setTimeout(() => { btn.textContent = old; }, 1800);
-          });
+      const render = () => {
+        const flag = actionEl.value;
+        const arg = argEl.value.trim();
+        const mod = optEl.value;
+        let cmd = `.\\DevOpsToolsInstaller.exe ${flag}`;
+        if (arg) cmd += ` ${arg}`;
+        if (mod && mod !== '--ci') cmd += ` ${mod}`;
+        if (mod === '--ci') {
+          cmd = `${cmd}\nif ($LASTEXITCODE -ne 0) {\n  Write-Error "Provisioning check failed with exit code $LASTEXITCODE"\n  exit $LASTEXITCODE\n}`;
         }
+        outEl.textContent = cmd;
+      };
+
+      actionEl.addEventListener('change', () => {
+        argEl.value = defaults[actionEl.value] ?? '';
+        render();
       });
-    });
+      argEl.addEventListener('input', render);
+      optEl.addEventListener('change', render);
+      render();
+    })();
   </script>
 </body>
 </html>
