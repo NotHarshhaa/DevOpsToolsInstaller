@@ -1,5 +1,5 @@
-﻿param(
-    [string]$Tag = "v3.1.4",
+param(
+    [string]$Tag = "v3.1.5",
     [string]$AssetsDir = "release_assets",
     [string]$OutputFile = "release_notes.md"
 )
@@ -38,38 +38,38 @@ $template = @'
 # 🚀 DevOps Tools Installer __TAG__ Release
 
 Welcome to the **__TAG__** release of **DevOps Tools Installer**!
-This release brings **Official Windows Package Manager (WinGet) Community Repository integration**, an all-new **Windows Developer Mode Diagnostics & Unprivileged Symlink Suite**, **Expanded CLI Shadowing Detection for Modern Runtimes**, **Dynamic Category Discovery with Dedicated Languages & Runtimes Filtering**, **Command Palette (`Ctrl+K`) Deep-Linking & Smart Actions**, **Robust CLI Health Probes & Version Normalization**, and **Automated WinGet Publishing CI/CD Pipelines**.
+This release brings a sweeping **Rust/Zed/Cargo Developer Cockpit UI overhaul** (Windows App SDK 2.5.1 + Mica Alt), a **Project & Repository Auto-Detector** (`--detect-project`), a built-in **CLI Cheat-Sheet & Quick Runner**, an intelligent **Dependency & Prerequisite Guard**, **Pre-Update Auto-Snapshots**, **Single-Instance Window Activation**, and a fully upgraded **interactive web portal** with Workstation Bundle Dock, Quick-Inspect modals, Repo Stack Advisor, and a global `Ctrl+K` command palette.
 
 ---
 
 ### ✨ What's New & Highlights in __TAG__
 
-#### 📦 Official WinGet Community Package & Automated CI/CD
-- **Live on Windows Package Manager**: DevOps Tools Installer is now officially distributed via the Microsoft WinGet Community Repository (`microsoft/winget-pkgs#438034`). Install or update in a single command:
-  ```powershell
-  winget install NotHarshhaa.DevOpsToolsInstaller
-  # Or shorthand:
-  winget install DevOpsToolsInstaller
-  ```
-- **Automated WinGet Release Pipeline**: Modernized `.github/workflows/winget.yml` using `vedantmgoyal9/winget-releaser@v2` with automated release tag resolution and automatic dispatch on new GitHub releases.
+#### 🎨 Rust/Zed/Cargo Developer Cockpit UI Overhaul
+- **Warm Obsidian Dark Theme**: Complete redesign using the Rust/Zed/Cargo design system — architectural corner ticks, fluid `clamp()`-based type scale, semantic surface tokens (`--rust`, `--rust-fill`, `--rust-border`, `--line`), and WCAG-compliant button fills (`#c2410c` / `#c4491a`) ensuring ≥4.5:1 contrast in both light and dark modes.
+- **Windows App SDK 2.5.1 + Mica Alt**: Upgraded backdrop to Mica Alt material with live luminosity response; full WinUI 3 control refresh with animated state transitions on all interactive surfaces.
+- **Responsive & Accessible**: Preserved `skip-link`, `aria-label`, `aria-current`, keyboard navigation, `prefers-reduced-motion` support, and 44 px minimum touch targets throughout.
 
-#### 🩺 Workstation Doctor: Developer Mode & Runtime Shadowing
-- **Windows Developer Mode Verification**: Workstation Doctor now verifies whether Windows Developer Mode is active (`AllowDevelopmentWithoutDevLicense`), which grants unprivileged symlink creation required by Git, npm, pnpm, cargo, and Terraform tooling. Provides clear instructions and fix commands when disabled.
-- **Enhanced CLI Binary Shadowing Detection**: Doctor's shadowing analyzer now actively tracks `pwsh.exe`, `go.exe`, `node.exe`, and `python.exe` across process PATH to alert when conflicting runtimes mask each other (e.g. across Scoop, Chocolatey, WinGet, and AppData).
-- **Resilient Version Comparison**: Replaced fragile `System.Version` parsing with a regex-based `CleanVersion` extractor (`\b(\d+(\.\d+){1,3})\b`), preventing version-parsing crashes on multi-segment or prefixed versions (such as `2.56.0.3.windows.1` or `go1.22.5`).
+#### 🔍 Project & Repository Auto-Detector
+- **`--detect-project` CLI flag**: Scan any local folder for infrastructure markers — `Dockerfile`, `Chart.yaml`, `*.tf`, `Pulumi.yaml`, `.github/workflows` — and automatically queue the missing DevOps tools for install.
+- **`RepoScannerService` + `RepoScannerDialog`**: In-app UI surfaces detected project types with one-click batch install; supports mixed monorepos with multiple stack layers.
 
-#### 🎛️ Catalog & Command Palette (`Ctrl+K`) Polish
-- **Dynamic Category Discovery & Chips**: Catalog category filter chips dynamically discover and generate chips for custom or private feed categories alongside built-in categories. Added the dedicated "Languages & Runtimes" category chip to filter Go, Node.js, Python, PowerShell 7, and Rust.
-- **Command Palette Deep-Linking & Smart Actions**:
-  - Differentiates between installed, uninstalled, and update-pending tools: installed tools offer "View {Tool} (Installed)" opening their detail pane directly; tools with updates offer "Update {Tool} to v{Version}".
-  - Fast utility actions: "Switch Theme (Dark / Light)", "Switch Kubernetes Context (kubectx)", "Run CLI Health Checks", "Fix PATH Duplicates & Dead Entries", and "New-PC Migration Wizard".
+#### 📋 CLI Cheat-Sheet & Quick Runner
+- **`CliCheatSheetService` + `CliCheatSheetDialog`**: Built-in recipe browser with 40+ pre-built command patterns, 1-click copy-to-clipboard, and inline command execution directly inside the app — no terminal context-switch needed.
 
-#### 🔍 CLI Health Probes & Registry Lifecycle Management
-- **Explicit CLI Health Mapping**: Added CLI health probe commands and executables for `golang` (`go.exe`), `nodejs` (`node.exe`), `powershell` (`pwsh.exe`), `python` (`python.exe`), `rust` (`rustc.exe`), `ansible`, `dbeaver`, `postman`, `sublime-text`, `notepad-plus-plus`, `intellij-idea-community`, `pycharm-community`, `visual-studio-community`, and `putty`.
-- **Multi-Line & Go Semver Header Parsing**: Upgraded `ExtractVersion` to parse up to 5 multi-line banner lines and recognize `go1.X.Y` prefixes alongside standard semver strings.
-- **Expanded Registry Alias Detection**: Extended `UninstallService` aliases for Node.js, Go, Python, PowerShell 7, Rust, IDEs, and container desktops (`docker-desktop`, `podman-desktop`, `rancher-desktop`), resolving install state, installed version, and uninstallation pathways.
-- **Semantic Severity Notification Badging**: TitleBar notification flyout icons dynamically resolve theme-aware semantic brushes (`Success`, `Warning`, `Error`, `Update`).
+#### 🛡️ Dependency & Prerequisite Guard
+- **`ToolDependencyService` + `PrerequisiteGuardDialog`**: Before installing any tool, the guard detects missing companion binaries (e.g. `kubectl` required before `helm`/`k9s`) and surfaces a one-click batch-add prompt, preventing broken tool chains.
 
+#### 💾 Pre-Update Auto-Snapshot & Single-Instance Activation
+- **`SnapshotService.CapturePreUpdateSnapshot`**: Automatically captures a rollback checkpoint of tool versions and config before any bulk update operation, enabling instant recovery if an update breaks a workflow.
+- **`SingleInstanceService`**: IPC-activates the already-running window when the user attempts a duplicate launch — no duplicate windows, no data-loss race conditions.
+
+#### 🌐 Interactive Web Portal Upgrade
+- **Global `Ctrl+K` Command Palette**: 90-tool catalog search + page navigation + utility actions (switch theme, run health checks, fix PATH) from anywhere on the site.
+- **Workstation Bundle Dock**: Select tools across the catalog, copy `--install` CLI commands as a bundle, or export a `devtools.json` manifest for reproducible workstation setups.
+- **Quick-Inspect Modals**: Click any tool card to get an instant detail overlay with version, prerequisites, CLI flags, and a 1-click stage action — no page navigation required.
+- **Repo Stack Advisor**: Interactive wizard that recommends curated tool stacks based on detected project type (Kubernetes, Terraform, CI/CD, Security, etc.).
+- **Interactive CLI Command Composer**: 13-action dropdown with CI wrap mode, generating exact CLI invocations for any workflow.
+- **20+ New CLI Flags Documented**: Including `--detect-project`, `--install-manifest`, `--check-manifest`, `--export-manifest`, `--lock-manifest`, `--versions`, `--switch`, `--sbom`, `--export-migration`, `--cloud-status`, `--kube-context`, `--wsl`, `--env`, `--setup-git`, `--storage`, `--clean-downloads`, `--export-settings`, and more.
 ---
 
 ### 📋 Full Commit Changelog
