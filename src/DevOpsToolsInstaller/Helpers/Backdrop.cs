@@ -89,12 +89,13 @@ public static class Backdrop
         try
         {
             var tintProperty = typeof(DesktopAcrylicBackdrop).GetProperty("TintColor");
-            if (tintProperty?.PropertyType == typeof(Color) &&
-                Application.Current.Resources["SystemAccentColor"] is Color accent)
+            if (tintProperty?.PropertyType == typeof(Color))
             {
-                // ~15% accent over the standard thin-acrylic tint: subtle,
-                // and AA text contrast is unaffected at this opacity.
-                tintProperty.SetValue(backdrop, Color.FromArgb(0x26, accent.R, accent.G, accent.B));
+                var accent = ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush") is SolidColorBrush sb && sb.Color.A > 0
+                    ? sb.Color
+                    : Color.FromArgb(0xFF, 0xDE, 0x5D, 0x2B);
+                // ~14% warm rust-accent over the standard thin-acrylic tint.
+                tintProperty.SetValue(backdrop, Color.FromArgb(0x24, accent.R, accent.G, accent.B));
             }
         }
         catch

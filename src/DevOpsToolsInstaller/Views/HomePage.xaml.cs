@@ -33,13 +33,18 @@ public sealed partial class HomePage : Page, IRefreshablePage
         Unloaded += (_, _) => _metricAnimCts?.Cancel();
         ActualThemeChanged += (s, e) =>
         {
-            HeroFadeStop.Color = ActualTheme == ElementTheme.Light
-                ? Windows.UI.Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3)
-                : Windows.UI.Color.FromArgb(0xFF, 0x20, 0x20, 0x20);
+            ApplyHeroFadeColor();
             RenderActivityTrends();
             RenderActivityHeatmap();
             RenderMetricMiniBars();
         };
+    }
+
+    private void ApplyHeroFadeColor()
+    {
+        HeroFadeStop.Color = ActualTheme == ElementTheme.Light
+            ? Windows.UI.Color.FromArgb(0xFF, 0xF7, 0xF5, 0xF2)
+            : Windows.UI.Color.FromArgb(0xFF, 0x14, 0x13, 0x12);
     }
 
     // ── Local activity sparklines (installs / updates per day) ──
@@ -111,6 +116,7 @@ public sealed partial class HomePage : Page, IRefreshablePage
         var mw = App.MainWindowInstance;
         if (mw is null) return;
 
+        ApplyHeroFadeColor();
         await ViewModel.LoadDashboardAsync(mw);
         SeeAllStacksText.Text = $"See all {ViewModel.Stacks.Count}";
         RenderActivityTrends();
@@ -176,7 +182,8 @@ public sealed partial class HomePage : Page, IRefreshablePage
 
     private static Windows.UI.Color HeatAccentColor(int total)
     {
-        var accent = ((Microsoft.UI.Xaml.Media.SolidColorBrush)Application.Current.Resources["CustomAccentPrimaryBrush"]).Color;
+        var accent = (ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush") as Microsoft.UI.Xaml.Media.SolidColorBrush)?.Color
+                     ?? Windows.UI.Color.FromArgb(0xFF, 0xDE, 0x5D, 0x2B);
         byte alpha = total switch
         {
             <= 2 => 0x59,   // 0.35
@@ -212,7 +219,8 @@ public sealed partial class HomePage : Page, IRefreshablePage
         }
 
         int max = Math.Max(1, days.Max(value));
-        var accent = ((Microsoft.UI.Xaml.Media.SolidColorBrush)Application.Current.Resources["CustomAccentPrimaryBrush"]).Color;
+        var accent = (ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush") as Microsoft.UI.Xaml.Media.SolidColorBrush)?.Color
+                     ?? Windows.UI.Color.FromArgb(0xFF, 0xDE, 0x5D, 0x2B);
 
         foreach (var day in days)
         {

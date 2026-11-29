@@ -40,28 +40,31 @@ public static class ChartTelemetry
         public void ClearSamples() => Clear();
     }
 
-    /// <summary>System accent color as an SKColor.</summary>
+    /// <summary>Active Rust/Cargo accent color as an SKColor.</summary>
     public static SKColor Accent()
     {
         try
         {
-            if (Application.Current.Resources["SystemAccentColor"] is Windows.UI.Color c)
+            if (ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush") is Microsoft.UI.Xaml.Media.SolidColorBrush sb &&
+                sb.Color.A > 0)
             {
-                return new SKColor(c.R, c.G, c.B);
+                return new SKColor(sb.Color.R, sb.Color.G, sb.Color.B);
             }
         }
         catch
         {
-            // Fall through to the default accent.
+            // Fall through to Rust terracotta accent.
         }
-        return new SKColor(0x00, 0x78, 0xD4); // Windows default blue
+        return ThemeBrushHelper.CurrentTheme == ElementTheme.Light
+            ? new SKColor(0xC2, 0x41, 0x0C)
+            : new SKColor(0xDE, 0x5D, 0x2B);
     }
 
     /// <summary>Axis label / text color for the current theme.</summary>
     public static SKColor TextColor(ElementTheme theme) =>
         theme == ElementTheme.Light
-            ? new SKColor(0x5B, 0x5B, 0x5B)
-            : new SKColor(0xC8, 0xC8, 0xC8);
+            ? new SKColor(0x57, 0x50, 0x49)
+            : new SKColor(0xB5, 0xAC, 0xA3);
 
     /// <summary>Solid series stroke in the accent color.</summary>
     public static SolidColorPaint AccentStroke(float thickness = 2f) =>

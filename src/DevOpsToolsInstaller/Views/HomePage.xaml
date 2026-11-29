@@ -76,8 +76,8 @@
                     <!-- ══════════════════════════════════ -->
                     <!--  1. HERO BANNER & VALUE PROP       -->
                     <!-- ══════════════════════════════════ -->
-                    <Border CornerRadius="12"
-                            BorderBrush="{ThemeResource InAppSurfaceStrokeBrush}"
+                    <Border CornerRadius="10"
+                            BorderBrush="{ThemeResource CustomHeroBorderBrush}"
                             BorderThickness="1"
                             Background="{ThemeResource InAppSurfaceFillBrush}">
                         <Grid MinHeight="150">
@@ -92,7 +92,7 @@
                             <controls:SystemBackdropElement
                                 Grid.ColumnSpan="2"
                                 SystemBackdrop="{StaticResource InAppAcrylicBackdrop}"
-                                CornerRadius="12"
+                                CornerRadius="10"
                                 IsHitTestVisible="False" />
 
                             <!-- Hero Banner Illustration, left edge faded into the surface.
