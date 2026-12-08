@@ -7,13 +7,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/awscli.svg",
     "kind": "installer",
-    "version": "2.17.55",
+    "version": "2.43.4",
     "homepage": "https://aws.amazon.com/cli/",
     "downloadUrl": "https://awscli.amazonaws.com/AWSCLIV2.msi",
     "fileName": "AWSCLIV2.msi",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "2.43.4",
       "2.17.55",
       "2.17.0",
       "2.15.30",
@@ -28,13 +29,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/azure-cli.svg",
     "kind": "installer",
-    "version": "2.64.0",
+    "version": "2.94.1",
     "homepage": "https://learn.microsoft.com/cli/azure/",
     "downloadUrl": "https://aka.ms/installazurecliwindowsx64",
     "fileName": "AzureCLISetup.msi",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "2.94.1",
       "2.64.0",
       "2.63.0",
       "2.60.0"
@@ -48,13 +50,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/gcloud-cli.svg",
     "kind": "installer",
-    "version": "493.0.0",
+    "version": "594.0.1",
     "homepage": "https://cloud.google.com/sdk",
     "downloadUrl": "https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe",
     "fileName": "GoogleCloudSDKInstaller.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "594.0.1",
       "493.0.0",
       "480.0.0",
       "470.0.0"
@@ -68,13 +71,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/oci-cli.svg",
     "kind": "script",
-    "version": "3.48.0",
+    "version": "3.97.1",
     "homepage": "https://docs.oracle.com/en-us/iaas/Content/API/Concepts/cliconcepts.htm",
     "downloadUrl": "https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.ps1",
     "fileName": "oci-cli-install.ps1",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "3.97.1",
       "3.48.0",
       "3.44.0",
       "3.40.0"
@@ -88,13 +92,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/doctl.svg",
     "kind": "archive",
-    "version": "2.0.0",
+    "version": "2.15.0",
     "homepage": "https://docs.digitalocean.com/reference/doctl/",
-    "downloadUrl": "https://github.com/digitalocean/doctl/releases/download/v2.0.0/doctl-2.0.0-windows-amd64.zip",
-    "fileName": "doctl-2.0.0-windows-amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/digitalocean/doctl/releases/download/v2.15.0/doctl-2.15.0-windows-amd64.zip",
+    "fileName": "doctl-2.15.0-windows-amd64.zip",
+    "sha256": "ea223b1febbce667dea1d7a99727380c23ce32fb574013ad0038b671d32d7262",
     "launchArgs": "",
     "previousVersions": [
+      "2.15.0",
       "2.0.0"
     ]
   },
@@ -106,13 +111,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/docker-desktop.svg",
     "kind": "installer",
-    "version": "4.34.2",
+    "version": "4.102.0",
     "homepage": "https://www.docker.com/products/docker-desktop/",
     "downloadUrl": "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe",
     "fileName": "DockerDesktopInstaller.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "4.102.0",
       "4.34.2",
       "4.33.0",
       "4.30.0"
@@ -126,13 +132,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/podman-desktop.svg",
     "kind": "installer",
-    "version": "1.30.5",
+    "version": "1.31.0",
     "homepage": "https://podman-desktop.io/",
-    "downloadUrl": "https://github.com/podman-desktop/podman-desktop/releases/download/v1.30.5/podman-desktop-1.30.5-setup-x64.exe",
-    "fileName": "podman-desktop-1.30.5-setup-x64.exe",
-    "sha256": "",
+    "downloadUrl": "https://github.com/podman-desktop/podman-desktop/releases/download/v1.31.0/podman-desktop-1.31.0-setup-x64.exe",
+    "fileName": "podman-desktop-1.31.0-setup-x64.exe",
+    "sha256": "ede10a7e779c166bc7332ca790c82e17e2a74a249c40dedee145700d547254b1",
     "launchArgs": "",
     "previousVersions": [
+      "1.31.0",
       "1.30.5",
       "1.16.2",
       "1.15.0",
@@ -147,19 +154,19 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/kubectl.svg",
     "kind": "binary",
-    "version": "1.37.1",
+    "version": "1.37.3",
     "homepage": "https://kubernetes.io/docs/reference/kubectl/",
-    "downloadUrl": "https://dl.k8s.io/release/v1.37.1/bin/windows/amd64/kubectl.exe",
+    "downloadUrl": "https://dl.k8s.io/release/v1.37.3/bin/windows/amd64/kubectl.exe",
     "fileName": "kubectl.exe",
-    "sha256": "14b93c4916a6f37a06fbc1f46b0a1d2404c4f9741be09f00d6caf8af3b05f1d3",
+    "sha256": "98ee2ce86421b2e2ff24b4d3c081883487694371b8ca2e40e125f413677a5337",
     "launchArgs": "",
     "previousVersions": [
+      "1.37.3",
       "1.37.1",
       "1.31.0",
       "1.30.4",
       "1.29.8",
-      "1.28.13",
-      "1.27.16"
+      "1.28.13"
     ]
   },
   {
@@ -170,13 +177,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/helm.svg",
     "kind": "archive",
-    "version": "4.3.1",
+    "version": "4.3.3",
     "homepage": "https://helm.sh/",
-    "downloadUrl": "https://get.helm.sh/helm-v4.3.1-windows-amd64.zip",
+    "downloadUrl": "https://get.helm.sh/helm-v4.3.3-windows-amd64.zip",
     "fileName": "helm-windows-amd64.zip",
-    "sha256": "fcfd7b796dcf0f225abc40b5636a3b01f55f3de2fb1dfb18475df94e62c14112",
+    "sha256": "ba71dfd72058f833fdbda342c8679afe934e5685b453c8adb5eea32ed56b8d18",
     "launchArgs": "",
     "previousVersions": [
+      "4.3.3",
       "4.3.1",
       "3.16.1",
       "3.15.4",
@@ -192,13 +200,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/k9s.svg",
     "kind": "archive",
-    "version": "0.51.0",
+    "version": "0.60.0",
     "homepage": "https://k9scli.io/",
-    "downloadUrl": "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Windows_amd64.zip",
+    "downloadUrl": "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Windows_amd64.zip",
     "fileName": "k9s_Windows_amd64.zip",
-    "sha256": "",
+    "sha256": "054cf1ccfb98971d7518ebe35006b1f61cf3e08cab16a7f82ee69d2cff01e226",
     "launchArgs": "",
     "previousVersions": [
+      "0.60.0",
       "0.51.0",
       "0.32.5",
       "0.32.4",
@@ -214,13 +223,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/minikube.svg",
     "kind": "installer",
-    "version": "1.34.0",
+    "version": "1.39.0",
     "homepage": "https://minikube.sigs.k8s.io/",
     "downloadUrl": "https://storage.googleapis.com/minikube/releases/latest/minikube-installer.exe",
     "fileName": "minikube-installer.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "1.39.0",
       "1.34.0",
       "1.33.1",
       "1.32.0"
@@ -234,13 +244,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/kind.png",
     "kind": "binary",
-    "version": "0.24.0",
+    "version": "0.33.0",
     "homepage": "https://kind.sigs.k8s.io/",
-    "downloadUrl": "https://kind.sigs.k8s.io/dl/v0.24.0/kind-windows-amd64",
+    "downloadUrl": "https://kind.sigs.k8s.io/dl/v0.33.0/kind-windows-amd64",
     "fileName": "kind.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "0.33.0",
       "0.24.0",
       "0.23.0",
       "0.22.0",
@@ -255,13 +266,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/argocd.svg",
     "kind": "binary",
-    "version": "3.5.6",
+    "version": "3.6.4",
     "homepage": "https://argo-cd.readthedocs.io/",
-    "downloadUrl": "https://github.com/argoproj/argo-cd/releases/download/v3.5.6/argocd-windows-amd64.exe",
+    "downloadUrl": "https://github.com/argoproj/argo-cd/releases/download/v3.6.4/argocd-windows-amd64.exe",
     "fileName": "argocd-windows-amd64.exe",
-    "sha256": "",
+    "sha256": "e9d7b1177aae4f15debcebaeb6b0d9f089d8cb2f70fbf3ef63260f6d48bbc30a",
     "launchArgs": "",
     "previousVersions": [
+      "3.6.4",
       "3.5.6",
       "2.12.3",
       "2.11.7",
@@ -276,13 +288,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/eksctl.svg",
     "kind": "archive",
-    "version": "0.231.0",
+    "version": "0.233.0",
     "homepage": "https://eksctl.io/",
-    "downloadUrl": "https://github.com/eksctl-io/eksctl/releases/download/v0.231.0/eksctl_Windows_amd64.zip",
+    "downloadUrl": "https://github.com/eksctl-io/eksctl/releases/download/v0.233.0/eksctl_Windows_amd64.zip",
     "fileName": "eksctl_Windows_amd64.zip",
-    "sha256": "",
+    "sha256": "d81c3097ee0e19b93cabf21fe40d4e4e075de0a98d9adb7ad1abd20eadd152bc",
     "launchArgs": "",
     "previousVersions": [
+      "0.233.0",
       "0.231.0",
       "0.190.0",
       "0.185.0",
@@ -297,13 +310,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/skaffold.svg",
     "kind": "binary",
-    "version": "2.13.2",
+    "version": "2.25.0",
     "homepage": "https://skaffold.dev/",
     "downloadUrl": "https://storage.googleapis.com/skaffold/releases/latest/skaffold-windows-amd64.exe",
     "fileName": "skaffold.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "2.25.0",
       "2.13.2",
       "2.12.0",
       "2.10.0"
@@ -317,13 +331,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/flux.svg",
     "kind": "archive",
-    "version": "2.9.6",
+    "version": "2.10.1",
     "homepage": "https://fluxcd.io/",
-    "downloadUrl": "https://github.com/fluxcd/flux2/releases/download/v2.9.6/flux_2.9.6_windows_amd64.zip",
-    "fileName": "flux_2.9.6_windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_windows_amd64.zip",
+    "fileName": "flux_2.10.1_windows_amd64.zip",
+    "sha256": "acb91b95222166bf0f2f62f81ea0bbbe7f271732700f5db164de306dd4efbdf3",
     "launchArgs": "",
     "previousVersions": [
+      "2.10.1",
       "2.9.6"
     ]
   },
@@ -335,13 +350,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/istioctl.svg",
     "kind": "archive",
-    "version": "1.31.3",
+    "version": "1.32.1",
     "homepage": "https://istio.io/",
-    "downloadUrl": "https://github.com/istio/istio/releases/download/1.31.3/istioctl-1.31.3-win.zip",
+    "downloadUrl": "https://github.com/istio/istio/releases/download/1.32.1/istioctl-1.32.1-win.zip",
     "fileName": "istioctl-win.zip",
-    "sha256": "",
+    "sha256": "b892220a20f17899652cbdd0f8c379d5fb2f598551a1bf15c2d464c1dbcd7288",
     "launchArgs": "",
     "previousVersions": [
+      "1.32.1",
       "1.31.3"
     ]
   },
@@ -353,19 +369,19 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/terraform.svg",
     "kind": "archive",
-    "version": "1.17.0",
+    "version": "1.17.3",
     "homepage": "https://www.terraform.io/",
-    "downloadUrl": "https://releases.hashicorp.com/terraform/1.17.0/terraform_1.17.0_windows_amd64.zip",
+    "downloadUrl": "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_windows_amd64.zip",
     "fileName": "terraform_windows_amd64.zip",
-    "sha256": "2948dd7f77dec0f562ec29000103e0441d915be5e5f1a02c1ce23681951cfb19",
+    "sha256": "21755094fca331f6e29c07f8cb43fbf2827416ed35798eea32fcf6dade10b1b9",
     "launchArgs": "",
     "previousVersions": [
+      "1.17.3",
       "1.17.0",
       "1.9.5",
       "1.9.4",
       "1.9.0",
-      "1.8.5",
-      "1.8.0"
+      "1.8.5"
     ]
   },
   {
@@ -376,13 +392,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/opentofu.svg",
     "kind": "archive",
-    "version": "1.13.2",
+    "version": "1.13.11",
     "homepage": "https://opentofu.org/",
-    "downloadUrl": "https://github.com/opentofu/opentofu/releases/download/v1.13.2/tofu_1.13.2_windows_amd64.zip",
-    "fileName": "tofu_1.13.2_windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_windows_amd64.zip",
+    "fileName": "tofu_1.13.11_windows_amd64.zip",
+    "sha256": "69c12bbd6b32a1f65bf7450a81085beae105ba40a06fc9d71f3009eac91182f0",
     "launchArgs": "",
     "previousVersions": [
+      "1.13.11",
       "1.13.2",
       "1.8.3",
       "1.8.2",
@@ -398,13 +415,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/pulumi.svg",
     "kind": "archive",
-    "version": "3.130.0",
+    "version": "3.279.0",
     "homepage": "https://www.pulumi.com/",
-    "downloadUrl": "https://get.pulumi.com/releases/sdk/pulumi-v3.130.0-windows-x64.zip",
+    "downloadUrl": "https://get.pulumi.com/releases/sdk/pulumi-v3.279.0-windows-x64.zip",
     "fileName": "pulumi-windows-x64.zip",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "3.279.0",
       "3.130.0",
       "3.125.0",
       "3.120.0"
@@ -418,13 +436,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/terragrunt.svg",
     "kind": "binary",
-    "version": "1.2.0",
+    "version": "1.2.4",
     "homepage": "https://terragrunt.gruntwork.io/",
-    "downloadUrl": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.0/terragrunt_windows_amd64.exe",
+    "downloadUrl": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_windows_amd64.exe",
     "fileName": "terragrunt_windows_amd64.exe",
-    "sha256": "",
+    "sha256": "abc2fe1a6969ea3649591a303e5296e98bfa5fa8bfd66c5ffe979635b6f4bc11",
     "launchArgs": "",
     "previousVersions": [
+      "1.2.4",
       "1.2.0",
       "0.67.6",
       "0.65.0",
@@ -439,13 +458,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/tflint.svg",
     "kind": "archive",
-    "version": "0.65.0",
+    "version": "0.66.0",
     "homepage": "https://github.com/terraform-linters/tflint",
-    "downloadUrl": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_windows_amd64.zip",
+    "downloadUrl": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip",
     "fileName": "tflint_windows_amd64.zip",
-    "sha256": "",
+    "sha256": "e3acd1d89c735ce6e09108c9277f26076ebeb385c1f77a73c1cbf1826ed626a7",
     "launchArgs": "",
     "previousVersions": [
+      "0.66.0",
       "0.65.0",
       "0.53.0",
       "0.52.0",
@@ -460,13 +480,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/packer.svg",
     "kind": "archive",
-    "version": "1.16.2",
+    "version": "1.16.3",
     "homepage": "https://www.packer.io/",
-    "downloadUrl": "https://releases.hashicorp.com/packer/1.16.2/packer_1.16.2_windows_amd64.zip",
+    "downloadUrl": "https://releases.hashicorp.com/packer/1.16.3/packer_1.16.3_windows_amd64.zip",
     "fileName": "packer_windows_amd64.zip",
-    "sha256": "1b3984ae7f5954cc3ae416b527ae5c5a747ea7bb7977366038609199be4a2710",
+    "sha256": "257bb1af9ff9771aaa5542ee764c439d0983b6e28d6ae2f6e0e3b586489bc108",
     "launchArgs": "",
     "previousVersions": [
+      "1.16.3",
       "1.16.2",
       "1.11.2"
     ]
@@ -479,13 +500,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/vault.svg",
     "kind": "archive",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "homepage": "https://www.vaultproject.io/",
-    "downloadUrl": "https://releases.hashicorp.com/vault/2.2.1/vault_2.2.1_windows_amd64.zip",
+    "downloadUrl": "https://releases.hashicorp.com/vault/2.2.2/vault_2.2.2_windows_amd64.zip",
     "fileName": "vault_windows_amd64.zip",
-    "sha256": "ec0544b354adf70e11db5247b9fa5e7046f70bf0c654944e0095780b5f056342",
+    "sha256": "23dc7f8928d755c5b885a82bcc69323616bb856a28973c0dad7aaa24ce0a7d6d",
     "launchArgs": "",
     "previousVersions": [
+      "2.2.2",
       "2.2.1",
       "1.18.5",
       "1.17.0",
@@ -500,13 +522,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/consul.svg",
     "kind": "archive",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "homepage": "https://www.consul.io/",
-    "downloadUrl": "https://releases.hashicorp.com/consul/2.1.0/consul_2.1.0_windows_amd64.zip",
+    "downloadUrl": "https://releases.hashicorp.com/consul/2.1.1/consul_2.1.1_windows_amd64.zip",
     "fileName": "consul_windows_amd64.zip",
-    "sha256": "10d28650868eff28502e541a1df5dc388e6da79f611bd6b6177871c9d02576db",
+    "sha256": "17d419b78357d34d04e2008bf0e12e490c681d657c546abdaadc12ed89e1dcc4",
     "launchArgs": "",
     "previousVersions": [
+      "2.1.1",
       "2.1.0",
       "1.19.2",
       "1.18.0",
@@ -521,13 +544,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/nomad.svg",
     "kind": "archive",
-    "version": "2.0.7",
+    "version": "2.1.1",
     "homepage": "https://www.nomadproject.io/",
-    "downloadUrl": "https://releases.hashicorp.com/nomad/2.0.7/nomad_2.0.7_windows_amd64.zip",
+    "downloadUrl": "https://releases.hashicorp.com/nomad/2.1.1/nomad_2.1.1_windows_amd64.zip",
     "fileName": "nomad_windows_amd64.zip",
-    "sha256": "15bd49bd834ace9ce27bfad8e69461978f3f5b483a2e92ae71a8c310d3503e68",
+    "sha256": "b15fabb13a86a270b6e673ef93dd47e368463d516b958fea86d571227b27d8f2",
     "launchArgs": "",
     "previousVersions": [
+      "2.1.1",
       "2.0.7",
       "1.8.4",
       "1.8.0",
@@ -561,12 +585,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/ansible.svg",
     "kind": "installer",
-    "version": "3.12.5",
+    "version": "3.15.2",
     "homepage": "https://www.ansible.com/",
-    "downloadUrl": "https://www.python.org/ftp/python/3.12.5/python-3.12.5-amd64.exe",
-    "fileName": "python-3.12.5-amd64.exe",
+    "downloadUrl": "https://www.python.org/ftp/python/3.15.2/python-3.15.2-amd64.exe",
+    "fileName": "python-3.15.2-amd64.exe",
     "sha256": "",
-    "launchArgs": ""
+    "launchArgs": "",
+    "previousVersions": [
+      "3.15.2"
+    ]
   },
   {
     "id": "git",
@@ -576,13 +603,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/git.svg",
     "kind": "installer",
-    "version": "2.56.0.windows.3",
+    "version": "2.56.1.windows.2",
     "homepage": "https://git-scm.com/",
-    "downloadUrl": "https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.3/Git-2.56.0.3-64-bit.exe",
-    "fileName": "Git-2.56.0.3-64-bit.exe",
-    "sha256": "",
+    "downloadUrl": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+    "fileName": "Git-2.56.1.2-64-bit.exe",
+    "sha256": "4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f",
     "launchArgs": "",
     "previousVersions": [
+      "2.56.1.windows.2",
       "2.56.0.windows.3",
       "2.46.0",
       "2.45.2",
@@ -597,13 +625,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/github-cli.svg",
     "kind": "installer",
-    "version": "2.103.0",
+    "version": "2.106.1",
     "homepage": "https://cli.github.com/",
-    "downloadUrl": "https://github.com/cli/cli/releases/download/v2.103.0/gh_2.103.0_windows_amd64.msi",
-    "fileName": "gh_2.103.0_windows_amd64.msi",
-    "sha256": "",
+    "downloadUrl": "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_windows_amd64.msi",
+    "fileName": "gh_2.106.1_windows_amd64.msi",
+    "sha256": "0be401e485c1be981fc0c01fda32f2582efeb0d002e5598b297b5ebb948482ed",
     "launchArgs": "",
     "previousVersions": [
+      "2.106.1",
       "2.103.0",
       "2.54.0",
       "2.53.0",
@@ -618,13 +647,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/gitlab-cli.svg",
     "kind": "archive",
-    "version": "1.46.1",
+    "version": "1.135.0",
     "homepage": "https://gitlab.com/gitlab-org/cli",
-    "downloadUrl": "https://gitlab.com/gitlab-org/cli/-/releases/v1.46.1/downloads/glab_1.46.1_Windows_x86_64.zip",
+    "downloadUrl": "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E135%2E0/glab_1%2E135%2E0_windows_amd64%2Ezip",
     "fileName": "glab_Windows_x86_64.zip",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "1.135.0",
       "1.46.1",
       "1.45.0",
       "1.40.0"
@@ -638,13 +668,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/act.svg",
     "kind": "archive",
-    "version": "0.2.89",
+    "version": "0.2.99",
     "homepage": "https://github.com/nektos/act",
-    "downloadUrl": "https://github.com/nektos/act/releases/download/v0.2.89/act_Windows_x86_64.zip",
+    "downloadUrl": "https://github.com/nektos/act/releases/download/v0.2.99/act_Windows_x86_64.zip",
     "fileName": "act_Windows_x86_64.zip",
-    "sha256": "",
+    "sha256": "f65de87205f8a45bf73d8fc63819cab65f60195f1e815a4c472e944af723d6a6",
     "launchArgs": "",
     "previousVersions": [
+      "0.2.99",
       "0.2.89",
       "0.2.68",
       "0.2.65",
@@ -659,13 +690,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/prometheus.svg",
     "kind": "archive",
-    "version": "3.15.1",
+    "version": "3.16.0",
     "homepage": "https://prometheus.io/",
-    "downloadUrl": "https://github.com/prometheus/prometheus/releases/download/v3.15.1/prometheus-3.15.1.windows-amd64.zip",
-    "fileName": "prometheus-3.15.1.windows-amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/prometheus/prometheus/releases/download/v3.16.0/prometheus-3.16.0.windows-amd64.zip",
+    "fileName": "prometheus-3.16.0.windows-amd64.zip",
+    "sha256": "89c03c2f24400fb58668440b6d7226f68564acda27d657e77acfbda42be32cb3",
     "launchArgs": "",
     "previousVersions": [
+      "3.16.0",
       "3.15.1"
     ]
   },
@@ -677,12 +709,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/grafana.svg",
     "kind": "installer",
-    "version": "11.2.0",
+    "version": "13.3.2",
     "homepage": "https://grafana.com/",
-    "downloadUrl": "https://dl.grafana.com/oss/release/grafana-11.2.0.windows-amd64.msi",
+    "downloadUrl": "https://dl.grafana.com/grafana/release/13.3.2/grafana_13.3.2_44555861735_windows_amd64.msi",
     "fileName": "grafana-windows-amd64.msi",
-    "sha256": "",
-    "launchArgs": ""
+    "sha256": "9a7292bde5560c36062e6cdeb5a82a1db011857340f7ff0e9e46181d32116e00",
+    "launchArgs": "",
+    "previousVersions": [
+      "13.3.2"
+    ]
   },
   {
     "id": "k6",
@@ -692,13 +727,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/k6.svg",
     "kind": "archive",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "homepage": "https://k6.io/",
-    "downloadUrl": "https://github.com/grafana/k6/releases/download/v2.3.0/k6-v2.3.0-windows-amd64.zip",
-    "fileName": "k6-v2.3.0-windows-amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-windows-amd64.zip",
+    "fileName": "k6-v2.4.0-windows-amd64.zip",
+    "sha256": "aaa90b3afc336faf90172c7addf45c4f41305f6f188e3d564f79466e80ac68e3",
     "launchArgs": "",
     "previousVersions": [
+      "2.4.0",
       "2.3.0"
     ]
   },
@@ -710,13 +746,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/trivy.svg",
     "kind": "archive",
-    "version": "0.76.1",
+    "version": "0.77.0",
     "homepage": "https://trivy.dev/",
-    "downloadUrl": "https://github.com/aquasecurity/trivy/releases/download/v0.76.1/trivy_0.76.1_windows-64bit.zip",
-    "fileName": "trivy_0.76.1_windows-64bit.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip",
+    "fileName": "trivy_0.77.0_windows-64bit.zip",
+    "sha256": "a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb",
     "launchArgs": "",
     "previousVersions": [
+      "0.77.0",
       "0.76.1",
       "0.72.0",
       "0.55.0",
@@ -735,7 +772,7 @@
     "homepage": "https://github.com/getsops/sops",
     "downloadUrl": "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.amd64.exe",
     "fileName": "sops-v3.13.3.amd64.exe",
-    "sha256": "",
+    "sha256": "a4a9a398858fe8b2ef72d9686d930bf7c5cece9be74ad83ac3b53cfdd70e6b1c",
     "launchArgs": "",
     "previousVersions": [
       "3.13.3"
@@ -753,7 +790,7 @@
     "homepage": "https://github.com/gitleaks/gitleaks",
     "downloadUrl": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip",
     "fileName": "gitleaks_8.30.1_windows_x64.zip",
-    "sha256": "",
+    "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e",
     "launchArgs": "",
     "previousVersions": [
       "8.30.1"
@@ -767,13 +804,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/vscode.svg",
     "kind": "installer",
-    "version": "1.93.1",
+    "version": "1.149.0",
     "homepage": "https://code.visualstudio.com/",
     "downloadUrl": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64",
     "fileName": "VSCodeSetup-x64.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "1.149.0",
       "1.93.1",
       "1.92.0",
       "1.90.0"
@@ -787,13 +825,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/windows-terminal.svg",
     "kind": "installer",
-    "version": "1.25.2733.0",
+    "version": "1.25.3131.0",
     "homepage": "https://learn.microsoft.com/windows/terminal/",
-    "downloadUrl": "https://github.com/microsoft/terminal/releases/download/v1.25.2733.0/Microsoft.WindowsTerminal_1.25.2733.0_x64.zip",
-    "fileName": "Microsoft.WindowsTerminal_1.25.2733.0_x64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_x64.zip",
+    "fileName": "Microsoft.WindowsTerminal_1.25.3131.0_x64.zip",
+    "sha256": "273d6f1502eca1b5bd95c43f5d4d7ec72cc503df340102f8659717e5bead3437",
     "launchArgs": "",
     "previousVersions": [
+      "1.25.3131.0",
       "1.25.2733.0"
     ]
   },
@@ -805,13 +844,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/putty.svg",
     "kind": "installer",
-    "version": "0.81",
+    "version": "0.85",
     "homepage": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
     "downloadUrl": "https://the.earth.li/~sgtatham/putty/latest/w64/putty-64bit-installer.msi",
     "fileName": "putty-64bit-installer.msi",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "0.85",
       "0.81",
       "0.80",
       "0.79"
@@ -829,7 +869,7 @@
     "homepage": "https://jqlang.github.io/jq/",
     "downloadUrl": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-win64.exe",
     "fileName": "jq-win64.exe",
-    "sha256": "",
+    "sha256": "a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627",
     "launchArgs": "",
     "previousVersions": [
       "1.8.2",
@@ -846,13 +886,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/yq.svg",
     "kind": "binary",
-    "version": "4.54.1",
+    "version": "4.54.3",
     "homepage": "https://github.com/mikefarah/yq",
-    "downloadUrl": "https://github.com/mikefarah/yq/releases/download/v4.54.1/yq_windows_amd64.exe",
+    "downloadUrl": "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_windows_amd64.exe",
     "fileName": "yq_windows_amd64.exe",
-    "sha256": "",
+    "sha256": "066ea0a09a282e47588ec1e1867280ff5ede458f7183617a2d99012e4e34f18a",
     "launchArgs": "",
     "previousVersions": [
+      "4.54.3",
       "4.54.1",
       "4.44.3",
       "4.43.1",
@@ -867,16 +908,16 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/postman.svg",
     "kind": "installer",
-    "version": "11.12.0",
+    "version": "12.40.1",
     "homepage": "https://www.postman.com/",
     "downloadUrl": "https://dl.pstmn.io/download/latest/win64",
     "fileName": "PostmanSetup-win64.exe",
     "sha256": "",
     "launchArgs": "",
     "previousVersions": [
+      "12.40.1",
       "11.12.0",
-      "11.10.0",
-      "11.0.0"
+      "11.10.0"
     ]
   },
   {
@@ -887,13 +928,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/lazygit.svg",
     "kind": "archive",
-    "version": "0.66.2",
+    "version": "0.67.0",
     "homepage": "https://github.com/jesseduffield/lazygit",
-    "downloadUrl": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.2/lazygit_0.66.2_windows_x86_64.zip",
-    "fileName": "lazygit_0.66.2_windows_x86_64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
+    "fileName": "lazygit_0.67.0_windows_x86_64.zip",
+    "sha256": "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
     "launchArgs": "",
     "previousVersions": [
+      "0.67.0",
       "0.66.2"
     ]
   },
@@ -909,7 +951,7 @@
     "homepage": "https://github.com/jesseduffield/lazydocker",
     "downloadUrl": "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Windows_x86_64.zip",
     "fileName": "lazydocker_0.25.2_Windows_x86_64.zip",
-    "sha256": "",
+    "sha256": "facae8869c1bf144468191c563002162273a2c2761f052659170530cae3fa8a9",
     "launchArgs": "",
     "previousVersions": [
       "0.25.2"
@@ -941,13 +983,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/cosign.svg",
     "kind": "binary",
-    "version": "3.1.4",
+    "version": "3.1.6",
     "homepage": "https://github.com/sigstore/cosign",
-    "downloadUrl": "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-windows-amd64.exe",
+    "downloadUrl": "https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-windows-amd64.exe",
     "fileName": "cosign-windows-amd64.exe",
-    "sha256": "",
+    "sha256": "0a5abb35f16b18266d6f3991cb69f8933c4449c1eafb475ae57bde554b273ddf",
     "launchArgs": "",
     "previousVersions": [
+      "3.1.6",
       "3.1.4"
     ]
   },
@@ -959,13 +1002,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/syft.svg",
     "kind": "archive",
-    "version": "1.55.0",
+    "version": "1.57.2",
     "homepage": "https://github.com/anchore/syft",
-    "downloadUrl": "https://github.com/anchore/syft/releases/download/v1.55.0/syft_1.55.0_windows_amd64.zip",
-    "fileName": "syft_1.55.0_windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_windows_amd64.zip",
+    "fileName": "syft_1.57.2_windows_amd64.zip",
+    "sha256": "0a10e03ffd124c304fd7e7491262dba2e5f68eb12378b106d7525146675b2e3a",
     "launchArgs": "",
     "previousVersions": [
+      "1.57.2",
       "1.55.0"
     ]
   },
@@ -977,13 +1021,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/grype.svg",
     "kind": "archive",
-    "version": "0.121.0",
+    "version": "0.122.1",
     "homepage": "https://github.com/anchore/grype",
-    "downloadUrl": "https://github.com/anchore/grype/releases/download/v0.121.0/grype_0.121.0_windows_amd64.zip",
-    "fileName": "grype_0.121.0_windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_windows_amd64.zip",
+    "fileName": "grype_0.122.1_windows_amd64.zip",
+    "sha256": "24e19d6378782d2da343b80c632e342bcdd3bd1bf44e415a0ff81cf85ce1043a",
     "launchArgs": "",
     "previousVersions": [
+      "0.122.1",
       "0.121.0"
     ]
   },
@@ -999,7 +1044,7 @@
     "homepage": "https://github.com/stern/stern",
     "downloadUrl": "https://github.com/stern/stern/releases/download/v1.35.0/stern_1.35.0_windows_amd64.zip",
     "fileName": "stern_1.35.0_windows_amd64.zip",
-    "sha256": "",
+    "sha256": "eb2fba5caa9a0f8e4b58045de2ed1efa59d283770607f937aaf50d836bd285ac",
     "launchArgs": "",
     "previousVersions": [
       "1.35.0"
@@ -1013,13 +1058,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/cilium-cli.svg",
     "kind": "archive",
-    "version": "0.20.1",
+    "version": "0.20.3",
     "homepage": "https://cilium.io/",
-    "downloadUrl": "https://github.com/cilium/cilium-cli/releases/download/v0.20.1/cilium-windows-amd64.zip",
+    "downloadUrl": "https://github.com/cilium/cilium-cli/releases/download/v0.20.3/cilium-windows-amd64.zip",
     "fileName": "cilium-windows-amd64.zip",
-    "sha256": "",
+    "sha256": "3fe0df6fbf6471b958863106e23e46cc6339c86b74bf28b805e8a4113f7a2cde",
     "launchArgs": "",
     "previousVersions": [
+      "0.20.3",
       "0.20.1"
     ]
   },
@@ -1031,13 +1077,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/dagger.svg",
     "kind": "archive",
-    "version": "0.21.11",
+    "version": "0.21.12",
     "homepage": "https://dagger.io/",
-    "downloadUrl": "https://github.com/dagger/dagger/releases/download/v0.21.11/dagger_v0.21.11_windows_amd64.zip",
-    "fileName": "dagger_v0.21.11_windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/dagger/dagger/releases/download/v0.21.12/dagger_v0.21.12_windows_amd64.zip",
+    "fileName": "dagger_v0.21.12_windows_amd64.zip",
+    "sha256": "990ef9cd7050ae1a911f5dc7d4a2a6e511dd665f63935b4d0c2678ba539513c8",
     "launchArgs": "",
     "previousVersions": [
+      "0.21.12",
       "0.21.11"
     ]
   },
@@ -1049,13 +1096,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/task.svg",
     "kind": "archive",
-    "version": "3.54.0",
+    "version": "3.55.0",
     "homepage": "https://taskfile.dev/",
-    "downloadUrl": "https://github.com/go-task/task/releases/download/v3.54.0/task_windows_amd64.zip",
+    "downloadUrl": "https://github.com/go-task/task/releases/download/v3.55.0/task_windows_amd64.zip",
     "fileName": "task_windows_amd64.zip",
-    "sha256": "",
+    "sha256": "f2f584bb9707daddd351c60e95f18ccee0d9215e95153364a09d78a08a9e5a4c",
     "launchArgs": "",
     "previousVersions": [
+      "3.55.0",
       "3.54.0"
     ]
   },
@@ -1067,13 +1115,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/infracost.svg",
     "kind": "archive",
-    "version": "0.10.47",
+    "version": "0.10.54",
     "homepage": "https://www.infracost.io/",
-    "downloadUrl": "https://github.com/infracost/infracost/releases/download/v0.10.47/infracost-windows-amd64.zip",
+    "downloadUrl": "https://github.com/infracost/infracost/releases/download/v0.10.54/infracost-windows-amd64.zip",
     "fileName": "infracost-windows-amd64.zip",
-    "sha256": "",
+    "sha256": "59bb8d4928f9a5a6803482f8c5d4df18520e52e33c4fdfe87c9e0333dbc16c38",
     "launchArgs": "",
     "previousVersions": [
+      "0.10.54",
       "0.10.47"
     ]
   },
@@ -1085,13 +1134,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/vector.svg",
     "kind": "installer",
-    "version": "0.60.0",
+    "version": "0.63.0",
     "homepage": "https://vector.dev/",
-    "downloadUrl": "https://github.com/vectordotdev/vector/releases/download/v0.60.0/vector-0.60.0-x64.msi",
-    "fileName": "vector-0.60.0-x64.msi",
-    "sha256": "",
+    "downloadUrl": "https://github.com/vectordotdev/vector/releases/download/v0.63.0/vector-0.63.0-x64.msi",
+    "fileName": "vector-0.63.0-x64.msi",
+    "sha256": "708a1684b5eaaa802b4b3214a5538e56942e8cb62f60058f2a84f1c749cc7aea",
     "launchArgs": "",
     "previousVersions": [
+      "0.63.0",
       "0.60.0"
     ]
   },
@@ -1103,13 +1153,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/logcli.svg",
     "kind": "archive",
-    "version": "3.7.9",
+    "version": "3.7.11",
     "homepage": "https://grafana.com/oss/loki/",
-    "downloadUrl": "https://github.com/grafana/loki/releases/download/v3.7.9/logcli-windows-amd64.exe.zip",
+    "downloadUrl": "https://github.com/grafana/loki/releases/download/v3.7.11/logcli-windows-amd64.exe.zip",
     "fileName": "logcli-windows-amd64.exe.zip",
-    "sha256": "",
+    "sha256": "d413fffb9f7bf9103dc96b18bfb7899fdbb34ba4f7d8d761c7208bde00871a4b",
     "launchArgs": "",
     "previousVersions": [
+      "3.7.11",
       "3.7.9"
     ]
   },
@@ -1125,7 +1176,7 @@
     "homepage": "https://github.com/casey/just",
     "downloadUrl": "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-pc-windows-msvc.zip",
     "fileName": "just-1.59.0-x86_64-pc-windows-msvc.zip",
-    "sha256": "",
+    "sha256": "9c5463e2d0974e31bee71346aa5cbf19167de1585a4abc1bae7b3b04604ea9c0",
     "launchArgs": "",
     "previousVersions": [
       "1.59.0"
@@ -1139,13 +1190,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/starship.svg",
     "kind": "installer",
-    "version": "1.27.0",
+    "version": "1.28.0",
     "homepage": "https://starship.rs/",
-    "downloadUrl": "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-pc-windows-msvc.msi",
+    "downloadUrl": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-pc-windows-msvc.msi",
     "fileName": "starship-x86_64-pc-windows-msvc.msi",
-    "sha256": "",
+    "sha256": "6b88a3f6fdc9950b9cb38a074bc45da8dbb799f24727596a02ac83faef2d0250",
     "launchArgs": "",
     "previousVersions": [
+      "1.28.0",
       "1.27.0"
     ]
   },
@@ -1157,13 +1209,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/fzf.svg",
     "kind": "archive",
-    "version": "0.74.5",
+    "version": "0.75.0",
     "homepage": "https://github.com/junegunn/fzf",
-    "downloadUrl": "https://github.com/junegunn/fzf/releases/download/v0.74.5/fzf-0.74.5-windows_amd64.zip",
-    "fileName": "fzf-0.74.5-windows_amd64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-windows_amd64.zip",
+    "fileName": "fzf-0.75.0-windows_amd64.zip",
+    "sha256": "e3fb809d48094bea7f9f4df03b2fea33ae6e28a6cd32fdad9970cd79e1103901",
     "launchArgs": "",
     "previousVersions": [
+      "0.75.0",
       "0.74.5"
     ]
   },
@@ -1175,12 +1228,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/ripgrep.svg",
     "kind": "archive",
-    "version": "15.2.0",
+    "version": "16.0.0",
     "homepage": "https://github.com/BurntSushi/ripgrep",
-    "downloadUrl": "https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-x86_64-pc-windows-msvc.zip",
-    "fileName": "ripgrep-15.2.0-x86_64-pc-windows-msvc.zip",
-    "sha256": "",
-    "launchArgs": ""
+    "downloadUrl": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+    "fileName": "ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+    "launchArgs": "",
+    "previousVersions": [
+      "16.0.0"
+    ]
   },
   {
     "id": "bat",
@@ -1190,12 +1246,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/bat.svg",
     "kind": "archive",
-    "version": "0.26.1",
+    "version": "0.27.0",
     "homepage": "https://github.com/sharkdp/bat",
-    "downloadUrl": "https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-pc-windows-msvc.zip",
-    "fileName": "bat-v0.26.1-x86_64-pc-windows-msvc.zip",
-    "sha256": "",
-    "launchArgs": ""
+    "downloadUrl": "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip",
+    "fileName": "bat-v0.27.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.27.0"
+    ]
   },
   {
     "id": "neovim",
@@ -1205,13 +1264,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/neovim.svg",
     "kind": "installer",
-    "version": "0.12.6",
+    "version": "0.12.7",
     "homepage": "https://neovim.io/",
-    "downloadUrl": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-win64.msi",
+    "downloadUrl": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-win64.msi",
     "fileName": "nvim-win64.msi",
-    "sha256": "",
+    "sha256": "b5fed1b8c478602eb83fab2c6cdfaf796a0d9d0d8dfee83abec5cc92961b1ad9",
     "launchArgs": "",
     "previousVersions": [
+      "0.12.7",
       "0.12.6"
     ]
   },
@@ -1223,13 +1283,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/notepad-plus-plus.svg",
     "kind": "installer",
-    "version": "8.9.8.1",
+    "version": "8.9.9.1",
     "homepage": "https://notepad-plus-plus.org/",
-    "downloadUrl": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.8.1/npp.8.9.8.1.Installer.x64.exe",
-    "fileName": "npp.8.9.8.1.Installer.x64.exe",
-    "sha256": "",
+    "downloadUrl": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
+    "fileName": "npp.8.9.9.1.Installer.x64.exe",
+    "sha256": "ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152",
     "launchArgs": "",
     "previousVersions": [
+      "8.9.9.1",
       "8.9.8.1"
     ]
   },
@@ -1241,13 +1302,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/intellij-idea-community.svg",
     "kind": "installer",
-    "version": "2026.2.3",
+    "version": "2026.3.1",
     "homepage": "https://www.jetbrains.com/idea/",
-    "downloadUrl": "https://download.jetbrains.com/idea/idea-2026.2.3.exe",
-    "fileName": "idea-2026.2.3.exe",
-    "sha256": "cd6398bafe6202674676dcff0b0c7791cd55dbe7e3ce0a4e996cc68f6dc80f9a",
+    "downloadUrl": "https://download.jetbrains.com/idea/idea-2026.3.1.exe",
+    "fileName": "idea-2026.3.1.exe",
+    "sha256": "66e1822b957fe0b8114ae172e1f56c398340ac0c7ab344a877c4d29118a718a9",
     "launchArgs": "",
     "previousVersions": [
+      "2026.3.1",
       "2026.2.3",
       "2026.2.2",
       "2026.2.1",
@@ -1262,13 +1324,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/pycharm-community.svg",
     "kind": "installer",
-    "version": "2026.2.3",
+    "version": "2026.3.1",
     "homepage": "https://www.jetbrains.com/pycharm/",
-    "downloadUrl": "https://download.jetbrains.com/python/pycharm-2026.2.3.exe",
-    "fileName": "pycharm-2026.2.3.exe",
-    "sha256": "f47b0e48ce06a903b94245bbe8a312f2196205a12264ee47b0cf1595a1443362",
+    "downloadUrl": "https://download.jetbrains.com/python/pycharm-2026.3.1.exe",
+    "fileName": "pycharm-2026.3.1.exe",
+    "sha256": "707310f987a8d6b48c7d6ad3967813c60da8fd93c621f21f87f9957f4db4684b",
     "launchArgs": "",
     "previousVersions": [
+      "2026.3.1",
       "2026.2.3",
       "2026.2.2",
       "2026.2.1",
@@ -1283,12 +1346,16 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/visual-studio-community.svg",
     "kind": "installer",
-    "version": "2022",
+    "version": "2026",
     "homepage": "https://visualstudio.microsoft.com/vs/community/",
-    "downloadUrl": "https://aka.ms/vs/17/release/vs_community.exe",
+    "downloadUrl": "https://aka.ms/vs/stable/vs_community.exe",
     "fileName": "vs_community.exe",
     "sha256": "",
-    "launchArgs": ""
+    "launchArgs": "",
+    "previousVersions": [
+      "2026",
+      "2022"
+    ]
   },
   {
     "id": "sublime-text",
@@ -1298,12 +1365,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/sublime-text.svg",
     "kind": "installer",
-    "version": "4200",
+    "version": "4215",
     "homepage": "https://www.sublimetext.com/",
-    "downloadUrl": "https://download.sublimetext.com/sublime_text_build_4200_x64_setup.exe",
-    "fileName": "sublime_text_build_4200_x64_setup.exe",
+    "downloadUrl": "https://download.sublimetext.com/sublime_text_build_4215_x64_setup.exe",
+    "fileName": "sublime_text_build_4215_x64_setup.exe",
     "sha256": "",
-    "launchArgs": ""
+    "launchArgs": "",
+    "previousVersions": [
+      "4215"
+    ]
   },
   {
     "id": "rancher-desktop",
@@ -1313,13 +1383,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/rancher-desktop.svg",
     "kind": "installer",
-    "version": "1.24.0",
+    "version": "1.25.0",
     "homepage": "https://rancherdesktop.io/",
-    "downloadUrl": "https://github.com/rancher-sandbox/rancher-desktop/releases/download/v1.24.0/Rancher.Desktop.Setup.1.24.0.msi",
-    "fileName": "Rancher.Desktop.Setup.1.24.0.msi",
-    "sha256": "",
+    "downloadUrl": "https://github.com/rancher-sandbox/rancher-desktop/releases/download/v1.25.0/Rancher.Desktop.Setup.1.25.0.msi",
+    "fileName": "Rancher.Desktop.Setup.1.25.0.msi",
+    "sha256": "8e8a703cafc101495bfc9aecc515a91f9c781e572c39d93698bfa96655ec21f8",
     "launchArgs": "",
     "previousVersions": [
+      "1.25.0",
       "1.24.0"
     ]
   },
@@ -1331,13 +1402,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/nerdctl.svg",
     "kind": "archive",
-    "version": "2.4.1",
+    "version": "2.4.3",
     "homepage": "https://github.com/containerd/nerdctl",
-    "downloadUrl": "https://github.com/containerd/nerdctl/releases/download/v2.4.1/nerdctl-2.4.1-windows-amd64.tar.gz",
-    "fileName": "nerdctl-2.4.1-windows-amd64.tar.gz",
-    "sha256": "",
+    "downloadUrl": "https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-2.4.3-windows-amd64.tar.gz",
+    "fileName": "nerdctl-2.4.3-windows-amd64.tar.gz",
+    "sha256": "71f53fee9f96f6d454b72d7be74f8feaae359b28b001538b6d6751969b993b07",
     "launchArgs": "",
     "previousVersions": [
+      "2.4.3",
       "2.4.1"
     ]
   },
@@ -1349,7 +1421,7 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/ngrok.svg",
     "kind": "archive",
-    "version": "3.16.0",
+    "version": "3.39.13",
     "homepage": "https://ngrok.com/",
     "downloadUrl": "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip",
     "fileName": "ngrok-windows-amd64.zip",
@@ -1364,13 +1436,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/cloudflared.svg",
     "kind": "installer",
-    "version": "2026.10.3",
+    "version": "2026.12.0",
     "homepage": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/",
-    "downloadUrl": "https://github.com/cloudflare/cloudflared/releases/download/2026.10.3/cloudflared-windows-amd64.msi",
+    "downloadUrl": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-windows-amd64.msi",
     "fileName": "cloudflared-windows-amd64.msi",
-    "sha256": "",
+    "sha256": "0b9c7bc5b634dc0b4d4ee71558f6f3c61d9b0917492c434a0693ed6ca2bb126d",
     "launchArgs": "",
     "previousVersions": [
+      "2026.12.0",
       "2026.10.3"
     ]
   },
@@ -1382,13 +1455,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/linkerd.svg",
     "kind": "binary",
-    "version": "26.10.1",
+    "version": "26.12.1",
     "homepage": "https://linkerd.io/",
-    "downloadUrl": "https://github.com/linkerd/linkerd2/releases/download/edge-26.10.1/linkerd2-cli-edge-26.10.1-windows.exe",
-    "fileName": "linkerd2-cli-edge-26.10.1-windows.exe",
-    "sha256": "",
+    "downloadUrl": "https://github.com/linkerd/linkerd2/releases/download/edge-26.12.1/linkerd2-cli-edge-26.12.1-windows.exe",
+    "fileName": "linkerd2-cli-edge-26.12.1-windows.exe",
+    "sha256": "bc5067e8190bdb3aa8c0f289ce5adc723dabdeca9c331eeff23a8d0a26d550bc",
     "launchArgs": "",
     "previousVersions": [
+      "26.12.1",
       "26.10.1"
     ]
   },
@@ -1400,13 +1474,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/tkn.svg",
     "kind": "archive",
-    "version": "0.46.2",
+    "version": "0.47.1",
     "homepage": "https://tekton.dev/",
-    "downloadUrl": "https://github.com/tektoncd/cli/releases/download/v0.46.2/tkn_0.46.2_Windows_x86_64.zip",
-    "fileName": "tkn_0.46.2_Windows_x86_64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/tektoncd/cli/releases/download/v0.47.1/tkn_0.47.1_Windows_x86_64.zip",
+    "fileName": "tkn_0.47.1_Windows_x86_64.zip",
+    "sha256": "60ef0882223171695b06af7c08a0484296e4d739c7abf52686129c9d51dca66b",
     "launchArgs": "",
     "previousVersions": [
+      "0.47.1",
       "0.46.2"
     ]
   },
@@ -1440,7 +1515,7 @@
     "homepage": "https://github.com/ahmetb/kubectx",
     "downloadUrl": "https://github.com/ahmetb/kubectx/releases/download/v0.11.0/kubectx_v0.11.0_windows_x86_64.zip",
     "fileName": "kubectx_v0.11.0_windows_x86_64.zip",
-    "sha256": "",
+    "sha256": "a28fc2f0c69e715c34ea6d7520b9a17aa00cea642ff6fab0c64614d436d47a5d",
     "launchArgs": "",
     "previousVersions": [
       "0.11.0"
@@ -1458,7 +1533,7 @@
     "homepage": "https://k3d.io/",
     "downloadUrl": "https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-windows-amd64.exe",
     "fileName": "k3d-windows-amd64.exe",
-    "sha256": "",
+    "sha256": "49d0b9c796f5b8ba6f58a1dd5469e8b7b34bf9b6ce9078633eedb2789680a034",
     "launchArgs": "",
     "previousVersions": [
       "5.9.0"
@@ -1472,13 +1547,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/velero.svg",
     "kind": "archive",
-    "version": "1.18.4",
+    "version": "1.19.0",
     "homepage": "https://velero.io/",
-    "downloadUrl": "https://github.com/velero-io/velero/releases/download/v1.18.4/velero-v1.18.4-windows-amd64.tar.gz",
-    "fileName": "velero-v1.18.4-windows-amd64.tar.gz",
-    "sha256": "",
+    "downloadUrl": "https://github.com/velero-io/velero/releases/download/v1.19.0/velero-v1.19.0-windows-amd64.tar.gz",
+    "fileName": "velero-v1.19.0-windows-amd64.tar.gz",
+    "sha256": "998a41ea4bd3b731e919e21d20752c3d3549e1cd345e2164a5338aeac598485e",
     "launchArgs": "",
     "previousVersions": [
+      "1.19.0",
       "1.18.4"
     ]
   },
@@ -1490,13 +1566,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/helmfile.svg",
     "kind": "binary",
-    "version": "1.8.2",
+    "version": "1.8.7",
     "homepage": "https://helmfile.readthedocs.io/",
-    "downloadUrl": "https://github.com/helmfile/helmfile/releases/download/v1.8.2/helmfile_1.8.2_windows_amd64.tar.gz",
-    "fileName": "helmfile_1.8.2_windows_amd64.tar.gz",
-    "sha256": "",
+    "downloadUrl": "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_windows_amd64.tar.gz",
+    "fileName": "helmfile_1.8.7_windows_amd64.tar.gz",
+    "sha256": "d828af1d5ab46a34a2d7712837584d1032e53022fdda8acd99a86b43761a2f0a",
     "launchArgs": "",
     "previousVersions": [
+      "1.8.7",
       "1.8.2"
     ]
   },
@@ -1508,13 +1585,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/opa.svg",
     "kind": "binary",
-    "version": "1.21.3",
+    "version": "1.23.0",
     "homepage": "https://www.openpolicyagent.org/",
-    "downloadUrl": "https://github.com/open-policy-agent/opa/releases/download/v1.21.3/opa_windows_amd64.exe",
+    "downloadUrl": "https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_windows_amd64.exe",
     "fileName": "opa_windows_amd64.exe",
-    "sha256": "",
+    "sha256": "ceac79fc9f9ee73a27429e8f291f8841d6638768db2e93be2bab277f5fdfaf1c",
     "launchArgs": "",
     "previousVersions": [
+      "1.23.0",
       "1.21.3"
     ]
   },
@@ -1526,13 +1604,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/kyverno-cli.svg",
     "kind": "archive",
-    "version": "1.19.2",
+    "version": "1.20.0",
     "homepage": "https://kyverno.io/",
-    "downloadUrl": "https://github.com/kyverno/kyverno/releases/download/v1.19.2/kyverno-cli_v1.19.2_windows_x86_64.zip",
-    "fileName": "kyverno-cli_v1.19.2_windows_x86_64.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_windows_x86_64.zip",
+    "fileName": "kyverno-cli_v1.20.0_windows_x86_64.zip",
+    "sha256": "8f90ecd540b87252eb6d43702bdf2543f7fd026043b4b28de4540338cf247725",
     "launchArgs": "",
     "previousVersions": [
+      "1.20.0",
       "1.19.2"
     ]
   },
@@ -1544,12 +1623,15 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/dbeaver.svg",
     "kind": "installer",
-    "version": "24.2.1",
+    "version": "26.3.0",
     "homepage": "https://dbeaver.io/",
     "downloadUrl": "https://dbeaver.io/files/dbeaver-ce-latest-x86_64-setup.exe",
     "fileName": "dbeaver-ce-setup.exe",
     "sha256": "",
-    "launchArgs": ""
+    "launchArgs": "",
+    "previousVersions": [
+      "26.3.0"
+    ]
   },
   {
     "id": "aws-sam-cli",
@@ -1559,13 +1641,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/aws-sam-cli.svg",
     "kind": "installer",
-    "version": "1.170.0",
+    "version": "1.174.1",
     "homepage": "https://aws.amazon.com/serverless/sam/",
-    "downloadUrl": "https://github.com/aws/aws-sam-cli/releases/download/v1.170.0/AWS_SAM_CLI_64_PY3.msi",
+    "downloadUrl": "https://github.com/aws/aws-sam-cli/releases/download/v1.174.1/AWS_SAM_CLI_64_PY3.msi",
     "fileName": "AWS_SAM_CLI_64_PY3.msi",
-    "sha256": "",
+    "sha256": "a4053ca2c15ab99780508fc06f8f0f31189d56b694d2cb554b4850755551595d",
     "launchArgs": "",
     "previousVersions": [
+      "1.174.1",
       "1.170.0"
     ]
   },
@@ -1577,13 +1660,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/fd.svg",
     "kind": "archive",
-    "version": "10.5.0",
+    "version": "10.5.2",
     "homepage": "https://github.com/sharkdp/fd",
-    "downloadUrl": "https://github.com/sharkdp/fd/releases/download/v10.5.0/fd-v10.5.0-x86_64-pc-windows-gnu.zip",
-    "fileName": "fd-v10.5.0-x86_64-pc-windows-gnu.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-pc-windows-gnu.zip",
+    "fileName": "fd-v10.5.2-x86_64-pc-windows-gnu.zip",
+    "sha256": "8ff1add2e89edc277293e0e57fe240690afa3aa29ece613d32beb8ccf34d0b64",
     "launchArgs": "",
     "previousVersions": [
+      "10.5.2",
       "10.5.0"
     ]
   },
@@ -1595,13 +1679,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/delta.svg",
     "kind": "archive",
-    "version": "0.20.1",
+    "version": "0.23.0",
     "homepage": "https://github.com/dandavison/delta",
-    "downloadUrl": "https://github.com/dandavison/delta/releases/download/0.20.1/delta-0.20.1-x86_64-pc-windows-msvc.zip",
-    "fileName": "delta-0.20.1-x86_64-pc-windows-msvc.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-x86_64-pc-windows-msvc.zip",
+    "fileName": "delta-0.23.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "8dafc839dec532f0c6aab7cbbdb346d61f86774f27a910e0d3ecc1e36a5c2423",
     "launchArgs": "",
     "previousVersions": [
+      "0.23.0",
       "0.20.1"
     ]
   },
@@ -1617,7 +1702,7 @@
     "homepage": "https://eza.rocks/",
     "downloadUrl": "https://github.com/eza-community/eza/releases/download/v0.23.5/eza.exe_x86_64-pc-windows-gnu.tar.gz",
     "fileName": "eza.exe_x86_64-pc-windows-gnu.tar.gz",
-    "sha256": "",
+    "sha256": "bbef561f5cfc8e778649b65e69c9c6e4c836c0fbe83ee3d0a5128091d797ed8a",
     "launchArgs": "",
     "previousVersions": [
       "0.23.5"
@@ -1631,13 +1716,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/zoxide.svg",
     "kind": "archive",
-    "version": "0.10.0",
+    "version": "0.11.0",
     "homepage": "https://github.com/ajeetdsouza/zoxide",
-    "downloadUrl": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-pc-windows-msvc.zip",
-    "fileName": "zoxide-0.10.0-x86_64-pc-windows-msvc.zip",
-    "sha256": "",
+    "downloadUrl": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-pc-windows-msvc.zip",
+    "fileName": "zoxide-0.11.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "cfc6e70f4daa794502023f90eb810756e678e90c7c98d8b95e55c26daa25c6e8",
     "launchArgs": "",
     "previousVersions": [
+      "0.11.0",
       "0.10.0"
     ]
   },
@@ -1649,13 +1735,14 @@
     "iconGlyph": "",
     "logoUrl": "ms-appx:///Assets/logos/insomnia.svg",
     "kind": "installer",
-    "version": "13.3.1",
+    "version": "13.5.0",
     "homepage": "https://insomnia.rest/",
-    "downloadUrl": "https://github.com/Kong/insomnia/releases/download/core%4013.3.1/Insomnia.Core-13.3.1.exe",
-    "fileName": "Insomnia.Core-13.3.1.exe",
-    "sha256": "",
+    "downloadUrl": "https://github.com/Kong/insomnia/releases/download/core%4013.5.0/Insomnia.Core-13.5.0.exe",
+    "fileName": "Insomnia.Core-13.5.0.exe",
+    "sha256": "492ea782ead45767fdfa33dba02f23ba5dd9f57ccf241eeafa019a49adcd2388",
     "launchArgs": "",
     "previousVersions": [
+      "13.5.0",
       "13.3.1"
     ]
   },
@@ -1671,7 +1758,7 @@
     "homepage": "https://alacritty.org/",
     "downloadUrl": "https://github.com/alacritty/alacritty/releases/download/v0.17.0/Alacritty-v0.17.0-installer.msi",
     "fileName": "Alacritty-v0.17.0-installer.msi",
-    "sha256": "",
+    "sha256": "acdb4d6e52bd23225497557fc19119ab1a2e6bf3439a7faf47ffe86804301132",
     "launchArgs": "",
     "previousVersions": [
       "0.17.0"
@@ -1702,15 +1789,17 @@
     "description": "Modern cross-platform automation shell and scripting language (pwsh) with remoting, modules and parallel pipelines",
     "iconGlyph": "",
     "kind": "installer",
-    "version": "7.6.9",
+    "version": "7.6.10",
     "homepage": "https://github.com/PowerShell/PowerShell",
-    "downloadUrl": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.9/PowerShell-7.6.9-win-x64.msi",
-    "fileName": "PowerShell-7.6.9-win-x64.msi",
-    "sha256": "",
+    "downloadUrl": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.10/PowerShell-7.6.10-win-x64.msi",
+    "fileName": "PowerShell-7.6.10-win-x64.msi",
+    "sha256": "7d8daea48b450d4d62fcd1ac4d6faa7ac2db5e11aba5061ee81b7496adca8c07",
     "launchArgs": "",
     "versionTemplate": "https://github.com/PowerShell/PowerShell/releases/download/v{version}/PowerShell-{version}-win-x64.msi",
     "fileNameTemplate": "PowerShell-{version}-win-x64.msi",
     "previousVersions": [
+      "7.6.10",
+      "7.6.9",
       "7.5.13",
       "7.4.22"
     ]
@@ -1722,15 +1811,17 @@
     "description": "Official Go programming language toolchain — compiler, runtime and standard library for building fast, statically-typed services",
     "iconGlyph": "",
     "kind": "installer",
-    "version": "1.27.3",
+    "version": "1.27.4",
     "homepage": "https://go.dev/",
-    "downloadUrl": "https://go.dev/dl/go1.27.3.windows-amd64.msi",
-    "fileName": "go1.27.3.windows-amd64.msi",
-    "sha256": "",
+    "downloadUrl": "https://go.dev/dl/go1.27.4.windows-amd64.msi",
+    "fileName": "go1.27.4.windows-amd64.msi",
+    "sha256": "ae9e383a027ac83c227efd0be3173bf98bccfa5d966a206dff7998f4a3d8449c",
     "launchArgs": "",
     "versionTemplate": "https://go.dev/dl/go{version}.windows-amd64.msi",
     "fileNameTemplate": "go{version}.windows-amd64.msi",
-    "previousVersions": []
+    "previousVersions": [
+      "1.27.4"
+    ]
   },
   {
     "id": "nodejs",
@@ -1739,15 +1830,17 @@
     "description": "Long-Term-Support JavaScript runtime built on Chrome's V8 engine, bundled with npm for build tooling and scripting",
     "iconGlyph": "",
     "kind": "installer",
-    "version": "26.13.0",
+    "version": "26.14.0",
     "homepage": "https://nodejs.org/",
-    "downloadUrl": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-x64.msi",
-    "fileName": "node-v26.13.0-x64.msi",
-    "sha256": "",
+    "downloadUrl": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-x64.msi",
+    "fileName": "node-v26.14.0-x64.msi",
+    "sha256": "15733229f9d24a1f152926ec7fe0ecde91060df53f260eef24ddcb24767237c5",
     "launchArgs": "",
     "versionTemplate": "https://nodejs.org/dist/v{version}/node-v{version}-x64.msi",
     "fileNameTemplate": "node-v{version}-x64.msi",
-    "previousVersions": []
+    "previousVersions": [
+      "26.14.0"
+    ]
   },
   {
     "id": "python",
@@ -1756,15 +1849,17 @@
     "description": "Official Python 3 interpreter and pip for automation, scripting and tooling (user-scope install with PATH enabled)",
     "iconGlyph": "",
     "kind": "installer",
-    "version": "3.14.2",
+    "version": "3.15.2",
     "homepage": "https://www.python.org/",
-    "downloadUrl": "https://www.python.org/ftp/python/3.14.2/python-3.14.2-amd64.exe",
-    "fileName": "python-3.14.2-amd64.exe",
+    "downloadUrl": "https://www.python.org/ftp/python/3.15.2/python-3.15.2-amd64.exe",
+    "fileName": "python-3.15.2-amd64.exe",
     "sha256": "",
     "launchArgs": "InstallAllUsers=0 PrependPath=1 Include_test=0",
     "versionTemplate": "https://www.python.org/ftp/python/{version}/python-{version}-amd64.exe",
     "fileNameTemplate": "python-{version}-amd64.exe",
-    "previousVersions": []
+    "previousVersions": [
+      "3.15.2"
+    ]
   },
   {
     "id": "rust",
@@ -1780,5 +1875,347 @@
     "sha256": "",
     "launchArgs": "",
     "previousVersions": []
+  },
+  {
+    "id": "headlamp",
+    "name": "Headlamp",
+    "category": "Kubernetes",
+    "description": "Extensible Kubernetes web UI and desktop dashboard",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/headlamp.svg",
+    "kind": "installer",
+    "version": "0.46.0",
+    "homepage": "https://headlamp.dev",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/kubernetes-sigs/headlamp/releases/download/v0.46.0/Headlamp-0.46.0-win-x64.exe",
+    "fileName": "Headlamp-0.46.0-win-x64.exe",
+    "sha256": "8169fadd6291c125266182e8566ecdef835d6e0e7b0a7c9ec16be660ee02c67a",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.46.0"
+    ]
+  },
+  {
+    "id": "kubeseal",
+    "name": "kubeseal (Sealed Secrets)",
+    "category": "Kubernetes",
+    "description": "Encrypt Kubernetes Secrets into SealedSecrets that are safe to commit to Git",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/kubeseal.svg",
+    "kind": "archive",
+    "version": "0.41.2",
+    "homepage": "https://github.com/bitnami-labs/sealed-secrets",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/bitnami/sealed-secrets/releases/download/v0.41.2/kubeseal-0.41.2-windows-amd64.tar.gz",
+    "fileName": "kubeseal-0.41.2-windows-amd64.tar.gz",
+    "sha256": "024375f645364b45fd543468885ed2b589fd3d04c721026e136605cebce58a3c",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.41.2"
+    ]
+  },
+  {
+    "id": "kubeconform",
+    "name": "kubeconform",
+    "category": "Kubernetes",
+    "description": "Fast Kubernetes manifest validator against JSON schemas",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/kubeconform.svg",
+    "kind": "archive",
+    "version": "0.8.0",
+    "homepage": "https://github.com/yannh/kubeconform",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-windows-amd64.zip",
+    "fileName": "kubeconform-windows-amd64.zip",
+    "sha256": "e3f56102bcf4f50b034a567e2482a1c5330799983ddd655952310211aef73d93",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.8.0"
+    ]
+  },
+  {
+    "id": "kubelogin",
+    "name": "kubelogin (Azure)",
+    "category": "Kubernetes",
+    "description": "client-go credential plugin for Microsoft Entra ID sign-in to AKS clusters",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/kubelogin.svg",
+    "kind": "archive",
+    "version": "0.2.22",
+    "homepage": "https://azure.github.io/kubelogin/",
+    "license": "MIT",
+    "downloadUrl": "https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-win-amd64.zip",
+    "fileName": "kubelogin-win-amd64.zip",
+    "sha256": "62839abfdaddc35dc460bfe1d40f2c569c168b7aa090e2c831776e84f95402b9",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.2.22"
+    ]
+  },
+  {
+    "id": "tilt",
+    "name": "Tilt",
+    "category": "Kubernetes",
+    "description": "Live-updating multi-service dev environments for Kubernetes",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/tilt.svg",
+    "kind": "archive",
+    "version": "0.38.0",
+    "homepage": "https://tilt.dev",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.windows.x86_64.zip",
+    "fileName": "tilt.0.38.0.windows.x86_64.zip",
+    "sha256": "b69ff608818510f3a337a91ce96d0d111173e2257d954ca3b66e7ceea4a1e5da",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.38.0"
+    ]
+  },
+  {
+    "id": "kompose",
+    "name": "Kompose",
+    "category": "Kubernetes",
+    "description": "Convert Docker Compose files into Kubernetes manifests",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/kompose.svg",
+    "kind": "binary",
+    "version": "1.39.0",
+    "homepage": "https://kompose.io",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/kubernetes/kompose/releases/download/v1.39.0/kompose-windows-amd64.exe",
+    "fileName": "kompose.exe",
+    "sha256": "663ae6648256b0f58120ed5a2b810c6739a2b068e68d813b2a7fbc82341a7730",
+    "launchArgs": "",
+    "previousVersions": [
+      "1.39.0"
+    ]
+  },
+  {
+    "id": "kubescape",
+    "name": "Kubescape",
+    "category": "Security",
+    "description": "Kubernetes security posture scanner (NSA, MITRE, CIS frameworks)",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/kubescape.svg",
+    "kind": "binary",
+    "version": "4.0.21",
+    "homepage": "https://kubescape.io",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/kubescape/kubescape/releases/download/v4.0.21/kubescape_4.0.21_windows_amd64.exe",
+    "fileName": "kubescape.exe",
+    "sha256": "5a820c1ddd9c6694e1c0e3d246334a750dd22c87ef42a9ff7d54e1ba786ddff0",
+    "launchArgs": "",
+    "previousVersions": [
+      "4.0.21"
+    ]
+  },
+  {
+    "id": "hadolint",
+    "name": "Hadolint",
+    "category": "Policy & Compliance",
+    "description": "Dockerfile linter that enforces best practices",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/hadolint.svg",
+    "kind": "binary",
+    "version": "2.16.1",
+    "homepage": "https://github.com/hadolint/hadolint",
+    "license": "GPL-3.0",
+    "downloadUrl": "https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-windows-x86_64.exe",
+    "fileName": "hadolint.exe",
+    "sha256": "5a6143afe4def7cab2d0f7deb1038171ee16095c2a020df648fdb75d541301da",
+    "launchArgs": "",
+    "previousVersions": [
+      "2.16.1"
+    ]
+  },
+  {
+    "id": "trufflehog",
+    "name": "TruffleHog",
+    "category": "Security",
+    "description": "Find, verify and analyze leaked credentials in code and history",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/trufflehog.svg",
+    "kind": "archive",
+    "version": "3.100.1",
+    "homepage": "https://trufflesecurity.com/trufflehog",
+    "license": "AGPL-3.0",
+    "downloadUrl": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_windows_amd64.tar.gz",
+    "fileName": "trufflehog_3.100.1_windows_amd64.tar.gz",
+    "sha256": "c09bf4660d3d38adb270932bb5cd58ee572867b315cf70dccfe3d217654016ea",
+    "launchArgs": "",
+    "previousVersions": [
+      "3.100.1"
+    ]
+  },
+  {
+    "id": "mkcert",
+    "name": "mkcert",
+    "category": "Security",
+    "description": "Make locally-trusted development TLS certificates with zero config",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/mkcert.svg",
+    "kind": "binary",
+    "version": "1.4.4",
+    "homepage": "https://github.com/FiloSottile/mkcert",
+    "license": "BSD-3-Clause",
+    "downloadUrl": "https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.4.4-windows-amd64.exe",
+    "fileName": "mkcert.exe",
+    "sha256": "d2660b50a9ed59eada480750561c96abc2ed4c9a38c6a24d93e30e0977631398",
+    "launchArgs": "",
+    "previousVersions": [
+      "1.4.4"
+    ]
+  },
+  {
+    "id": "age",
+    "name": "age",
+    "category": "Security",
+    "description": "Simple, modern and secure file encryption tool",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/age.svg",
+    "kind": "archive",
+    "version": "1.4.0",
+    "homepage": "https://age-encryption.org",
+    "license": "BSD-3-Clause",
+    "downloadUrl": "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-windows-amd64.zip",
+    "fileName": "age-v1.4.0-windows-amd64.zip",
+    "sha256": "127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f",
+    "launchArgs": "",
+    "previousVersions": [
+      "1.4.0"
+    ]
+  },
+  {
+    "id": "step-cli",
+    "name": "step CLI",
+    "category": "Security",
+    "description": "Swiss-army knife for PKI, X.509 and SSH certificates, JWTs and OAuth",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/step-cli.svg",
+    "kind": "archive",
+    "version": "0.31.0",
+    "homepage": "https://smallstep.com/docs/step-cli/",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/smallstep/cli/releases/download/v0.31.0/step_windows_0.31.0_amd64.zip",
+    "fileName": "step_windows_0.31.0_amd64.zip",
+    "sha256": "3b8dc1245fb1dffe3b57bf10cac9b3da9808ed42f7274f869085e1086214d0f4",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.31.0"
+    ]
+  },
+  {
+    "id": "terraform-docs",
+    "name": "terraform-docs",
+    "category": "Infrastructure as Code",
+    "description": "Generate documentation from Terraform modules",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/terraform-docs.svg",
+    "kind": "archive",
+    "version": "0.25.1",
+    "homepage": "https://terraform-docs.io",
+    "license": "MIT",
+    "downloadUrl": "https://github.com/terraform-docs/terraform-docs/releases/download/v0.25.1/terraform-docs-v0.25.1-windows-amd64.zip",
+    "fileName": "terraform-docs-v0.25.1-windows-amd64.zip",
+    "sha256": "b9d1ceaf9136fcf4ddce55a5590cc4fca19ac349542c51c28b8dfa642ed85fa8",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.25.1"
+    ]
+  },
+  {
+    "id": "goreleaser",
+    "name": "GoReleaser",
+    "category": "CI/CD and Version Control",
+    "description": "Release engineering automation for Go and other projects",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/goreleaser.svg",
+    "kind": "archive",
+    "version": "2.20.5",
+    "homepage": "https://goreleaser.com",
+    "license": "MIT",
+    "downloadUrl": "https://github.com/goreleaser/goreleaser/releases/download/v2.20.5/goreleaser_Windows_x86_64.zip",
+    "fileName": "goreleaser_Windows_x86_64.zip",
+    "sha256": "0fc5d2d9b4d4fb28c624a6f3b046b56c452506338ba2db5f616ce839994c9fb8",
+    "launchArgs": "",
+    "previousVersions": [
+      "2.20.5"
+    ]
+  },
+  {
+    "id": "docker-compose",
+    "name": "Docker Compose",
+    "category": "Containerization",
+    "description": "Define and run multi-container applications (standalone CLI)",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/docker-compose.svg",
+    "kind": "binary",
+    "version": "5.8.1",
+    "homepage": "https://docs.docker.com/compose/",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-windows-x86_64.exe",
+    "fileName": "docker-compose.exe",
+    "sha256": "7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988",
+    "launchArgs": "",
+    "previousVersions": [
+      "5.8.1"
+    ]
+  },
+  {
+    "id": "oras",
+    "name": "ORAS",
+    "category": "Containerization",
+    "description": "Push and pull OCI artifacts to and from container registries",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/oras.svg",
+    "kind": "archive",
+    "version": "1.4.0",
+    "homepage": "https://oras.land",
+    "license": "Apache-2.0",
+    "downloadUrl": "https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_windows_amd64.zip",
+    "fileName": "oras_1.4.0_windows_amd64.zip",
+    "sha256": "c70d25e3463a161a5aeeddd9fe5ef882c811dde8115ab0883c0b87d3f0c50832",
+    "launchArgs": "",
+    "previousVersions": [
+      "1.4.0"
+    ]
+  },
+  {
+    "id": "bruno",
+    "name": "Bruno",
+    "category": "Utilities",
+    "description": "Offline-first, Git-friendly API client (Postman alternative)",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/bruno.svg",
+    "kind": "installer",
+    "version": "4.4.0",
+    "homepage": "https://www.usebruno.com",
+    "license": "MIT",
+    "downloadUrl": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x64_win.exe",
+    "fileName": "bruno_4.4.0_x64_win.exe",
+    "sha256": "ad351e149ff9b435d01457c0b6a01005b3620dba22a4023b30f02cd63e8706aa",
+    "launchArgs": "",
+    "previousVersions": [
+      "4.4.0"
+    ]
+  },
+  {
+    "id": "shellcheck",
+    "name": "ShellCheck",
+    "category": "Utilities",
+    "description": "Static analysis for shell scripts",
+    "iconGlyph": "",
+    "logoUrl": "ms-appx:///Assets/logos/shellcheck.svg",
+    "kind": "archive",
+    "version": "0.12.0",
+    "homepage": "https://www.shellcheck.net",
+    "license": "GPL-3.0",
+    "downloadUrl": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip",
+    "fileName": "shellcheck-v0.12.0.zip",
+    "sha256": "42c9b96f4fe8a066c2895af28eb6ddfc95cc90ec17d0b7ddb8ced40237418507",
+    "launchArgs": "",
+    "previousVersions": [
+      "0.12.0"
+    ]
   }
 ]

@@ -48,6 +48,24 @@ public static class CliHealthService
             { "skaffold", ("skaffold.exe", "version") },
             { "flux", ("flux.exe", "version") },
             { "istioctl", ("istioctl.exe", "version") },
+            { "kubeseal", ("kubeseal.exe", "--version") },
+            { "kubeconform", ("kubeconform.exe", "-v") },
+            { "kubelogin", ("kubelogin.exe", "--version") },
+            { "tilt", ("tilt.exe", "version") },
+            { "kompose", ("kompose.exe", "version") },
+
+            // New security, supply-chain and release tooling
+            { "kubescape", ("kubescape.exe", "version") },
+            { "hadolint", ("hadolint.exe", "--version") },
+            { "trufflehog", ("trufflehog.exe", "--version") },
+            { "mkcert", ("mkcert.exe", "-version") },
+            { "age", ("age.exe", "--version") },
+            { "step-cli", ("step.exe", "version") },
+            { "terraform-docs", ("terraform-docs.exe", "--version") },
+            { "goreleaser", ("goreleaser.exe", "--version") },
+            { "docker-compose", ("docker-compose.exe", "version") },
+            { "oras", ("oras.exe", "version") },
+            { "shellcheck", ("shellcheck.exe", "--version") },
 
             // IaC
             { "terraform", ("terraform.exe", "version") },
@@ -144,6 +162,8 @@ public static class CliHealthService
             { "dbeaver", ("dbeaver.exe", "--version") },
             { "postman", ("postman.exe", "--version") },
             { "insomnia", ("Insomnia.exe", "--version") },
+            { "bruno", ("Bruno.exe", "--version") },
+            { "headlamp", ("Headlamp.exe", "--version") },
             { "notepad-plus-plus", ("notepad++.exe", "-v") },
             { "sublime-text", ("subl.exe", "--version") },
             { "intellij-idea-community", ("idea64.exe", "--version") },

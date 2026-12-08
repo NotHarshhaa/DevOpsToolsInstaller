@@ -26,6 +26,16 @@ public static class ToolDependencyService
             ["k9s"] = new[] { ("kubectl", "K9s connects to clusters configured for kubectl.") },
             ["kubectx"] = new[] { ("kubectl", "Used alongside kubectl to switch contexts and namespaces.") },
             ["stern"] = new[] { ("kubectl", "Streams logs from Kubernetes pods via kubeconfig.") },
+            ["kubeseal"] = new[] { ("kubectl", "Fetches the Sealed Secrets controller certificate via kubeconfig.") },
+            ["kubelogin"] = new[]
+            {
+                ("kubectl", "kubelogin is a kubectl credential plugin."),
+                ("azure-cli", "Used for Azure CLI token login mode against AKS.")
+            },
+            ["kubescape"] = new[] { ("kubectl", "Scans the cluster configured in your kubeconfig.") },
+            ["tilt"] = new[] { ("kubectl", "Deploys and live-updates workloads on Kubernetes.") },
+            ["headlamp"] = new[] { ("kubectl", "Connects to clusters configured in your kubeconfig.") },
+            ["docker-compose"] = new[] { ("docker-desktop", "Compose needs a running Docker Engine.") },
             ["kustomize"] = new[] { ("kubectl", "Generates and applies Kubernetes manifests via kubectl.") },
             ["skaffold"] = new[] { ("kubectl", "Deploys built container workloads to Kubernetes.") },
             ["flux"] = new[] { ("kubectl", "Bootstraps and reconciles GitOps controllers on Kubernetes.") },

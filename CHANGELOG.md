@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Version browser**: "Choose version…" now opens a searchable browser of every published release (not just the last 5), merged with the catalog's curated versions. Filter by text, hide/show pre-releases, or collapse to the newest patch per minor. Before anything downloads it shows the exact file and URL, checks that the vendor still serves it (with its size), and says whether the download will be SHA-256 verified.
+- **Live release history beyond GitHub**: HashiCorp (terraform, vault, packer, consul, nomad, vagrant), kubectl (dl.k8s.io), Helm (get.helm.sh), Go, Node.js (LTS labelled), Python and JetBrains IDEs, plus full paged GitHub history.
+- **18 new tools** (113 total): Headlamp, kubeseal, kubeconform, kubelogin, Tilt, Kompose, Kubescape, Hadolint, TruffleHog, mkcert, age, step CLI, terraform-docs, GoReleaser, Docker Compose, ORAS, Bruno, ShellCheck — all pinned with vendor SHA-256 checksums.
+- **New stacks**: *Kubernetes Inner Loop* and *PKI & Secrets*; existing stacks gained the relevant new tools.
+- **Catalog refresh bot** now tracks vendor feeds for non-GitHub tools (Go, Node.js, Python, Rust, VS Code, Docker Desktop, gcloud, Azure/AWS/OCI CLIs, minikube, skaffold, kind, Pulumi, Grafana, Sublime Text, GitLab CLI, DBeaver, PuTTY) and stamps checksums from GitHub's published asset digests without downloading.
+
+### Fixed
+- **Older versions failed checksum verification**: selecting a previous version kept the latest artifact's SHA-256, so every older download of a checksummed tool was rejected. Older versions now use the vendor's own checksum (or none, clearly flagged).
+- **Catalog bot picked wrong artifacts**: it no longer switches ripgrep from the MSVC to the GNU build, nor PowerShell from `.msi` to `.zip` (tools with a `versionTemplate` now keep their artifact type).
+- **Tool versions**: 80 tools updated to their latest releases (December 2026).
+
 ### Changed
 - **Brand accent applied to every control**: `SystemAccentColor*` ramp is now overridden at the app level, so accent buttons, InfoBadges, progress rings, toggles and links render in the rust brand colour instead of Windows blue.
 - **Grouped sidebar**: navigation is split into *Tools* and *Workstation* sections; Downloads moved next to Installed and now shows a live badge with the number of active/scheduled transfers.

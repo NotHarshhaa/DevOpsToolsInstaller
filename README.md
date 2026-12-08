@@ -255,7 +255,7 @@ Everything the UI does is scriptable. Point it at a fresh machine, a rebuild scr
 
 ```text
 PS> DevOpsToolsInstaller.exe --list
-DevOps Tools Installer v3.0.0 — 95 tools available
+DevOps Tools Installer v3.0.0 — 113 tools available
 
   act                      act                          CI/CD and Version Control
   dagger                   Dagger                       CI/CD and Version Control

@@ -716,6 +716,23 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     private string? _originalVersion;
     private string? _originalDownloadUrl;
     private string? _originalFileName;
+    private string? _originalSha256;
+
+    /// <summary>The catalog's own download URL, before any version override.</summary>
+    [JsonIgnore]
+    public string OriginalDownloadUrl => _originalDownloadUrl ?? DownloadUrl;
+
+    /// <summary>The catalog's own file name, before any version override.</summary>
+    [JsonIgnore]
+    public string OriginalFileName => _originalFileName ?? FileName;
+
+    /// <summary>The catalog's checksum for its latest artifact, before any version override.</summary>
+    [JsonIgnore]
+    public string OriginalSha256 => _originalSha256 ?? Sha256;
+
+    /// <summary>The catalog's latest version, before any version override.</summary>
+    [JsonIgnore]
+    public string OriginalVersion => _originalVersion ?? Version;
 
     private string? _selectedVersion;
     [JsonIgnore]
@@ -873,6 +890,50 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Computes the download URL the catalog's templating rules produce for a
+    /// target version, without mutating state. Returns the catalog URL
+    /// unchanged when no rule applies (the vendor serves an always-latest link).
+    /// </summary>
+    public string PreviewDownloadUrlForVersion(string newVersion)
+    {
+        var origUrl = OriginalDownloadUrl;
+        if (string.IsNullOrWhiteSpace(newVersion)) return origUrl;
+
+        var cleanTarget = newVersion.Trim().TrimStart('v', 'V');
+        var cleanOriginal = OriginalVersion.Trim().TrimStart('v', 'V');
+
+        if (string.Equals(cleanTarget, cleanOriginal, StringComparison.OrdinalIgnoreCase))
+        {
+            return origUrl;
+        }
+        if (!string.IsNullOrWhiteSpace(VersionTemplate))
+        {
+            return VersionTemplate.Replace("{version}", cleanTarget);
+        }
+        if (!string.IsNullOrWhiteSpace(cleanOriginal) && origUrl.Contains(cleanOriginal))
+        {
+            return origUrl.Replace(cleanOriginal, cleanTarget);
+        }
+        if (origUrl.Contains("/releases/latest/download/"))
+        {
+            return origUrl.Replace("/releases/latest/download/", $"/releases/download/v{cleanTarget}/");
+        }
+        if (origUrl.Contains("/releases/latest/", StringComparison.Ordinal))
+        {
+            // Versioned CDN buckets that expose every release but only
+            // advertise a "latest" channel (minikube / skaffold GCS
+            // mirrors): rewrite the channel segment to the pinned release.
+            return origUrl.Replace("/releases/latest/", $"/releases/v{cleanTarget}/");
+        }
+        if (origUrl.Contains("/releases/download/"))
+        {
+            return System.Text.RegularExpressions.Regex.Replace(
+                origUrl, @"/releases/download/[^/]+/", $"/releases/download/v{cleanTarget}/");
+        }
+        return origUrl;
+    }
+
+    /// <summary>
     /// Updates the tool to target a specific version, recalculating the download URL and file name.
     /// </summary>
     public void SetVersion(string newVersion)
@@ -883,6 +944,7 @@ public sealed class ToolDefinition : INotifyPropertyChanged
         _originalVersion ??= Version;
         _originalDownloadUrl ??= DownloadUrl;
         _originalFileName ??= FileName;
+        _originalSha256 ??= Sha256;
 
         var cleanTarget = newVersion.Trim().TrimStart('v', 'V');
         var cleanOriginal = _originalVersion.Trim().TrimStart('v', 'V');
@@ -895,49 +957,18 @@ public sealed class ToolDefinition : INotifyPropertyChanged
             DownloadUrl = _originalDownloadUrl;
             FileName = _originalFileName;
             Version = _originalVersion;
+            Sha256 = _originalSha256;
         }
         else
         {
-            // 1. If explicit VersionTemplate exists
-            if (!string.IsNullOrWhiteSpace(VersionTemplate))
-            {
-                DownloadUrl = VersionTemplate.Replace("{version}", cleanTarget);
-            }
-            else if (!string.IsNullOrWhiteSpace(cleanOriginal) && _originalDownloadUrl.Contains(cleanOriginal))
-            {
-                DownloadUrl = _originalDownloadUrl.Replace(cleanOriginal, cleanTarget);
-            }
-            else if (_originalDownloadUrl.Contains("/releases/latest/download/"))
-            {
-                DownloadUrl = _originalDownloadUrl.Replace(
-                    "/releases/latest/download/", $"/releases/download/v{cleanTarget}/");
-            }
-            else if (_originalDownloadUrl.Contains("/releases/latest/", StringComparison.Ordinal))
-            {
-                // Versioned CDN buckets that expose every release but only
-                // advertise a "latest" channel (minikube / skaffold GCS
-                // mirrors): rewrite the channel segment to the pinned release.
-                DownloadUrl = _originalDownloadUrl.Replace(
-                    "/releases/latest/", $"/releases/v{cleanTarget}/");
-            }
-            else if (_originalDownloadUrl.Contains("/releases/download/"))
-            {
-                // Replace release tag in URL
-                DownloadUrl = System.Text.RegularExpressions.Regex.Replace(
-                    _originalDownloadUrl,
-                    @"/releases/download/[^/]+/",
-                    $"/releases/download/v{cleanTarget}/");
-            }
+            DownloadUrl = PreviewDownloadUrlForVersion(cleanTarget);
+            FileName = PreviewFileNameForVersion(cleanTarget);
 
-            // 2. Adjust FileName
-            if (!string.IsNullOrWhiteSpace(FileNameTemplate))
-            {
-                FileName = FileNameTemplate.Replace("{version}", cleanTarget);
-            }
-            else if (!string.IsNullOrWhiteSpace(cleanOriginal) && _originalFileName.Contains(cleanOriginal))
-            {
-                FileName = _originalFileName.Replace(cleanOriginal, cleanTarget);
-            }
+            // The catalog checksum belongs to the latest artifact: keeping it
+            // would make every older download fail verification. Callers that
+            // know the vendor checksum for this version pass it to
+            // SetVersionWithAsset.
+            Sha256 = string.Empty;
         }
 
         // Reset download state so user can download the new version
@@ -960,7 +991,7 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     /// artifact for the chosen version, so the file name stays correct even
     /// when vendors rename files between releases.
     /// </summary>
-    public void SetVersionWithAsset(string newVersion, string downloadUrl, string fileName)
+    public void SetVersionWithAsset(string newVersion, string downloadUrl, string fileName, string? sha256 = null)
     {
         SetVersion(newVersion);
 
@@ -968,6 +999,9 @@ public sealed class ToolDefinition : INotifyPropertyChanged
             DownloadUrl = downloadUrl;
         if (!string.IsNullOrWhiteSpace(fileName))
             FileName = fileName;
+        // On the catalog's latest version SetVersion already restored its checksum.
+        if (IsPreviousVersionSelected)
+            Sha256 = sha256?.Trim().ToLowerInvariant() ?? string.Empty;
 
         OnPropertyChanged(nameof(DownloadUrl));
         OnPropertyChanged(nameof(FileName));

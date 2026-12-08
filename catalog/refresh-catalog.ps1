@@ -130,6 +130,14 @@ function Find-GitHubWindowsAsset($release, [string]$currentFileName, [string]$id
     $matchExt = @($candidates | Where-Object { $_.name.EndsWith($curExt, [System.StringComparison]::OrdinalIgnoreCase) })
     if ($matchExt.Count -gt 0) { $candidates = $matchExt }
 
+    # Keep the same Rust toolchain flavour (ripgrep ships -msvc and -gnu).
+    foreach ($flavour in 'msvc', 'gnu') {
+        if ($currentFileName -match "-$flavour") {
+            $sameFlavour = @($candidates | Where-Object { $_.name -match "-$flavour" })
+            if ($sameFlavour.Count -gt 0) { $candidates = $sameFlavour }
+        }
+    }
+
     # If still multiple candidates, find the one closest to currentFileName
     if ($candidates.Count -gt 1) {
         if ($currentFileName -match 'setup') {
@@ -208,6 +216,172 @@ function Get-ArtifactSha256([string]$url) {
     }
 }
 
+function Get-GitHubHeaders {
+    $headers = @{
+        'User-Agent' = 'DevOpsToolsInstaller-catalog-bot'
+        'Accept'     = 'application/vnd.github+json'
+    }
+    if ($script:token) { $headers['Authorization'] = "Bearer $script:token" }
+    return $headers
+}
+
+function Get-GitHubLatestTag([string]$repo, [string]$tagPrefix = '') {
+    # Latest non-draft, non-prerelease tag of a repo, optionally constrained
+    # to a tag prefix (monorepos such as Azure/azure-cli tag several products).
+    try {
+        if (-not $tagPrefix) {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers (Get-GitHubHeaders) -TimeoutSec 20
+            return [string]$rel.tag_name
+        }
+        $rels = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=30" -Headers (Get-GitHubHeaders) -TimeoutSec 20
+        $match = $rels | Where-Object { -not $_.draft -and -not $_.prerelease -and $_.tag_name.StartsWith($tagPrefix) } | Select-Object -First 1
+        return [string]$match.tag_name
+    } catch {
+        Write-Warning "  GitHub lookup failed for $($repo): $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function Get-GitHubAssetDigest([string]$url) {
+    # GitHub publishes a SHA-256 digest for every release asset, so pinned
+    # GitHub downloads can be stamped without downloading the artifact.
+    if ($url -notmatch 'github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/([^/?#]+)$') { return $null }
+    $owner = $Matches[1]; $repo = $Matches[2]
+    $tag = [uri]::UnescapeDataString($Matches[3]); $name = [uri]::UnescapeDataString($Matches[4])
+    try {
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repo/releases/tags/$([uri]::EscapeDataString($tag))" `
+            -Headers (Get-GitHubHeaders) -TimeoutSec 20
+        $asset = $rel.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
+        if ($asset -and $asset.digest -match '^sha256:([0-9a-f]{64})$') { return $Matches[1] }
+    } catch {}
+    return $null
+}
+
+function Test-UrlAvailable([string]$url) {
+    try {
+        $resp = Invoke-WebRequest -Uri $url -Method Head -MaximumRedirection 10 -TimeoutSec 30 -UseBasicParsing
+        return [int]$resp.StatusCode -lt 400
+    } catch {
+        # Some CDNs stall or reject HEAD; ask for the first byte instead.
+        try {
+            $resp = Invoke-WebRequest -Uri $url -Headers @{ Range = 'bytes=0-0' } -MaximumRedirection 10 -TimeoutSec 60 -UseBasicParsing
+            return [int]$resp.StatusCode -lt 400
+        } catch {
+            return $false
+        }
+    }
+}
+
+function Get-ChecksumFromSums([string]$sumsUrl, [string]$fileName) {
+    try {
+        $sums = [string](Invoke-RestMethod -Uri $sumsUrl -TimeoutSec 20)
+        foreach ($line in $sums -split "`n") {
+            if ($line -match '^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$' -and $Matches[2] -eq $fileName) {
+                return $Matches[1].ToLower()
+            }
+        }
+    } catch {}
+    return $null
+}
+
+# ── Vendor feeds ────────────────────────────────────────────────────
+# Tools that are not version-pinned GitHub release assets. Each feed
+# returns @{ Version = ...; Url = ...; FileName = ...; Sha256 = ... }
+# (only Version is required; omitted keys leave the entry unchanged) or
+# $null when the vendor could not be reached. A new pinned Url is only
+# applied after a HEAD request proves it exists.
+$VendorFeeds = [ordered]@{
+    'golang' = {
+        $rel = (Invoke-RestMethod -Uri 'https://go.dev/dl/?mode=json' -TimeoutSec 20) | Where-Object stable | Select-Object -First 1
+        $file = $rel.files | Where-Object { $_.os -eq 'windows' -and $_.arch -eq 'amd64' -and $_.kind -eq 'installer' } | Select-Object -First 1
+        @{ Version = ($rel.version -replace '^go', ''); Url = "https://go.dev/dl/$($file.filename)"; FileName = $file.filename; Sha256 = $file.sha256 }
+    }
+    'nodejs' = {
+        # Newest LTS line: what most teams standardise on.
+        $rel = (Invoke-RestMethod -Uri 'https://nodejs.org/dist/index.json' -TimeoutSec 20) |
+            Where-Object { $_.lts -and $_.version -notmatch '-' -and $_.files -contains 'win-x64-msi' } | Select-Object -First 1
+        $v = $rel.version -replace '^v', ''
+        $file = "node-v$v-x64.msi"
+        @{ Version = $v; Url = "https://nodejs.org/dist/v$v/$file"; FileName = $file
+           Sha256 = (Get-ChecksumFromSums "https://nodejs.org/dist/v$v/SHASUMS256.txt" $file) }
+    }
+    'python' = { Get-PythonFeed }
+    'ansible' = { Get-PythonFeed }
+    'rust' = {
+        $toml = [string](Invoke-RestMethod -Uri 'https://static.rust-lang.org/rustup/release-stable.toml' -TimeoutSec 20)
+        if ($toml -match "(?m)^version\s*=\s*'([^']+)'") { @{ Version = $Matches[1] } }
+    }
+    'vscode' = { @{ Version = [string](Invoke-RestMethod -Uri 'https://update.code.visualstudio.com/api/releases/stable' -TimeoutSec 20)[0] } }
+    'docker-desktop' = {
+        $html = [string](Invoke-WebRequest -Uri 'https://docs.docker.com/desktop/release-notes/' -UseBasicParsing -TimeoutSec 30).Content
+        $versions = [regex]::Matches($html, '>(4\.\d+\.\d+)<') | ForEach-Object { [version]$_.Groups[1].Value } | Sort-Object -Descending
+        if ($versions) { @{ Version = [string]$versions[0] } }
+    }
+    'gcloud-cli' = { @{ Version = [string](Invoke-RestMethod -Uri 'https://dl.google.com/dl/cloudsdk/channels/rapid/components-2.json' -TimeoutSec 30).version } }
+    'azure-cli' = {
+        $tag = Get-GitHubLatestTag 'Azure/azure-cli' 'azure-cli-'
+        if ($tag) { @{ Version = ($tag -replace '^azure-cli-', '') } }
+    }
+    'awscli' = {
+        $tags = Invoke-RestMethod -Uri 'https://api.github.com/repos/aws/aws-cli/tags?per_page=20' -Headers (Get-GitHubHeaders) -TimeoutSec 20
+        $v = $tags.name | Where-Object { $_ -match '^2\.\d+\.\d+$' } | Sort-Object { [version]$_ } -Descending | Select-Object -First 1
+        if ($v) { @{ Version = $v } }
+    }
+    'oci-cli'  = { $t = Get-GitHubLatestTag 'oracle/oci-cli'; if ($t) { @{ Version = ($t -replace '^v', '') } } }
+    'minikube' = { $t = Get-GitHubLatestTag 'kubernetes/minikube'; if ($t) { @{ Version = ($t -replace '^v', '') } } }
+    'skaffold' = { $t = Get-GitHubLatestTag 'GoogleContainerTools/skaffold'; if ($t) { @{ Version = ($t -replace '^v', '') } } }
+    'dbeaver'  = { $t = Get-GitHubLatestTag 'dbeaver/dbeaver'; if ($t) { @{ Version = $t } } }
+    'kind' = {
+        $t = Get-GitHubLatestTag 'kubernetes-sigs/kind'
+        if ($t) { @{ Version = ($t -replace '^v', ''); Url = "https://kind.sigs.k8s.io/dl/$t/kind-windows-amd64" } }
+    }
+    'pulumi' = {
+        $t = Get-GitHubLatestTag 'pulumi/pulumi'
+        if ($t) { @{ Version = ($t -replace '^v', ''); Url = "https://get.pulumi.com/releases/sdk/pulumi-$t-windows-x64.zip" } }
+    }
+    'grafana' = {
+        $t = Get-GitHubLatestTag 'grafana/grafana'
+        if ($t) {
+            $v = $t -replace '^v', ''
+            $pkg = (Invoke-RestMethod -Uri "https://grafana.com/api/downloads/grafana/versions/$v/packages" -TimeoutSec 20).items |
+                Where-Object { $_.url -match 'windows_amd64\.msi$' } | Select-Object -First 1
+            if ($pkg) { @{ Version = $v; Url = $pkg.url; FileName = 'grafana-windows-amd64.msi'; Sha256 = $pkg.sha256 } }
+        }
+    }
+    'sublime-text' = {
+        $build = [string](Invoke-RestMethod -Uri 'https://www.sublimetext.com/updates/4/stable_update_check' -TimeoutSec 20).latest_version
+        $file = "sublime_text_build_${build}_x64_setup.exe"
+        @{ Version = $build; Url = "https://download.sublimetext.com/$file"; FileName = $file }
+    }
+    'gitlab-cli' = {
+        $rel = (Invoke-RestMethod -Uri 'https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/releases?per_page=1' -TimeoutSec 20) | Select-Object -First 1
+        $v = $rel.tag_name -replace '^v', ''
+        $link = $rel.assets.links | Where-Object { $_.name -match 'windows_(amd64|x86_64)\.zip$' } | Select-Object -First 1
+        if ($link) { @{ Version = $v; Url = $link.url } }
+    }
+    'putty' = {
+        try {
+            Invoke-WebRequest -Uri 'https://the.earth.li/~sgtatham/putty/latest/' -MaximumRedirection 0 -UseBasicParsing -TimeoutSec 20 -ErrorAction Stop | Out-Null
+        } catch {
+            $loc = [string]$_.Exception.Response.Headers.Location
+            if ($loc -match '/putty/([0-9.]+)/') { @{ Version = $Matches[1] } }
+        }
+    }
+}
+
+function Get-PythonFeed {
+    # Newest Python release that still ships a Windows installer
+    # (security-only branches publish source tarballs only).
+    $cycles = Invoke-RestMethod -Uri 'https://endoflife.date/api/python.json' -TimeoutSec 20
+    foreach ($c in $cycles | Select-Object -First 3) {
+        $v = [string]$c.latest
+        $file = "python-$v-amd64.exe"
+        $url = "https://www.python.org/ftp/python/$v/$file"
+        if (Test-UrlAvailable $url) { return @{ Version = $v; Url = $url; FileName = $file } }
+    }
+    return $null
+}
+
 $root = [System.Text.Json.Nodes.JsonNode]::Parse([IO.File]::ReadAllText($catalogPath))
 $token = $env:GITHUB_TOKEN
 if (-not $token) {
@@ -261,6 +435,36 @@ foreach ($tool in $root.AsArray()) {
             }
         } catch {
             Write-Warning "  JetBrains check failed for $($id): $($_.Exception.Message)"
+        }
+        continue
+    }
+
+    # ── 1b. Vendor feeds (non-GitHub CDNs, language runtimes) ─────
+    if ($VendorFeeds.Contains($id)) {
+        $feed = $null
+        try { $feed = & $VendorFeeds[$id] } catch {
+            Write-Warning "  vendor feed failed for $($id): $($_.Exception.Message)"
+        }
+        $feed = @($feed) | Where-Object { $_ -is [hashtable] } | Select-Object -First 1
+        if ($feed -and $feed.Version -and $feed.Version -ne $oldVersion) {
+            $isOlder = $false
+            try { if ([version]$feed.Version -le [version]$oldVersion) { $isOlder = $true } } catch {}
+            if ($isOlder) { continue }
+
+            if ($feed.Url -and $feed.Url -ne $url -and -not (Test-UrlAvailable $feed.Url)) {
+                Write-Warning "[skip] $id : $($feed.Version) announced but $($feed.Url) is not downloadable yet."
+                continue
+            }
+            Write-Host "[bump-vendor] $id : $oldVersion -> $($feed.Version)"
+            $tool['version'] = [string]$feed.Version
+            if ($feed.Url) { $tool['downloadUrl'] = [string]$feed.Url }
+            if ($feed.FileName) { $tool['fileName'] = [string]$feed.FileName }
+            # A pinned URL gets the vendor checksum (or none); an always-latest
+            # URL keeps none — a checksum for a moving target would be wrong.
+            $tool['sha256'] = if ($feed.Sha256) { ([string]$feed.Sha256).ToLower() } else { "" }
+            if ($feed.Sha256) { $stamped += $id }
+            Set-ToolVersionHistory $tool ([string]$feed.Version) $MaxHistory
+            $updated += "$id ($oldVersion -> $($feed.Version))"
         }
         continue
     }
@@ -373,14 +577,34 @@ foreach ($tool in $root.AsArray()) {
             }
 
             if (-not $isOlder -and $newVersion -ne $oldVersion) {
-                # Check if there is an explicit Windows asset in the release
-                $winAsset = Find-GitHubWindowsAsset $release $currentFileName $id
+                # An explicit versionTemplate is the source of truth for the
+                # artifact shape (e.g. PowerShell ships .msi and .zip).
+                $template = [string]$tool['versionTemplate']
+                $winAsset = $null
+                if ($template) {
+                    $templUrl = $template.Replace('{version}', $newVersion)
+                    $templName = [IO.Path]::GetFileName(([uri]$templUrl).LocalPath)
+                    $winAsset = $release.assets | Where-Object { $_.browser_download_url -eq $templUrl -or $_.name -eq $templName } | Select-Object -First 1
+                }
+                if ($template -and -not $winAsset) {
+                    Write-Warning "[skip] $id : $newVersion has no asset matching versionTemplate ($templName) — keeping $oldVersion."
+                    continue
+                }
+                if (-not $winAsset) {
+                    $winAsset = Find-GitHubWindowsAsset $release $currentFileName $id
+                }
                 if ($winAsset) {
                     Write-Host "[bump-asset] $id : $oldVersion -> $newVersion ($($winAsset.name))"
                     $tool['version'] = $newVersion
                     $tool['downloadUrl'] = $winAsset.browser_download_url
-                    $tool['fileName'] = $winAsset.name
-                    $tool['sha256'] = ""
+                    # Binaries copied to Tools\bin keep their clean command
+                    # name (kubeseal.exe) instead of the release asset name.
+                    $keepName = ([string]$tool['kind']) -eq 'binary' -and
+                        -not $currentFileName.Contains($oldVersion) -and
+                        $currentFileName -ne [IO.Path]::GetFileName(([uri]$url).LocalPath)
+                    if (-not $keepName) { $tool['fileName'] = $winAsset.name }
+                    $tool['sha256'] = if ($winAsset.digest -match '^sha256:([0-9a-f]{64})$') { $Matches[1] } else { "" }
+                    if ([string]$tool['sha256']) { $stamped += $id }
                     Set-ToolVersionHistory $tool $newVersion $MaxHistory
                     $updated += "$id ($oldVersion -> $newVersion)"
                 }
@@ -410,6 +634,17 @@ foreach ($tool in $root.AsArray()) {
     $shouldStamp = $false
     if ($StampChanged -and $updated -like "$id *") { $shouldStamp = $true }
     if ($StampMissing -and [string]::IsNullOrEmpty([string]$tool['sha256'])) { $shouldStamp = $true }
+
+    # GitHub-hosted, version-pinned artifacts: stamp from the published asset
+    # digest whenever the checksum is missing — one API call, no download.
+    if ([string]::IsNullOrEmpty([string]$tool['sha256'])) {
+        $digest = Get-GitHubAssetDigest ([string]$tool['downloadUrl'])
+        if ($digest) {
+            $tool['sha256'] = $digest
+            $stamped += $id
+            $shouldStamp = $false
+        }
+    }
 
     if ($shouldStamp) {
         $currentUrl = [string]$tool['downloadUrl']

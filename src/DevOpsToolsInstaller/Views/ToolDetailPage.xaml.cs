@@ -198,10 +198,10 @@ public sealed partial class ToolDetailPage : Page
 
     private async Task LoadLiveReleasesAsync()
     {
-        if (!ToolVersionHistoryService.CanFetchVersionHistory(Tool.Id, Tool.DownloadUrl))
+        if (!ToolVersionHistoryService.CanFetchVersionHistory(Tool))
         {
             LiveReleasesRing.Visibility = Visibility.Collapsed;
-            LiveReleasesStatusText.Text = "Only GitHub-released vendors support live timelines — use the version picker instead.";
+            LiveReleasesStatusText.Text = "This vendor has no release feed we can read — use the version picker instead.";
             LiveReleasesEmptyCard.Description = "This vendor distributes releases through its own CDN; pick a version via 'Switch version…'.";
             return;
         }
@@ -218,7 +218,7 @@ public sealed partial class ToolDetailPage : Page
         try
         {
             IReadOnlyList<ToolReleaseVersion>? releases =
-                await ToolVersionHistoryService.GetRecentReleasesAsync(Tool.Id, Tool.DownloadUrl);
+                await ToolVersionHistoryService.GetRecentReleasesAsync(Tool);
 
             _liveReleasesLoaded = true;
 
@@ -310,7 +310,7 @@ public sealed partial class ToolDetailPage : Page
                 Padding = new Microsoft.UI.Xaml.Thickness(12, 5, 12, 5),
             };
 
-            installButton.Click += (_, _) =>
+            installButton.Click += async (_, _) =>
             {
                 try
                 {
@@ -323,7 +323,8 @@ public sealed partial class ToolDetailPage : Page
                     }
 
                     string fileName = release.WindowsAssetName ?? Tool.FileName;
-                    Tool.SetVersionWithAsset(release.Version, release.WindowsAssetUrl!, fileName);
+                    var sha = await ToolVersionHistoryService.ResolveChecksumAsync(release);
+                    Tool.SetVersionWithAsset(release.Version, release.WindowsAssetUrl!, fileName, sha);
                     NotificationCenterService.Post(
                         NoteKind.Update,
                         $"{Tool.Name} pinned to v{release.Version.TrimStart('v')}",
@@ -752,53 +753,9 @@ public sealed partial class ToolDetailPage : Page
 
     private async void ChooseVersion_Click(object sender, RoutedEventArgs e)
     {
-        var tool = Tool;
         if (XamlRoot is null) return;
-
-        var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch, PlaceholderText = "Select known version…" };
-        foreach (var v in tool.AllAvailableVersions)
+        if (await Controls.VersionBrowserDialog.ShowAsync(XamlRoot, Tool))
         {
-            combo.Items.Add(v);
-        }
-
-        var customBox = new TextBox { PlaceholderText = "Or enter custom version (e.g. 1.8.5)" };
-        var panel = new StackPanel { Spacing = 12 };
-        panel.Children.Add(new TextBlock
-        {
-            Text = $"Choose a specific release version of {tool.Name}, or reset to the latest catalog release.",
-            TextWrapping = TextWrapping.Wrap
-        });
-        panel.Children.Add(combo);
-        panel.Children.Add(customBox);
-
-        var dialog = new ContentDialog
-        {
-            Title = $"{tool.Name} Version Selection",
-            Content = panel,
-            PrimaryButtonText = "Apply Version",
-            SecondaryButtonText = tool.IsPreviousVersionSelected ? "Reset to Latest" : "",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = XamlRoot
-        };
-
-        var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.Primary)
-        {
-            var chosen = customBox.Text.Trim();
-            if (string.IsNullOrWhiteSpace(chosen) && combo.SelectedItem is string sel)
-            {
-                chosen = sel.Replace("(Latest)", "").Trim();
-            }
-            if (!string.IsNullOrWhiteSpace(chosen))
-            {
-                tool.SetVersion(chosen);
-                BindTool();
-            }
-        }
-        else if (result == ContentDialogResult.Secondary)
-        {
-            tool.SetVersion(tool.Version);
             BindTool();
         }
     }

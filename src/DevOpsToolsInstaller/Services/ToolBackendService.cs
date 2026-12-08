@@ -109,7 +109,22 @@ public static class ToolBackendService
             ["cosign"] = ("Sigstore.Cosign", "cosign", "cosign"),
             ["cloudflared"] = ("Cloudflare.cloudflared", "cloudflared", "cloudflared"),
             ["prometheus"] = ("Prometheus.Prometheus", "prometheus", "prometheus"),
-            ["grafana"] = ("GrafanaLabs.Grafana", "grafana", "grafana")
+            ["grafana"] = ("GrafanaLabs.Grafana", "grafana", "grafana"),
+            ["headlamp"] = ("Headlamp.Headlamp", "headlamp", "headlamp"),
+            ["kubeconform"] = ("YannHamon.kubeconform", "kubeconform", "kubeconform"),
+            ["kubelogin"] = ("Microsoft.Azure.Kubelogin", "kubelogin", "azure-kubelogin"),
+            ["kompose"] = ("Kubernetes.kompose", "kompose", "kubernetes-kompose"),
+            ["kubescape"] = ("kubescape.kubescape", "kubescape", "kubescape"),
+            ["hadolint"] = ("hadolint.hadolint", "hadolint", "hadolint"),
+            ["mkcert"] = ("FiloSottile.mkcert", "mkcert", "mkcert"),
+            ["age"] = ("FiloSottile.age", "age", "age.portable"),
+            ["step-cli"] = ("Smallstep.step", "step", "step"),
+            ["terraform-docs"] = ("Terraform-docs.Terraform-docs", "terraform-docs", "terraform-docs"),
+            ["goreleaser"] = ("goreleaser.goreleaser", "goreleaser", "goreleaser"),
+            ["docker-compose"] = ("Docker.DockerCompose", "docker-compose", "docker-compose"),
+            ["oras"] = ("ORASProject.ORAS", "oras", "oras"),
+            ["bruno"] = ("Bruno.Bruno", "bruno", "bruno"),
+            ["shellcheck"] = ("koalaman.shellcheck", "shellcheck", "shellcheck")
         };
 
     public static string GetPackageId(ToolDefinition tool, ToolBackend backend)

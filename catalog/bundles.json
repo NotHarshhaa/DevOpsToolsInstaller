@@ -13,7 +13,7 @@
     "category": "Containerization",
     "description": "Production-grade Kubernetes tooling for GitOps, service mesh, and disaster recovery",
     "icon": "\uEA86",
-    "tools": ["kubectl", "helm", "argocd", "flux", "istioctl", "cilium-cli", "velero", "helmfile", "k9s"]
+    "tools": ["kubectl", "helm", "argocd", "flux", "istioctl", "cilium-cli", "velero", "helmfile", "k9s", "kubeseal", "kubeconform"]
   },
   {
     "id": "container-essentials",
@@ -21,7 +21,7 @@
     "category": "Containerization",
     "description": "Everything you need for building, running, and debugging containers",
     "icon": "\uE7B8",
-    "tools": ["docker-desktop", "lazydocker", "dive", "trivy", "cosign", "syft"]
+    "tools": ["docker-desktop", "docker-compose", "lazydocker", "dive", "hadolint", "trivy", "cosign", "syft", "oras"]
   },
   {
     "id": "cloud-engineer",
@@ -45,7 +45,7 @@
     "category": "CI/CD",
     "description": "Tools for building, testing, and automating software delivery pipelines",
     "icon": "\uE912",
-    "tools": ["git", "github-cli", "act", "dagger", "task", "docker-desktop", "tkn"]
+    "tools": ["git", "github-cli", "act", "dagger", "task", "docker-desktop", "tkn", "goreleaser", "shellcheck"]
   },
   {
     "id": "devops-security",
@@ -53,7 +53,7 @@
     "category": "Security",
     "description": "Security scanning, secrets management, and compliance tools for DevOps pipelines",
     "icon": "\uE72E",
-    "tools": ["trivy", "gitleaks", "sops", "cosign", "syft", "grype", "opa", "kyverno-cli"]
+    "tools": ["trivy", "gitleaks", "trufflehog", "sops", "cosign", "syft", "grype", "opa", "kyverno-cli", "kubescape", "hadolint"]
   },
   {
     "id": "iac-complete",
@@ -61,7 +61,7 @@
     "category": "IaC",
     "description": "Full IaC toolkit with provisioning, cost estimation, linting, and secrets management",
     "icon": "\uE8B9",
-    "tools": ["terraform", "opentofu", "pulumi", "terragrunt", "tflint", "packer", "vault", "infracost"]
+    "tools": ["terraform", "opentofu", "pulumi", "terragrunt", "tflint", "terraform-docs", "packer", "vault", "infracost"]
   },
   {
     "id": "observability-stack",
@@ -94,5 +94,21 @@
     "description": "Tools for tunneling, zero-trust networking, and service mesh management",
     "icon": "\uE774",
     "tools": ["ngrok", "cloudflared", "linkerd", "istioctl", "cilium-cli"]
+  },
+  {
+    "id": "k8s-inner-loop",
+    "name": "Kubernetes Inner Loop",
+    "category": "Containerization",
+    "description": "Fast local Kubernetes development: throwaway clusters, live-reload, Compose migration and a desktop UI",
+    "icon": "",
+    "tools": ["kubectl", "kind", "k3d", "tilt", "skaffold", "kompose", "headlamp", "docker-compose"]
+  },
+  {
+    "id": "pki-secrets",
+    "name": "PKI & Secrets",
+    "category": "Security",
+    "description": "Certificates, encryption and secret management for local dev and GitOps",
+    "icon": "",
+    "tools": ["mkcert", "step-cli", "age", "sops", "kubeseal", "vault"]
   }
 ]
