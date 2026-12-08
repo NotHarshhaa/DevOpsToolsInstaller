@@ -272,13 +272,13 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="New here? Take a 30-second tour" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="New here? Take the guided tour" FontWeight="SemiBold" FontSize="13" />
                                 <TextBlock Text="Learn how to find official tools, build custom stacks, and safely deploy software."
                                            FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
 
                             <Button Grid.Column="2" Click="StartTour_Click" Style="{StaticResource AccentButtonStyle}"
-                                    Padding="12,6" CornerRadius="4" AutomationProperties.Name="Start 30-second tour">
+                                    Padding="12,6" CornerRadius="4" AutomationProperties.Name="Start guided tour">
                                 <TextBlock Text="Start tour" FontSize="12" FontWeight="SemiBold" />
                             </Button>
 
@@ -1508,56 +1508,6 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- ══════════════════════════════════ -->
-            <!--  30-SECOND TOUR TEACHINGTIPS       -->
-            <!-- ══════════════════════════════════ -->
-            <controls:TeachingTip x:Name="TourStep1Tip"
-                                  Target="{x:Bind HeroBrowseCatalogButton}"
-                                  Title="1/3 • Official Tool Catalog"
-                                  Subtitle="Direct from upstream vendors"
-                                  PreferredPlacement="Bottom"
-                                  ActionButtonContent="Next (1/3)"
-                                  CloseButtonContent="Skip tour"
-                                  ActionButtonClick="TourStep1_NextClick"
-                                  CloseButtonClick="Tour_DismissClick"
-                                  IsLightDismissEnabled="True">
-                <controls:TeachingTip.Content>
-                    <TextBlock Text="Browse 90+ developer tools across Cloud, Containers, Kubernetes, and IaC. Choose previous releases or filter by category."
-                               TextWrapping="Wrap" FontSize="12" />
-                </controls:TeachingTip.Content>
-            </controls:TeachingTip>
-
-            <controls:TeachingTip x:Name="TourStep2Tip"
-                                  Target="{x:Bind HeroBuildStackButton}"
-                                  Title="2/3 • Curated &amp; Custom Stacks"
-                                  Subtitle="Fast-track workstation setup"
-                                  PreferredPlacement="Bottom"
-                                  ActionButtonContent="Next (2/3)"
-                                  CloseButtonContent="Skip tour"
-                                  ActionButtonClick="TourStep2_NextClick"
-                                  CloseButtonClick="Tour_DismissClick"
-                                  IsLightDismissEnabled="True">
-                <controls:TeachingTip.Content>
-                    <TextBlock Text="Install battle-tested bundles in 1-click, or use the drag-and-drop Custom Stack Builder to assemble and export your own toolset."
-                               TextWrapping="Wrap" FontSize="12" />
-                </controls:TeachingTip.Content>
-            </controls:TeachingTip>
-
-            <controls:TeachingTip x:Name="TourStep3Tip"
-                                  Target="{x:Bind StepperContainer}"
-                                  Title="3/3 • Verified &amp; Safe"
-                                  Subtitle="No silent installs — vendor wizards run interactively"
-                                  PreferredPlacement="Top"
-                                  ActionButtonContent="Got it!"
-                                  CloseButtonContent="Close"
-                                  ActionButtonClick="Tour_DismissClick"
-                                  CloseButtonClick="Tour_DismissClick"
-                                  IsLightDismissEnabled="True">
-                <controls:TeachingTip.Content>
-                    <TextBlock Text="Downloads are verified with SHA-256 and Authenticode signatures. Vendor setup wizards run with native UAC prompts so you stay in control."
-                               TextWrapping="Wrap" FontSize="12" />
-                </controls:TeachingTip.Content>
-            </controls:TeachingTip>
         </Grid>
     </appControls:PageContainer>
 </Page>

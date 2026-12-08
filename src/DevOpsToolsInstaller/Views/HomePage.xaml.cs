@@ -312,30 +312,10 @@ public sealed partial class HomePage : Page, IRefreshablePage
         => App.MainWindowInstance?.NavigateToStackBuilder();
 
     private void StartTour_Click(object sender, RoutedEventArgs e)
-    {
-        TourStep1Tip.IsOpen = true;
-    }
+        => App.MainWindowInstance?.StartGuidedTour();
 
     private void DismissTour_Click(object sender, RoutedEventArgs e)
     {
-        ViewModel.DismissTour();
-    }
-
-    private void TourStep1_NextClick(TeachingTip sender, object args)
-    {
-        sender.IsOpen = false;
-        TourStep2Tip.IsOpen = true;
-    }
-
-    private void TourStep2_NextClick(TeachingTip sender, object args)
-    {
-        sender.IsOpen = false;
-        TourStep3Tip.IsOpen = true;
-    }
-
-    private void Tour_DismissClick(TeachingTip sender, object args)
-    {
-        sender.IsOpen = false;
         ViewModel.DismissTour();
     }
 

@@ -1078,6 +1078,9 @@ public sealed partial class SettingsPage : Page
         SettingsService.SaveSettings();
     }
 
+    private void ReplayTour_Click(object sender, RoutedEventArgs e)
+        => App.MainWindowInstance?.StartGuidedTour();
+
     private void HooksToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_suppressSettingsEvents) return;

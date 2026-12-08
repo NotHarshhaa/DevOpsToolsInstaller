@@ -967,6 +967,7 @@ public sealed partial class MainWindow : Window
             }),
             new("Capture Workstation Snapshot", "\uE7C3", "Profiles", () => NavigateTo("Profiles")),
             new("Toggle Live Activity Logs (Ctrl+`)", "\uE756", "View", () => BottomLogDrawer.Toggle(animate: true)),
+            new("Take the Guided Tour (beginner walkthrough)", "\uE7BE", "Help", StartGuidedTour),
             new("Settings & Preferences", "\uE713", "Settings", () => NavigateTo("Settings")),
             new("About DevOps Tools Installer", "\uE946", "Help", () => NavigateTo("About")),
             new("Check For Tool Updates", "\uE895", "Updates", () => NavigateTo("Installed")),
@@ -1035,66 +1036,26 @@ public sealed partial class MainWindow : Window
         return commands.Where(c => match(c.Title) || match(c.Category));
     }
 
-    // ── First-run onboarding (TeachingTips, 3 steps max) ─────────────────
+    // ── First-run onboarding: full guided tour (see MainWindow.Tour.cs) ──
 
     private async System.Threading.Tasks.Task RunOnboardingIfFirstRunAsync()
     {
         if (!SettingsService.ShowOnboardingTips || SettingsService.OnboardingCompleted) return;
+
+        // The first Activated event fires during OnLaunched, before the
+        // content has a XamlRoot. Returning here (as the old onboarding did)
+        // meant first-run tips never appeared, because this only runs once.
+        for (int i = 0; i < 100 && ContentFrame.XamlRoot is null; i++)
+        {
+            await System.Threading.Tasks.Task.Delay(100);
+        }
         if (ContentFrame.XamlRoot is null) return;
 
+        // Let the first page finish loading before the tour takes over.
         await System.Threading.Tasks.Task.Delay(1200);
 
-        if (!SettingsService.ShowOnboardingTips || SettingsService.OnboardingCompleted) return;
-
-        var tip1 = new TeachingTip
-        {
-            Title = "Search anything, instantly",
-            Content = "Use the search box up here — or press Ctrl+K anywhere — to jump to pages, install tools, and run actions.",
-            Target = AppTitleBar,
-            PreferredPlacement = TeachingTipPlacementMode.Bottom,
-            CloseButtonContent = "Next",
-            IsLightDismissEnabled = false
-        };
-        tip1.Closed += (s, e) => ShowOnboardingTip2();
-        tip1.IsOpen = true;
-    }
-
-    private void ShowOnboardingTip2()
-    {
-        if (!SettingsService.ShowOnboardingTips) return;
-
-        var tip2 = new TeachingTip
-        {
-            Title = "Track what's installed",
-            Content = "The Installed page shows everything on your workstation, with update badges when new versions ship.",
-            Target = InstalledNavItem,
-            PreferredPlacement = TeachingTipPlacementMode.Right,
-            CloseButtonContent = "Next",
-            IsLightDismissEnabled = false
-        };
-        tip2.Closed += (s, e) => ShowOnboardingTip3();
-        tip2.IsOpen = true;
-    }
-
-    private void ShowOnboardingTip3()
-    {
-        if (!SettingsService.ShowOnboardingTips) return;
-
-        var tip3 = new TeachingTip
-        {
-            Title = "Made to stay out of your way",
-            Content = "Closing the window keeps the app in your system tray. You can turn these tips off in Settings.",
-            Target = NavView.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == "Settings"),
-            PreferredPlacement = TeachingTipPlacementMode.Left,
-            CloseButtonContent = "Got it",
-            IsLightDismissEnabled = false
-        };
-        tip3.Closed += (s, e) =>
-        {
-            SettingsService.OnboardingCompleted = true;
-            SettingsService.SaveSettings();
-        };
-        tip3.IsOpen = true;
+        if (!SettingsService.ShowOnboardingTips || SettingsService.OnboardingCompleted || IsTourRunning) return;
+        StartGuidedTour();
     }
 
     // ── Background tool-update scheduler ─────────────────────────────────

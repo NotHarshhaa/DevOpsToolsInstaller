@@ -292,14 +292,24 @@
                                               AutomationProperties.Name="Close to system tray" />
                             </tk:SettingsCard>
 
-                            <tk:SettingsCard Description="Show the three-step introduction (search, installed tools, tray) the next time the app starts.">
+                            <tk:SettingsCard Description="Walk through every page step by step — catalog, stacks, downloads, Doctor and more. Turn on to show it again the next time the app starts.">
                                 <tk:SettingsCard.Header>
-                                    <TextBlock Style="{StaticResource CardHeaderTextStyle}" Text="First-run onboarding tips" />
+                                    <TextBlock Style="{StaticResource CardHeaderTextStyle}" Text="Guided beginner tour" />
                                 </tk:SettingsCard.Header>
-                                <ToggleSwitch x:Name="OnboardingToggle"
-                                              Toggled="OnboardingToggle_Toggled"
-                                              OnContent="" OffContent=""
-                                              AutomationProperties.Name="First-run onboarding tips" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Button x:Name="ReplayTourButton"
+                                            Click="ReplayTour_Click"
+                                            AutomationProperties.Name="Replay the guided tour now">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE768;" FontSize="12" />
+                                            <TextBlock Text="Replay tour" />
+                                        </StackPanel>
+                                    </Button>
+                                    <ToggleSwitch x:Name="OnboardingToggle"
+                                                  Toggled="OnboardingToggle_Toggled"
+                                                  OnContent="" OffContent=""
+                                                  AutomationProperties.Name="Show guided tour on next start" />
+                                </StackPanel>
                             </tk:SettingsCard>
                         </tk:SettingsExpander.Items>
 
