@@ -5,24 +5,73 @@
     xmlns:controls="using:Microsoft.UI.Xaml.Controls">
 
     <!-- Lightweight startup splash: borderless, centered, closed as soon as
-         the main window activates. Static content (no motion) so it is safe
-         under the "reduce animations" setting. -->
-    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-            <Border Width="96" Height="96" CornerRadius="20"
-                    Background="{ThemeResource ControlFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+         the main window activates. Static layout (only the progress bar
+         moves) so it is safe under the "reduce animations" setting. -->
+    <Grid x:Name="RootGrid"
+          Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="4" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Brand accent bar -->
+        <Rectangle Grid.Row="0">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#C2410C" />
+                    <GradientStop Offset="0.55" Color="#DE5D2B" />
+                    <GradientStop Offset="1" Color="#F8A686" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Soft accent glow behind the logo -->
+        <Ellipse Grid.Row="1" Width="260" Height="260" Margin="0,-40,0,0"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.16">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#DE5D2B" />
+                    <GradientStop Offset="1" Color="#00DE5D2B" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+            <Border Width="88" Height="88" CornerRadius="22" Margin="0,0,0,12"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CustomGlowBorderBrush}"
                     BorderThickness="1" HorizontalAlignment="Center">
-                <Image x:Name="SplashLogo" Width="64" Height="64" Stretch="Uniform"
+                <Image x:Name="SplashLogo" Width="56" Height="56" Stretch="Uniform"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Text="DevOps Tools Installer" Style="{StaticResource SubtitleTextBlockStyle}"
+            <TextBlock Text="DevOps Tools Installer"
+                       FontSize="22" FontWeight="SemiBold"
                        HorizontalAlignment="Center" />
-            <TextBlock Text="Preparing your workstation toolbox…"
+            <TextBlock Text="Provision your DevOps workstation in minutes"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        HorizontalAlignment="Center" />
-            <ProgressRing Width="28" Height="28" IsActive="True" HorizontalAlignment="Center" />
         </StackPanel>
+
+        <Grid Grid.Row="2" Padding="24,0,24,20" RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ProgressBar Grid.Row="0" IsIndeterminate="True" />
+            <Grid Grid.Row="1">
+                <TextBlock Text="Loading catalog and workstation state…"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <TextBlock x:Name="SplashVersion"
+                           HorizontalAlignment="Right"
+                           FontFamily="Cascadia Mono, Consolas"
+                           FontSize="11"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

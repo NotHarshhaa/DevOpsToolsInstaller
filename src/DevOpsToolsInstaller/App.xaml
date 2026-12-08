@@ -12,6 +12,20 @@
                 <ResourceDictionary Source="Themes/Backdrops.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <!-- Brand accent ramp (burnt rust). WinUI control templates (accent
+                 buttons, InfoBadge, ToggleSwitch, ProgressRing/Bar, CheckBox,
+                 selection indicators, focus) derive their accent brushes from
+                 these SystemAccentColor* values, so overriding only the
+                 AccentFillColor*Brush keys in Styles.xaml left every built-in
+                 control on Windows blue next to rust custom elements. -->
+            <Color x:Key="SystemAccentColor">#DE5D2B</Color>
+            <Color x:Key="SystemAccentColorLight1">#EE7343</Color>
+            <Color x:Key="SystemAccentColorLight2">#F48C64</Color>
+            <Color x:Key="SystemAccentColorLight3">#F8A686</Color>
+            <Color x:Key="SystemAccentColorDark1">#C2410C</Color>
+            <Color x:Key="SystemAccentColorDark2">#9A3412</Color>
+            <Color x:Key="SystemAccentColorDark3">#7C2D12</Color>
+
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <converters:StringToImageSourceConverter x:Key="StringToImageSourceConverter" />
         </ResourceDictionary>

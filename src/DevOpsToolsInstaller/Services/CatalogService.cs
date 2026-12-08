@@ -91,9 +91,14 @@ public sealed class CatalogService
         // 1. Try remote (signature-verified)
         try
         {
-            var json = await Http.GetStringAsync(RemoteCatalogUrl, ct);
-            if (await VerifyRemoteSignatureAsync(RemoteCatalogUrl, json, ct))
+            // Verify the exact bytes served: decoding to a string first and
+            // re-encoding would alter any BOM or invalid UTF-8 sequence and
+            // make a genuinely signed file fail (or verify different bytes
+            // than the ones that get parsed).
+            var bytes = await Http.GetByteArrayAsync(RemoteCatalogUrl, ct);
+            if (await VerifyRemoteSignatureAsync(RemoteCatalogUrl, bytes, ct))
             {
+                var json = Encoding.UTF8.GetString(bytes).TrimStart('﻿');
                 var tools = JsonSerializer.Deserialize<List<ToolDefinition>>(json, JsonOptions);
                 if (tools is { Count: > 0 })
                 {
@@ -106,6 +111,10 @@ public sealed class CatalogService
                 ActivityLogService.Warn(
                     "Catalog", "Remote catalog signature missing or invalid — using the built-in catalog.");
             }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {
@@ -150,9 +159,14 @@ public sealed class CatalogService
         // 1. Try remote (signature-verified)
         try
         {
-            var json = await Http.GetStringAsync(RemoteBundlesUrl, ct);
-            if (await VerifyRemoteSignatureAsync(RemoteBundlesUrl, json, ct))
+            // Verify the exact bytes served: decoding to a string first and
+            // re-encoding would alter any BOM or invalid UTF-8 sequence and
+            // make a genuinely signed file fail (or verify different bytes
+            // than the ones that get parsed).
+            var bytes = await Http.GetByteArrayAsync(RemoteBundlesUrl, ct);
+            if (await VerifyRemoteSignatureAsync(RemoteBundlesUrl, bytes, ct))
             {
+                var json = Encoding.UTF8.GetString(bytes).TrimStart('﻿');
                 var bundles = JsonSerializer.Deserialize<List<ToolBundle>>(json, JsonOptions);
                 if (bundles is { Count: > 0 })
                     return bundles;
@@ -179,12 +193,12 @@ public sealed class CatalogService
     /// served for the file.
     /// </summary>
     private static async Task<bool> VerifyRemoteSignatureAsync(
-        string fileUrl, string content, CancellationToken ct)
+        string fileUrl, byte[] content, CancellationToken ct)
     {
         try
         {
             var signature = await Http.GetStringAsync(fileUrl + ".sig", ct);
-            return CatalogSignatureService.Verify(Encoding.UTF8.GetBytes(content), signature.Trim());
+            return CatalogSignatureService.Verify(content, signature.Trim());
         }
         catch
         {

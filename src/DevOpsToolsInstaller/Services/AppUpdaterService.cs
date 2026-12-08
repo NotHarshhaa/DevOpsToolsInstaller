@@ -305,8 +305,11 @@ public static class AppUpdaterService
 
         Directory.CreateDirectory(updateDir);
 
-        var targetFileName = !string.IsNullOrWhiteSpace(release.AssetName)
-            ? release.AssetName
+        // The asset name comes from the network: strip any directory part so it
+        // can never escape the update folder.
+        var assetName = Path.GetFileName(release.AssetName ?? string.Empty);
+        var targetFileName = !string.IsNullOrWhiteSpace(assetName)
+            ? assetName
             : $"DevOpsToolsInstaller_{release.Version}.exe";
 
         var targetFilePath = Path.Combine(updateDir, targetFileName);
@@ -356,6 +359,16 @@ public static class AppUpdaterService
 
         await fileStream.FlushAsync(ct);
         fileStream.Close();
+
+        // A connection that drops mid-transfer ends the stream "successfully".
+        // Never hand a truncated executable to the updater — it would replace
+        // the working app with a corrupt one when no checksum is published.
+        if (totalBytes > 0 && totalBytesRead != totalBytes)
+        {
+            try { File.Delete(targetFilePath); } catch { }
+            throw new IOException(
+                $"Update download was incomplete ({totalBytesRead} of {totalBytes} bytes). Please try again.");
+        }
 
         // Verify SHA256 checksum if provided
         if (!string.IsNullOrWhiteSpace(release.ExpectedSha256))
@@ -449,7 +462,9 @@ public static class AppUpdaterService
         // launches the new version, and self-deletes.
         var scriptContent =
             "@echo off\r\n" +
-            "setlocal enabledelayedexpansion\r\n" +
+            // No delayed expansion: with it enabled, any '!' in a path (user
+            // names, folders) is eaten and the copy targets the wrong file.
+            "setlocal\r\n" +
             "chcp 65001 >nul\r\n" +
             $"set PID={currentPid}\r\n" +
             $"set NEW_EXE=\"{downloadedExePath}\"\r\n" +
@@ -467,12 +482,12 @@ public static class AppUpdaterService
             "\r\n" +
             ":RETRY_COPY\r\n" +
             "copy /y %NEW_EXE% %TARGET_EXE% >nul 2>&1\r\n" +
-            "if errorlevel 1 (\r\n" +
-            "    timeout /t 1 /nobreak >nul\r\n" +
-            "    set /a RETRIES+=1\r\n" +
-            "    if !RETRIES! lss 12 goto RETRY_COPY\r\n" +
-            ")\r\n" +
+            "if not errorlevel 1 goto LAUNCH\r\n" +
+            "timeout /t 1 /nobreak >nul\r\n" +
+            "set /a RETRIES+=1\r\n" +
+            "if %RETRIES% lss 12 goto RETRY_COPY\r\n" +
             "\r\n" +
+            ":LAUNCH\r\n" +
             "start \"\" %TARGET_EXE%\r\n" +
             "del %NEW_EXE% >nul 2>&1\r\n" +
             "(goto) 2>nul & del \"%~f0\"\r\n";

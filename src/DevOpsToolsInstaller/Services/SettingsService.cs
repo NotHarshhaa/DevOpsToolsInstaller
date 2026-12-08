@@ -379,13 +379,25 @@ public static class SettingsService
                 DefaultBackend = DefaultBackend.ShortName()
             };
             var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(SettingsFilePath, json);
+
+            // Atomic + serialized write: settings are saved from the UI thread
+            // and from background update checks at the same time, and a crash
+            // or power loss mid-write used to leave a truncated settings.json
+            // that silently reset every preference on the next launch.
+            lock (SaveLock)
+            {
+                var tmp = SettingsFilePath + ".tmp";
+                File.WriteAllText(tmp, json);
+                File.Move(tmp, SettingsFilePath, overwrite: true);
+            }
         }
         catch
         {
             // Ignore write errors
         }
     }
+
+    private static readonly object SaveLock = new();
 
     // ── User PATH Environment Variable Management ────────────────────────
 

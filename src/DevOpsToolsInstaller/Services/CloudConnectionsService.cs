@@ -560,6 +560,15 @@ public static class CloudConnectionsService
             switch (provider.ToLowerInvariant())
             {
                 case "aws":
+                    // The profile name is spliced into a cmd.exe command line:
+                    // reject anything beyond the characters AWS allows in
+                    // profile names so '&', '|', quotes etc. cannot inject commands.
+                    if (!string.IsNullOrWhiteSpace(extraArg) &&
+                        !System.Text.RegularExpressions.Regex.IsMatch(extraArg, @"^[A-Za-z0-9_.@+=,\-]+$"))
+                    {
+                        ActivityLogService.Error("Cloud Login", $"Refusing to launch AWS login: invalid profile name '{extraArg}'.");
+                        return;
+                    }
                     cmd = !string.IsNullOrWhiteSpace(extraArg)
                         ? $"aws sso login --profile {extraArg}"
                         : "aws sso login";

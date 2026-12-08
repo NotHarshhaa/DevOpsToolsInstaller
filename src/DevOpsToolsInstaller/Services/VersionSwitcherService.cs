@@ -289,7 +289,7 @@ public static class VersionSwitcherService
                 {
                     using var proc = Process.Start(new ProcessStartInfo
                     {
-                        FileName = "tar.exe",
+                        FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "tar.exe"),
                         Arguments = $"-xf \"{sourceFilePath}\" -C \"{tempExtract}\"",
                         UseShellExecute = false,
                         CreateNoWindow = true

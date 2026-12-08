@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Brand accent applied to every control**: `SystemAccentColor*` ramp is now overridden at the app level, so accent buttons, InfoBadges, progress rings, toggles and links render in the rust brand colour instead of Windows blue.
+- **Grouped sidebar**: navigation is split into *Tools* and *Workstation* sections; Downloads moved next to Installed and now shows a live badge with the number of active/scheduled transfers.
+- **Keyboard shortcuts**: `Ctrl+1`…`Ctrl+9` now follow the sidebar order (previously `Ctrl+6`/`Ctrl+7` opened pages out of order and the last two items had no shortcut); tooltips show each shortcut.
+- **Redesigned splash screen**: brand accent bar, version label, indeterminate progress bar, follows the chosen theme and scales with display DPI.
+- **Home hero**: replaced the in-app acrylic layer (rendered as flat grey with a visible seam against the artwork) with a warm surface and accent wash.
+
+### Fixed
+- **Stuck resumable downloads**: an HTTP 416 response for a fully-written `.partial` file now restarts the download instead of failing permanently.
+- **`file://` tool sources**: accepted by the security check but crashed in `HttpClient`; they are now copied locally with progress and SHA-256 verification.
+- **Missing download folder**: custom/offline-bundle destination folders are created before writing.
+- **Archive extraction hijack**: `tar.exe` is now launched from System32 instead of being resolved via PATH (which includes `Tools\bin`).
+- **Authenticode memory leak**: marshaled `WinVerifyTrust` strings are now released with `DestroyStructure`.
+- **Catalog signature verification** now checks the exact bytes served rather than a decoded/re-encoded string.
+- **Self-update safety**: truncated update downloads are rejected; the asset file name is sanitized; the portable updater script no longer breaks on paths containing `!`.
+- **Settings corruption**: `settings.json` is written atomically and serialized across threads, so a crash mid-save no longer resets all preferences.
+- **Command injection**: AWS SSO profile names are validated before being passed to `cmd.exe`; the *Launch CLI* PowerShell command escapes quotes in tool names and paths.
+
 ## [3.1.4] - 2026-11-21
 
 ### Added

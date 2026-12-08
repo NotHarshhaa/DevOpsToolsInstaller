@@ -139,6 +139,10 @@ public sealed class DownloadService
             throw new InvalidOperationException(msg);
         }
 
+        // Callers may pass a folder that does not exist yet (a --downloads-folder
+        // override, an offline-bundle target on a fresh USB drive, …).
+        Directory.CreateDirectory(destinationFolder);
+
         var destPath = Path.Combine(destinationFolder, tool.FileName);
         var partialPath = destPath + ".partial";
         var metaPath = partialPath + ".meta";
@@ -186,7 +190,14 @@ public sealed class DownloadService
             {
                 try
                 {
-                    await DownloadCoreAsync(tool, destPath, partialPath, metaPath, progress, ct);
+                    if (downloadUri.IsFile)
+                    {
+                        await CopyLocalSourceAsync(tool, downloadUri.LocalPath, destPath, partialPath, progress, ct);
+                    }
+                    else
+                    {
+                        await DownloadCoreAsync(tool, destPath, partialPath, metaPath, progress, ct);
+                    }
                     break;
                 }
                 catch (Exception ex) when (attempt < MaxDownloadAttempts && IsTransient(ex))
@@ -264,6 +275,23 @@ public sealed class DownloadService
             }
 
             var candidate = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+
+            // 416 Range Not Satisfiable: the .partial already holds every byte
+            // (e.g. the app closed between the last write and verification) or
+            // is larger than the remote file. Without this the partial would be
+            // stuck forever — 416 is a definitive status that is never retried.
+            if (resumeOffset > 0 && candidate.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable)
+            {
+                candidate.Dispose();
+                ActivityLogService.Info(tool.Name,
+                    "Partial file cannot be resumed (range not satisfiable) — restarting download");
+                CleanupPartial(partialPath);
+                CleanupPartial(metaPath);
+                resumeOffset = 0;
+                storedEtag = null;
+                continue;
+            }
+
             candidate.EnsureSuccessStatusCode();
 
             if (resumeOffset > 0 && candidate.StatusCode == System.Net.HttpStatusCode.PartialContent &&
@@ -433,6 +461,64 @@ public sealed class DownloadService
             // as a browser download.
             ApplyMarkOfTheWeb(destPath);
         }
+    }
+
+    /// <summary>
+    /// "Downloads" a tool whose source is a local or UNC path (file:// URL —
+    /// offline bundles, internal file shares). HttpClient cannot fetch file://
+    /// URIs, so the artifact is copied with progress instead, then put through
+    /// the same SHA-256 verification and promotion as a network download.
+    /// </summary>
+    private static async Task CopyLocalSourceAsync(
+        ToolDefinition tool,
+        string sourcePath,
+        string destPath,
+        string partialPath,
+        IProgress<double>? progress,
+        CancellationToken ct)
+    {
+        if (!File.Exists(sourcePath))
+        {
+            throw new FileNotFoundException($"Local source '{sourcePath}' was not found.", sourcePath);
+        }
+
+        var totalBytes = new FileInfo(sourcePath).Length;
+        await using (var source = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true))
+        await using (var target = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+        {
+            var buffer = new byte[81920];
+            long copied = 0;
+            int read;
+            int lastPct = -1;
+            while ((read = await source.ReadAsync(buffer, ct)) > 0)
+            {
+                await target.WriteAsync(buffer.AsMemory(0, read), ct);
+                copied += read;
+                if (totalBytes > 0)
+                {
+                    var pct = (double)copied / totalBytes * 100;
+                    if ((int)pct != lastPct)
+                    {
+                        lastPct = (int)pct;
+                        tool.Progress = pct;
+                        progress?.Report(pct);
+                    }
+                }
+            }
+        }
+
+        if (!string.IsNullOrEmpty(tool.Sha256) && !await VerifyHashAsync(partialPath, tool.Sha256, ct))
+        {
+            ActivityLogService.Error(tool.Name, $"SHA-256 checksum verification failed (expected: {tool.Sha256})");
+            CleanupPartial(partialPath);
+            throw new CryptographicException("SHA256 checksum verification failed.");
+        }
+
+        if (File.Exists(destPath))
+        {
+            File.Delete(destPath);
+        }
+        File.Move(partialPath, destPath);
     }
 
     /// <summary>

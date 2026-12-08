@@ -147,10 +147,12 @@ public static class AuthenticodeService
 
         var pFileInfo = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_FILE_INFO>());
         var pData = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_DATA>());
+        bool fileInfoMarshaled = false, dataMarshaled = false;
 
         try
         {
             Marshal.StructureToPtr(fileInfo, pFileInfo, false);
+            fileInfoMarshaled = true;
 
             var trustData = new WINTRUST_DATA
             {
@@ -170,6 +172,7 @@ public static class AuthenticodeService
             };
 
             Marshal.StructureToPtr(trustData, pData, false);
+            dataMarshaled = true;
 
             var actionGuid = ActionGenericVerifyV2;
             var hResult = WinVerifyTrust(IntPtr.Zero, actionGuid, pData);
@@ -263,6 +266,11 @@ public static class AuthenticodeService
         }
         finally
         {
+            // StructureToPtr allocates native copies of the LPWStr fields;
+            // DestroyStructure frees them (FreeHGlobal alone leaks them on
+            // every signature check).
+            if (fileInfoMarshaled) Marshal.DestroyStructure<WINTRUST_FILE_INFO>(pFileInfo);
+            if (dataMarshaled) Marshal.DestroyStructure<WINTRUST_DATA>(pData);
             Marshal.FreeHGlobal(pFileInfo);
             Marshal.FreeHGlobal(pData);
         }

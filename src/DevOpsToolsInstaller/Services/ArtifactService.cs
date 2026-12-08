@@ -214,7 +214,11 @@ public static class ArtifactService
 
         var psi = new System.Diagnostics.ProcessStartInfo
         {
-            FileName = "tar.exe",
+            // Absolute System32 path: a bare "tar.exe" is resolved through the
+            // current directory and PATH — and Tools\bin (which this app fills
+            // with downloaded executables) is typically on PATH, so a planted
+            // or third-party tar.exe there could hijack archive extraction.
+            FileName = SystemTarPath(),
             Arguments = $"-xf \"{sourcePath}\" -C \"{target}\"",
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -242,6 +246,17 @@ public static class ArtifactService
         }
 
         return target;
+    }
+
+    private static string SystemTarPath()
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "tar.exe");
+        if (!File.Exists(path))
+        {
+            throw new IOException(
+                "tar.exe was not found in System32. Tar archives need Windows 10 1803 or later.");
+        }
+        return path;
     }
 
     /// <summary>

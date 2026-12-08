@@ -887,7 +887,12 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             var exePath = CliHealthService.ResolveExecutablePath(exeName, tool.Id);
             var cmdTarget = !string.IsNullOrEmpty(exePath) ? exePath : exeName;
 
-            var cmd = $"Write-Host '--- {tool.Name} Terminal Session ---' -ForegroundColor Cyan; if (Get-Command '{cmdTarget}' -ErrorAction SilentlyContinue) {{ & '{cmdTarget}' --help }} else {{ Write-Host 'Run {tool.Name} command:' -ForegroundColor Yellow }}";
+            // Escape for a PowerShell single-quoted string inside a double-quoted
+            // command-line argument: ' doubles, and " would end the argument.
+            static string Ps(string s) => s.Replace("'", "''").Replace("\"", string.Empty);
+            var name = Ps(tool.Name);
+            var target = Ps(cmdTarget);
+            var cmd = $"Write-Host '--- {name} Terminal Session ---' -ForegroundColor Cyan; if (Get-Command '{target}' -ErrorAction SilentlyContinue) {{ & '{target}' --help }} else {{ Write-Host 'Run {name} command:' -ForegroundColor Yellow }}";
 
             var psi = new ProcessStartInfo
             {

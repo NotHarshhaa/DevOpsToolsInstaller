@@ -27,7 +27,22 @@ public sealed partial class SplashWindow : Window
             presenter.IsAlwaysOnTop = true;
         }
 
-        const int width = 440, height = 320;
+        SplashVersion.Text = $"v{Services.AppUpdaterService.CurrentVersion}";
+
+        // Follow the user's chosen theme (the splash is created before the
+        // main window applies it).
+        RootGrid.RequestedTheme = Services.SettingsService.Theme switch
+        {
+            Services.AppTheme.Light => ElementTheme.Light,
+            Services.AppTheme.Dark => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        };
+
+        // AppWindow sizes are physical pixels: scale the logical size by the
+        // monitor DPI so the splash is not cramped at 125–200% scaling.
+        var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        if (scale <= 0) scale = 1;
+        int width = (int)(480 * scale), height = (int)(340 * scale);
         var workArea = DisplayArea.Primary.WorkArea;
         AppWindow.Resize(new SizeInt32(width, height));
         AppWindow.Move(new PointInt32(
@@ -60,6 +75,9 @@ public sealed partial class SplashWindow : Window
             }
         };
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
 
     /// <summary>Schedules the splash to close (main window is up).</summary>
     public void BeginClose() => _minDisplayTimer.Start();

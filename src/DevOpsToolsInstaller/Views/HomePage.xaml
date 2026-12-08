@@ -79,7 +79,7 @@
                     <Border CornerRadius="10"
                             BorderBrush="{ThemeResource CustomHeroBorderBrush}"
                             BorderThickness="1"
-                            Background="{ThemeResource InAppSurfaceFillBrush}">
+                            Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
                         <Grid MinHeight="150">
                             <Grid.ColumnDefinitions>
                                 <!-- Copy is capped at 55% of the banner so it can never
@@ -88,12 +88,19 @@
                                 <ColumnDefinition Width="45*" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- Subtle in-app acrylic surface -->
-                            <controls:SystemBackdropElement
-                                Grid.ColumnSpan="2"
-                                SystemBackdrop="{StaticResource InAppAcrylicBackdrop}"
-                                CornerRadius="10"
-                                IsHitTestVisible="False" />
+                            <!-- Warm surface with a faint brand-accent wash from the
+                                 top-left. Replaces an in-app acrylic layer that sampled
+                                 as flat cool grey and left a visible seam where the
+                                 artwork fades into the (warm) page colour. -->
+                            <Rectangle Grid.ColumnSpan="2" RadiusX="10" RadiusY="10" IsHitTestVisible="False">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#24DE5D2B" Offset="0.0" />
+                                        <GradientStop Color="#0ADE5D2B" Offset="0.45" />
+                                        <GradientStop Color="#00DE5D2B" Offset="0.8" />
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
 
                             <!-- Hero Banner Illustration, left edge faded into the surface.
                                  It lives in its own column, so the fade never lands on text. -->

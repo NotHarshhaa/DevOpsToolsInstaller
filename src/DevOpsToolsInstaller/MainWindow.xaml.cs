@@ -806,19 +806,11 @@ public sealed partial class MainWindow : Window
         Microsoft.UI.Xaml.Input.KeyboardAccelerator sender,
         Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
     {
-        var tag = sender.Key switch
-        {
-            Windows.System.VirtualKey.Number1 => "Home",
-            Windows.System.VirtualKey.Number2 => "Catalog",
-            Windows.System.VirtualKey.Number3 => "Stacks",
-            Windows.System.VirtualKey.Number4 => "Installed",
-            Windows.System.VirtualKey.Number5 => "Doctor",
-            Windows.System.VirtualKey.Number6 => "Profiles",
-            Windows.System.VirtualKey.Number7 => "Downloads",
-            _ => null
-        };
-
-        if (tag is null) return;
+        // Ctrl+N opens the N-th sidebar entry, so the shortcuts always match
+        // the order the user sees (section headers are skipped).
+        var index = (int)sender.Key - (int)Windows.System.VirtualKey.Number1;
+        var items = NavView.MenuItems.OfType<NavigationViewItem>().ToList();
+        if (index < 0 || index >= items.Count || items[index].Tag is not string tag) return;
         args.Handled = true;
         NavigateTo(tag);
     }
@@ -1281,6 +1273,8 @@ public sealed partial class MainWindow : Window
             }
         }
 
+        UpdateDownloadsBadge(activeCount + scheduled);
+
         if (active is null && scheduled == 0)
         {
             if (DownloadPillButton.Visibility != Visibility.Collapsed)
@@ -1306,6 +1300,20 @@ public sealed partial class MainWindow : Window
         }
 
         DownloadPillButton.Visibility = Visibility.Visible;
+    }
+
+    private int _lastDownloadsBadgeCount = -1;
+
+    /// <summary>
+    /// Mirrors the number of active + scheduled transfers onto the Downloads
+    /// sidebar entry. Only rebuilt when the count changes (the pill timer
+    /// ticks every 500 ms).
+    /// </summary>
+    private void UpdateDownloadsBadge(int count)
+    {
+        if (count == _lastDownloadsBadgeCount) return;
+        _lastDownloadsBadgeCount = count;
+        DownloadsNavItem.InfoBadge = count > 0 ? new InfoBadge { Value = count } : null;
     }
 
     private void DownloadPill_Click(object sender, RoutedEventArgs e)
