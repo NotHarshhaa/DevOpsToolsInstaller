@@ -125,7 +125,7 @@
                                     <Border Style="{StaticResource AccentBadgeStyle}" VerticalAlignment="Center" Padding="8,3">
                                         <StackPanel Orientation="Horizontal" Spacing="5">
                                             <FontIcon Glyph="&#xE770;" FontSize="10" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
-                                            <TextBlock x:Name="HeroVersionChipText" Text="v3.1.4 • WinUI 3" FontSize="12" FontWeight="SemiBold"
+                                            <TextBlock x:Name="HeroVersionChipText" Text="v3.2.0 • WinUI 3" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
                                         </StackPanel>
                                     </Border>

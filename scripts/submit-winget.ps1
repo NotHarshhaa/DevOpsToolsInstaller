@@ -28,11 +28,32 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$version = "3.1.4"
+$version = "3.2.0"
 $manifestDir = Join-Path $PSScriptRoot "..\installer\winget\manifests\n\NotHarshhaa\DevOpsToolsInstaller\$version"
 
 if (-not (Test-Path $manifestDir)) {
     Write-Error "Manifest directory not found at $manifestDir"
+}
+
+# The installer hash only exists once the release is published. Until then the
+# manifest holds zeros; fill in the real hash and date from the GitHub release.
+$installerManifest = Join-Path $manifestDir "NotHarshhaa.DevOpsToolsInstaller.installer.yaml"
+$yaml = [IO.File]::ReadAllText($installerManifest)
+$placeholder = '0' * 64
+if ($yaml.Contains($placeholder)) {
+    $release = & gh release view "v$version" --repo NotHarshhaa/DevOpsToolsInstaller --json publishedAt,assets 2>$null | ConvertFrom-Json
+    $asset = $release.assets | Where-Object name -eq 'DevOpsToolsInstaller_x64_Setup.exe'
+    if ($asset.digest -match '^sha256:([0-9a-f]{64})$') {
+        $yaml = $yaml.Replace($placeholder, $Matches[1].ToUpper())
+        $released = ([datetime]$release.publishedAt).ToUniversalTime().ToString('yyyy-MM-dd')
+        $yaml = $yaml -replace '(?m)^ReleaseDate: [\d-]+', "ReleaseDate: $released"
+        [IO.File]::WriteAllText($installerManifest, $yaml)
+        Write-Host "Filled in the installer hash from release v$version." -ForegroundColor Green
+    } elseif ($Submit -or $TestInstall) {
+        Write-Error "Release v$version is not published yet, so the installer hash is unknown."
+    } else {
+        Write-Warning "Release v$version is not published yet. The manifest still has a placeholder hash."
+    }
 }
 
 Write-Host "==> Validating WinGet manifests for NotHarshhaa.DevOpsToolsInstaller v$version..." -ForegroundColor Cyan

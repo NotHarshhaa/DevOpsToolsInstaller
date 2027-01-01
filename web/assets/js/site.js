@@ -103,7 +103,7 @@
     { title: 'Explore Features & Architecture', cat: 'Page', hint: 'features.html', run: () => { location.href = 'features.html'; } },
     { title: 'Inspect 6-Stage Security Pipeline', cat: 'Page', hint: 'security.html', run: () => { location.href = 'security.html'; } },
     { title: 'Headless CLI & Command Composer', cat: 'Page', hint: 'cli.html', run: () => { location.href = 'cli.html'; } },
-    { title: 'Download DevOps Tools Installer (v3.1.5)', cat: 'Action', hint: 'download.html', run: () => { location.href = 'download.html'; } },
+    { title: 'Download DevOps Tools Installer (v3.2.0)', cat: 'Action', hint: 'download.html', run: () => { location.href = 'download.html'; } },
     { title: 'Frequently Asked Questions', cat: 'Page', hint: 'faq.html', run: () => { location.href = 'faq.html'; } },
     { title: 'Copy WinGet Install Command', cat: 'Command', hint: 'winget', run: () => window.dtiCopyText('winget install NotHarshhaa.DevOpsToolsInstaller', 'Copied WinGet command') },
     { title: 'Copy Kubernetes Stack CLI Install', cat: 'Command', hint: '--install-bundle', run: () => window.dtiCopyText('.\\DevOpsToolsInstaller.exe --install-bundle k8s-starter', 'Copied stack CLI command') },

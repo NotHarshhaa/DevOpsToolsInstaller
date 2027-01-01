@@ -1,5 +1,5 @@
 param(
-    [string]$Tag = "v3.1.5",
+    [string]$Tag = "v3.2.0",
     [string]$AssetsDir = "release_assets",
     [string]$OutputFile = "release_notes.md"
 )
@@ -17,11 +17,12 @@ $msiFile = Get-ChildItem -Path "$AssetsDir" -Filter "*x64*.msi" -ErrorAction Sil
 if ($msiFile) {
     $msiHash = (Get-FileHash -Path $msiFile.FullName -Algorithm SHA256).Hash.ToLower()
 }
-$x64File = Get-ChildItem -Path "$AssetsDir" -Filter "*x64*.exe" -Exclude "*Setup*" -ErrorAction SilentlyContinue | Select-Object -First 1
+# Filter with Where-Object: -Exclude returns nothing when -Path is a plain folder.
+$x64File = Get-ChildItem -Path "$AssetsDir" -Filter "*x64*.exe" -ErrorAction SilentlyContinue | Where-Object Name -NotLike "*Setup*" | Select-Object -First 1
 if ($x64File) {
     $x64Hash = (Get-FileHash -Path $x64File.FullName -Algorithm SHA256).Hash.ToLower()
 }
-$arm64File = Get-ChildItem -Path "$AssetsDir" -Filter "*arm64*.exe" -Exclude "*Setup*" -ErrorAction SilentlyContinue | Select-Object -First 1
+$arm64File = Get-ChildItem -Path "$AssetsDir" -Filter "*arm64*.exe" -ErrorAction SilentlyContinue | Where-Object Name -NotLike "*Setup*" | Select-Object -First 1
 if ($arm64File) {
     $arm64Hash = (Get-FileHash -Path $arm64File.FullName -Algorithm SHA256).Hash.ToLower()
 }
@@ -38,38 +39,47 @@ $template = @'
 # 🚀 DevOps Tools Installer __TAG__ Release
 
 Welcome to the **__TAG__** release of **DevOps Tools Installer**!
-This release brings a sweeping **Rust/Zed/Cargo Developer Cockpit UI overhaul** (Windows App SDK 2.5.1 + Mica Alt), a **Project & Repository Auto-Detector** (`--detect-project`), a built-in **CLI Cheat-Sheet & Quick Runner**, an intelligent **Dependency & Prerequisite Guard**, **Pre-Update Auto-Snapshots**, **Single-Instance Window Activation**, and a fully upgraded **interactive web portal** with Workstation Bundle Dock, Quick-Inspect modals, Repo Stack Advisor, and a global `Ctrl+K` command palette.
+This release brings a **Windows 11 look** to every page, **18 new tools** (113 in total) and **2 new stacks**, a **version browser** for installing any published release, a **guided tour** for new users, and a long list of fixes to downloads, updates, PATH editing and the tray icon.
 
 ---
 
 ### ✨ What's New & Highlights in __TAG__
 
-#### 🎨 Rust/Zed/Cargo Developer Cockpit UI Overhaul
-- **Warm Obsidian Dark Theme**: Complete redesign using the Rust/Zed/Cargo design system — architectural corner ticks, fluid `clamp()`-based type scale, semantic surface tokens (`--rust`, `--rust-fill`, `--rust-border`, `--line`), and WCAG-compliant button fills (`#c2410c` / `#c4491a`) ensuring ≥4.5:1 contrast in both light and dark modes.
-- **Windows App SDK 2.5.1 + Mica Alt**: Upgraded backdrop to Mica Alt material with live luminosity response; full WinUI 3 control refresh with animated state transitions on all interactive surfaces.
-- **Responsive & Accessible**: Preserved `skip-link`, `aria-label`, `aria-current`, keyboard navigation, `prefers-reduced-motion` support, and 44 px minimum touch targets throughout.
+#### 🎨 Windows 11 Look
+- **Native Fluent surfaces**: neutral Windows greys replace the warm beige and brown in both light and dark themes, with the rust brand accent applied to every control.
+- **Windows shapes and text**: 4px and 8px corners, borderless status tags in the system status colours, and small text of at least 12px in most places.
+- **Clearer navigation**: the sidebar is grouped into *Tools* and *Workstation*, Downloads shows a live badge, and `Ctrl+1` to `Ctrl+9` follow the sidebar order.
+- **Readable logos**: dark vendor logos such as GitHub, AWS and Helm are visible in the dark theme.
 
-#### 🔍 Project & Repository Auto-Detector
-- **`--detect-project` CLI flag**: Scan any local folder for infrastructure markers — `Dockerfile`, `Chart.yaml`, `*.tf`, `Pulumi.yaml`, `.github/workflows` — and automatically queue the missing DevOps tools for install.
-- **`RepoScannerService` + `RepoScannerDialog`**: In-app UI surfaces detected project types with one-click batch install; supports mixed monorepos with multiple stack layers.
+#### 🕑 Version Browser
+- **Every published release**: "Choose version…" opens a searchable list instead of only the last 5, with filters for pre-releases and newest patch per minor.
+- **Beyond GitHub**: release history for HashiCorp tools, kubectl, Helm, Go, Node.js, Python and JetBrains IDEs.
+- **Checked before download**: shows the exact file, URL and size, and whether the download will be SHA-256 verified.
 
-#### 📋 CLI Cheat-Sheet & Quick Runner
-- **`CliCheatSheetService` + `CliCheatSheetDialog`**: Built-in recipe browser with 40+ pre-built command patterns, 1-click copy-to-clipboard, and inline command execution directly inside the app — no terminal context-switch needed.
+#### 📦 18 New Tools and 2 New Stacks
+- **New tools**: Headlamp, kubeseal, kubeconform, kubelogin, Tilt, Kompose, Kubescape, Hadolint, TruffleHog, mkcert, age, step CLI, terraform-docs, GoReleaser, Docker Compose, ORAS, Bruno and ShellCheck.
+- **New stacks**: *Kubernetes Inner Loop* and *PKI & Secrets*.
+- **Fresh versions**: 80 tools updated to their latest releases.
 
-#### 🛡️ Dependency & Prerequisite Guard
-- **`ToolDependencyService` + `PrerequisiteGuardDialog`**: Before installing any tool, the guard detects missing companion binaries (e.g. `kubectl` required before `helm`/`k9s`) and surfaces a one-click batch-add prompt, preventing broken tool chains.
+#### 🧭 Guided Tour
+- A step-by-step walkthrough for new users. Replay it any time from Settings or the command palette.
 
-#### 💾 Pre-Update Auto-Snapshot & Single-Instance Activation
-- **`SnapshotService.CapturePreUpdateSnapshot`**: Automatically captures a rollback checkpoint of tool versions and config before any bulk update operation, enabling instant recovery if an update breaks a workflow.
-- **`SingleInstanceService`**: IPC-activates the already-running window when the user attempts a duplicate launch — no duplicate windows, no data-loss race conditions.
+#### 🛠️ Fixes
+- **Older versions** no longer fail checksum verification, and installed tools can be updated directly from the catalog.
+- **Downloads** time out after 60 seconds without progress, retry when rate limited, and no longer get stuck on a finished `.partial` file.
+- **PATH edits** keep `%VARIABLE%` entries intact and back up the current value first.
+- **Tray icon** now appears, so close-to-tray works. Closing the app no longer ends in an error.
+- **Windows and layouts**: pages adapt to narrow windows, and the window reopens where you left it across monitors.
+- **Setup wizard** now registers the correct app version in Windows.
 
-#### 🌐 Interactive Web Portal Upgrade
-- **Global `Ctrl+K` Command Palette**: 90-tool catalog search + page navigation + utility actions (switch theme, run health checks, fix PATH) from anywhere on the site.
-- **Workstation Bundle Dock**: Select tools across the catalog, copy `--install` CLI commands as a bundle, or export a `devtools.json` manifest for reproducible workstation setups.
-- **Quick-Inspect Modals**: Click any tool card to get an instant detail overlay with version, prerequisites, CLI flags, and a 1-click stage action — no page navigation required.
-- **Repo Stack Advisor**: Interactive wizard that recommends curated tool stacks based on detected project type (Kubernetes, Terraform, CI/CD, Security, etc.).
-- **Interactive CLI Command Composer**: 13-action dropdown with CI wrap mode, generating exact CLI invocations for any workflow.
-- **20+ New CLI Flags Documented**: Including `--detect-project`, `--install-manifest`, `--check-manifest`, `--export-manifest`, `--lock-manifest`, `--versions`, `--switch`, `--sbom`, `--export-migration`, `--cloud-status`, `--kube-context`, `--wsl`, `--env`, `--setup-git`, `--storage`, `--clean-downloads`, `--export-settings`, and more.
+#### 🔒 Security
+- **Tool launching is hardened**: AWS SSO profile names are validated, and tool names and paths are escaped before they reach a shell.
+- **Safer extraction and updates**: archives always use the Windows copy of `tar.exe`, and incomplete app updates are rejected.
+- **Stricter catalog check**: the signature is verified against the exact bytes received.
+
+#### 🌐 Website
+- Restyled to match the app in light and dark, with new screenshots.
+
 ---
 
 ### 📋 Full Commit Changelog

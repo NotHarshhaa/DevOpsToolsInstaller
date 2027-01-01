@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release tag (e.g. v3.1.4, or leave empty for latest release)'
+        description: 'Release tag (e.g. v3.2.0, or leave empty for latest release)'
         required: false
         default: ''
 
@@ -35,7 +35,7 @@ jobs:
             # Fall back to latest release tag via GitHub CLI
             $tag = & gh release view --repo "${{ github.repository }}" --json tagName -q ".tagName"
             if (-not $tag) {
-              $tag = "v3.1.4"
+              $tag = "v3.2.0"
             }
           }
           
@@ -66,7 +66,7 @@ jobs:
           token: ${{ secrets.WINGET_TOKEN || secrets.GH_TOKEN }}
           release-tag: ${{ steps.resolve_tag.outputs.tag }}
 
-      - name: Sanitize WinGet PR Manifest (Ensure Scope: user & single installer)
+      - name: "Sanitize WinGet PR Manifest (Ensure Scope: user & single installer)"
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.WINGET_TOKEN || secrets.GH_TOKEN }}
@@ -88,7 +88,7 @@ jobs:
           $manifestPath = "manifests/n/NotHarshhaa/DevOpsToolsInstaller/$ver/NotHarshhaa.DevOpsToolsInstaller.installer.yaml"
           
           Write-Host "Checking installer manifest from fork branch '$branch' (PR #$($targetPr.number))..."
-          $fileJson = gh api "repos/$repoOwner/winget-pkgs/contents/$manifestPath?ref=$branch" | ConvertFrom-Json
+          $fileJson = gh api "repos/$repoOwner/winget-pkgs/contents/${manifestPath}?ref=$branch" | ConvertFrom-Json
           $rawYaml = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($fileJson.content))
           
           # Check if Scope: user is missing or if dual-scope / double brace was generated
@@ -102,29 +102,29 @@ jobs:
             $releaseDate = if ($dateMatch.Success) { $dateMatch.Groups[1].Value } else { (Get-Date -Format "yyyy-MM-dd") }
             
             $sanitizedYaml = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 
-PackageIdentifier: NotHarshhaa.DevOpsToolsInstaller
-PackageVersion: $ver
-InstallerType: inno
-Scope: user
-InstallModes:
-  - interactive
-  - silent
-  - silentWithProgress
-UpgradeBehavior: install
-ReleaseDate: $releaseDate
-AppsAndFeaturesEntries:
-  - DisplayName: DevOps Tools Installer
-    Publisher: NotHarshhaa
-    ProductCode: '{D3V0P5-T00L5-1N5T4LL3R-2026-V2}_is1'
-Installers:
-  - Architecture: x64
-    InstallerUrl: https://github.com/NotHarshhaa/DevOpsToolsInstaller/releases/download/v$ver/DevOpsToolsInstaller_x64_Setup.exe
-    InstallerSha256: $sha256
-ManifestType: installer
-ManifestVersion: 1.28.0
-"@
+          PackageIdentifier: NotHarshhaa.DevOpsToolsInstaller
+          PackageVersion: $ver
+          InstallerType: inno
+          Scope: user
+          InstallModes:
+            - interactive
+            - silent
+            - silentWithProgress
+          UpgradeBehavior: install
+          ReleaseDate: $releaseDate
+          AppsAndFeaturesEntries:
+            - DisplayName: DevOps Tools Installer
+              Publisher: NotHarshhaa
+              ProductCode: '{D3V0P5-T00L5-1N5T4LL3R-2026-V2}_is1'
+          Installers:
+            - Architecture: x64
+              InstallerUrl: https://github.com/NotHarshhaa/DevOpsToolsInstaller/releases/download/v$ver/DevOpsToolsInstaller_x64_Setup.exe
+              InstallerSha256: $sha256
+          ManifestType: installer
+          ManifestVersion: 1.28.0
+          "@
             
             $base64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($sanitizedYaml))
             $updateBody = @{

@@ -9,12 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2027-01-01
+
 ### Added
+- **Guided tour**: a step-by-step walkthrough for new users, which can be replayed from Settings or the command palette.
 - **Version browser**: "Choose version…" now opens a searchable browser of every published release (not just the last 5), merged with the catalog's curated versions. Filter by text, hide/show pre-releases, or collapse to the newest patch per minor. Before anything downloads it shows the exact file and URL, checks that the vendor still serves it (with its size), and says whether the download will be SHA-256 verified.
 - **Live release history beyond GitHub**: HashiCorp (terraform, vault, packer, consul, nomad, vagrant), kubectl (dl.k8s.io), Helm (get.helm.sh), Go, Node.js (LTS labelled), Python and JetBrains IDEs, plus full paged GitHub history.
 - **18 new tools** (113 total): Headlamp, kubeseal, kubeconform, kubelogin, Tilt, Kompose, Kubescape, Hadolint, TruffleHog, mkcert, age, step CLI, terraform-docs, GoReleaser, Docker Compose, ORAS, Bruno, ShellCheck — all pinned with vendor SHA-256 checksums.
 - **New stacks**: *Kubernetes Inner Loop* and *PKI & Secrets*; existing stacks gained the relevant new tools.
 - **Catalog refresh bot** now tracks vendor feeds for non-GitHub tools (Go, Node.js, Python, Rust, VS Code, Docker Desktop, gcloud, Azure/AWS/OCI CLIs, minikube, skaffold, kind, Pulumi, Grafana, Sublime Text, GitLab CLI, DBeaver, PuTTY) and stamps checksums from GitHub's published asset digests without downloading.
+
+### Changed
+- **Readable logos**: vendor logos sit on a light plate, so dark marks (GitHub, AWS, Helm) are visible in the dark theme.
+- **Catalog cards** show the exact update (`2.89.0 → 2.106.1`) instead of a badge that was cut off.
+- **Windows 11 look**: neutral Fluent surfaces replace the warm beige/brown ones in both themes, corners use the Windows 4px/8px radii, status tags are borderless in the system status colours, small text is at least 12px in most places, the menu button moved into the title bar next to flat notification and log buttons, and Environment & Setup uses native section tabs.
+- **Website**: restyled to the same Windows 11 look as the app in light and dark, with new app screenshots and current tool and stack counts.
+- **Consistent accent buttons**: every primary button uses the same rust fill and white label.
+- **Aligned page edges**: cards, rows and headers share one right margin; page headers wrap their actions instead of cutting off the title.
+- **Startup** checks for a newer app version when automatic checks are enabled.
+- **Brand accent applied to every control**: `SystemAccentColor*` ramp is now overridden at the app level, so accent buttons, InfoBadges, progress rings, toggles and links render in the rust brand colour instead of Windows blue.
+- **Grouped sidebar**: navigation is split into *Tools* and *Workstation* sections; Downloads moved next to Installed and now shows a live badge with the number of active/scheduled transfers.
+- **Keyboard shortcuts**: `Ctrl+1`…`Ctrl+9` now follow the sidebar order (previously `Ctrl+6`/`Ctrl+7` opened pages out of order and the last two items had no shortcut); tooltips show each shortcut.
+- **Redesigned splash screen**: brand accent bar, version label, indeterminate progress bar, follows the chosen theme and scales with display DPI.
+- **Home hero**: replaced the in-app acrylic layer (rendered as flat grey with a visible seam against the artwork) with a warm surface and accent wash.
 
 ### Fixed
 - **Older versions failed checksum verification**: selecting a previous version kept the latest artifact's SHA-256, so every older download of a checksummed tool was rejected. Older versions now use the vendor's own checksum (or none, clearly flagged).
@@ -36,22 +53,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Navigation menu in narrow windows**: the opened menu had no background, so page content showed through it.
 - **Unreadable warning tags**: warning tags in Doctor and the log drawer turned dark when the app theme differed from the Windows theme.
 - **Downloads toolbar**: commands were cut off at common window widths.
-
-### Changed
-- **Readable logos**: vendor logos sit on a light plate, so dark marks (GitHub, AWS, Helm) are visible in the dark theme.
-- **Catalog cards** show the exact update (`2.89.0 → 2.106.1`) instead of a badge that was cut off.
-- **Windows 11 look**: neutral Fluent surfaces replace the warm beige/brown ones in both themes, corners use the Windows 4px/8px radii, status tags are borderless in the system status colours, small text is at least 12px in most places, the menu button moved into the title bar next to flat notification and log buttons, and Environment & Setup uses native section tabs.
-- **Website**: restyled to the same Windows 11 look as the app in light and dark, with new app screenshots and current tool and stack counts.
-- **Consistent accent buttons**: every primary button uses the same rust fill and white label.
-- **Aligned page edges**: cards, rows and headers share one right margin; page headers wrap their actions instead of cutting off the title.
-- **Startup** checks for a newer app version when automatic checks are enabled.
-- **Brand accent applied to every control**: `SystemAccentColor*` ramp is now overridden at the app level, so accent buttons, InfoBadges, progress rings, toggles and links render in the rust brand colour instead of Windows blue.
-- **Grouped sidebar**: navigation is split into *Tools* and *Workstation* sections; Downloads moved next to Installed and now shows a live badge with the number of active/scheduled transfers.
-- **Keyboard shortcuts**: `Ctrl+1`…`Ctrl+9` now follow the sidebar order (previously `Ctrl+6`/`Ctrl+7` opened pages out of order and the last two items had no shortcut); tooltips show each shortcut.
-- **Redesigned splash screen**: brand accent bar, version label, indeterminate progress bar, follows the chosen theme and scales with display DPI.
-- **Home hero**: replaced the in-app acrylic layer (rendered as flat grey with a visible seam against the artwork) with a warm surface and accent wash.
-
-### Fixed
 - **Stuck resumable downloads**: an HTTP 416 response for a fully-written `.partial` file now restarts the download instead of failing permanently.
 - **`file://` tool sources**: accepted by the security check but crashed in `HttpClient`; they are now copied locally with progress and SHA-256 verification.
 - **Missing download folder**: custom/offline-bundle destination folders are created before writing.
@@ -61,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Self-update safety**: truncated update downloads are rejected; the asset file name is sanitized; the portable updater script no longer breaks on paths containing `!`.
 - **Settings corruption**: `settings.json` is written atomically and serialized across threads, so a crash mid-save no longer resets all preferences.
 - **Command injection**: AWS SSO profile names are validated before being passed to `cmd.exe`; the *Launch CLI* PowerShell command escapes quotes in tool names and paths.
+- **Setup wizard version**: the installer registered itself with an older version number (3.1.5 showed as 3.1.4 in Windows). It now always matches the release.
+- **Release notes**: the portable downloads list their SHA-256 checksums again instead of "N/A".
+- **WinGet publishing**: the workflow file was invalid, so new releases could not reach WinGet.
 
 ## [3.1.4] - 2026-11-21
 
