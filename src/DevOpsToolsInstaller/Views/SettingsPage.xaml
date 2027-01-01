@@ -886,7 +886,7 @@
                                                   AutomationProperties.Name="Toast alerts with release notes preview" />
                                 </tk:SettingsCard>
 
-                                <tk:SettingsCard Description="Schedule automated maintenance windows (e.g. 2:00 AM - 5:00 AM) to install updates quietly.">
+                                <tk:SettingsCard Description="Schedule automated maintenance windows (e.g. 2:00 AM - 5:00 AM) for unattended updates.">
                                     <tk:SettingsCard.Header>
                                         <TextBlock Style="{StaticResource CardHeaderTextStyle}" Text="Maintenance window" />
                                     </tk:SettingsCard.Header>
@@ -896,7 +896,7 @@
                                                   AutomationProperties.Name="Maintenance window toggle" />
                                 </tk:SettingsCard>
 
-                                <tk:SettingsCard Description="Silently download and install approved updates during the active maintenance window.">
+                                <tk:SettingsCard Description="Download approved updates during the maintenance window. Portable CLIs are updated in place; vendor installers are left ready for you to run.">
                                     <tk:SettingsCard.Header>
                                         <TextBlock Style="{StaticResource CardHeaderTextStyle}" Text="Auto-install during maintenance window" />
                                     </tk:SettingsCard.Header>

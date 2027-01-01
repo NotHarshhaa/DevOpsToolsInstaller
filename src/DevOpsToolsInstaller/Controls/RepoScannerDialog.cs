@@ -166,7 +166,7 @@ public static class RepoScannerDialog
                 }
 
                 statusBar.Severity = currentResult.MissingCount > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
-                statusBar.Title = $"{currentResult.ProjectName}: {currentResult.Recommendations.Count} recommended tool(s)";
+                statusBar.Title = $"{currentResult.ProjectName}: {DevOpsToolsInstaller.Helpers.Plural.Count(currentResult.Recommendations.Count, "recommended tool")}";
                 statusBar.Message = currentResult.MissingCount > 0
                     ? $"{currentResult.MissingCount} missing on this workstation, {currentResult.InstalledCount} already installed."
                     : "All detected tools for this repository are already installed.";
@@ -353,7 +353,7 @@ public static class RepoScannerDialog
                         }
                         ToastService.Show(
                             "Repo toolchain ready",
-                            $"Processed {targets.Count} detected project tool(s).",
+                            $"Processed {DevOpsToolsInstaller.Helpers.Plural.Count(targets.Count, "detected project tool")}.",
                             NoteKind.Success);
                     }
                     catch (Exception ex)
@@ -405,7 +405,7 @@ public static class RepoScannerDialog
 
                 statusBar.Severity = InfoBarSeverity.Success;
                 statusBar.Title = "Manifest exported";
-                statusBar.Message = $"Saved {manifest.Tools.Count} tool(s) to {outPath}";
+                statusBar.Message = $"Saved {DevOpsToolsInstaller.Helpers.Plural.Count(manifest.Tools.Count, "tool")} to {outPath}";
                 ActivityLogService.Success("RepoScanner", $"Exported {ProjectManifestService.ManifestFileName} to {outPath}");
             }
             catch (Exception ex)

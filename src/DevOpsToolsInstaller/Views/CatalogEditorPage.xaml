@@ -19,35 +19,9 @@
     </Page.Resources>
 
     <appControls:PageContainer>
-        <Grid RowSpacing="12">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!-- HEADER -->
-            <appControls:PageHeader Grid.Row="0"
-                                    Title="Custom Tools &amp; Catalog Editor"
-                                    Subtitle="Add your own HTTPS-hosted tools to the catalog. Custom entries flow through the same SHA-256 and Authenticode pipeline as the shipped catalog." />
-
-            <controls:InfoBar x:Name="NoticeInfoBar" Grid.Row="1" IsOpen="False" IsClosable="True"
-                              Margin="0,0,32,0"
-                              Severity="Success" AutomationProperties.Name="Catalog editor status message" />
-
-            <!-- Two columns, edge to edge: the form fills the left column so the
-                 list never floats away from it on wide windows. -->
-            <Grid Grid.Row="2" ColumnSpacing="16" x:Name="EditorLayoutGrid" Margin="0,0,32,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="FormColumn" Width="*" MinWidth="300" />
-                    <ColumnDefinition x:Name="SideColumn" Width="380" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition x:Name="FormRow" Height="*" />
-                    <RowDefinition x:Name="SideRow" Height="0" />
-                </Grid.RowDefinitions>
-
-                <VisualStateManager.VisualStateGroups>
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup x:Name="LayoutStates">
                         <!-- Narrow: stack the form above the preview + list, full width. -->
                         <VisualState x:Name="Narrow">
@@ -86,7 +60,35 @@
                             </VisualState.Setters>
                         </VisualState>
                     </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- HEADER -->
+            <appControls:PageHeader Grid.Row="0"
+                                    Title="Custom Tools &amp; Catalog Editor"
+                                    Subtitle="Add your own HTTPS-hosted tools to the catalog. Custom entries flow through the same SHA-256 and Authenticode pipeline as the shipped catalog." />
+
+            <controls:InfoBar x:Name="NoticeInfoBar" Grid.Row="1" IsOpen="False" IsClosable="True"
+                              Margin="0,0,32,0"
+                              Severity="Success" AutomationProperties.Name="Catalog editor status message" />
+
+            <!-- Two columns, edge to edge: the form fills the left column so the
+                 list never floats away from it on wide windows. -->
+            <Grid Grid.Row="2" ColumnSpacing="16" x:Name="EditorLayoutGrid" Margin="0,0,32,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="FormColumn" Width="*" MinWidth="300" />
+                    <ColumnDefinition x:Name="SideColumn" Width="380" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="FormRow" Height="*" />
+                    <RowDefinition x:Name="SideRow" Height="0" />
+                </Grid.RowDefinitions>
 
                 <!-- EDITOR -->
                 <ScrollViewer x:Name="EditorScroll" Grid.Column="0" Grid.Row="0" VerticalScrollBarVisibility="Auto">
@@ -290,13 +292,13 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0" Width="36" Height="36" CornerRadius="6"
-                                            Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                            Background="{ThemeResource LogoPlateBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             VerticalAlignment="Center">
                                         <Grid>
                                             <FontIcon x:Name="PreviewGlyph" Glyph="&#xE74C;" FontSize="16"
-                                                      Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                      Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             <Image x:Name="PreviewLogo" Width="24" Height="24" Stretch="Uniform"
                                                    Visibility="Collapsed"

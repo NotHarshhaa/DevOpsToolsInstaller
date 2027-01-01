@@ -129,7 +129,7 @@ public sealed class DownloadSchedulerService : IDisposable
         if (scheduledTools.Count == 0) return;
 
         var dlFolder = DownloadService.DefaultDownloadsFolder;
-        ActivityLogService.Info("Scheduler", $"Starting {scheduledTools.Count} scheduled tool transfer(s).");
+        ActivityLogService.Info("Scheduler", $"Starting {DevOpsToolsInstaller.Helpers.Plural.Count(scheduledTools.Count, "scheduled tool transfer")}.");
 
         try
         {

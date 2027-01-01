@@ -12,37 +12,9 @@
     </Page.Resources>
 
     <appControls:PageContainer>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!-- Sticky top: header, summary chips and notices stay put while results scroll. -->
-            <StackPanel Grid.Row="0" Spacing="16">
-                <!-- ══════════════════════════════════ -->
-                <!--  HEADER                            -->
-                <!-- ══════════════════════════════════ -->
-                <appControls:PageHeader Title="Workstation Doctor"
-                                        BadgeText="Diagnostics"
-                                        Subtitle="Diagnose workstation health: PATH conflicts and duplicates, missing prerequisites, CLI shadowing, and outdated versions." />
-
-                <!-- ══════════════════════════════════ -->
-                <!--  SUMMARY & ACTIONS BAR             -->
-                <!-- ══════════════════════════════════ -->
-                <Border Style="{StaticResource CardStyle}" Padding="18,14">
-                    <Grid ColumnSpacing="16" RowSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <VisualStateManager.VisualStateGroups>
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="DoctorSummaryStates">
                                 <!-- Narrow: action buttons drop onto their own row. -->
                                 <VisualState x:Name="NarrowDoctorSummary">
@@ -69,7 +41,37 @@
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Sticky top: header, summary chips and notices stay put while results scroll. -->
+            <StackPanel Grid.Row="0" Spacing="16">
+                <!-- ══════════════════════════════════ -->
+                <!--  HEADER                            -->
+                <!-- ══════════════════════════════════ -->
+                <appControls:PageHeader Title="Workstation Doctor"
+                                        BadgeText="Diagnostics"
+                                        Subtitle="Diagnose workstation health: PATH conflicts and duplicates, missing prerequisites, CLI shadowing, and outdated versions." />
+
+                <!-- ══════════════════════════════════ -->
+                <!--  SUMMARY & ACTIONS BAR             -->
+                <!-- ══════════════════════════════════ -->
+                <Border Style="{StaticResource CardStyle}" Padding="18,14" Margin="0,0,32,0">
+                    <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
                         <!-- Left: Metrics & Status -->
                         <appControls:WrapPanel Grid.Column="0" HorizontalSpacing="10" VerticalSpacing="8" VerticalAlignment="Center">

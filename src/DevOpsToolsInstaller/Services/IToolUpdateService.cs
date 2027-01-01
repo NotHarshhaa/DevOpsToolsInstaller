@@ -34,15 +34,13 @@ public sealed class ToolUpdateService : IToolUpdateService
             ct.ThrowIfCancellationRequested();
 
             // If detected version isn't populated, attempt to get it from registry or fast probe
-            if (string.IsNullOrWhiteSpace(tool.DetectedVersion))
+            if (string.IsNullOrWhiteSpace(tool.DetectedVersion) && tool.Kind == ArtifactKind.Installer)
             {
-                if (tool.Kind == ArtifactKind.Installer)
+                // The registry walk is slow enough to hitch the UI thread.
+                var regVer = await Task.Run(() => UninstallService.GetInstalledVersion(tool), ct);
+                if (!string.IsNullOrWhiteSpace(regVer))
                 {
-                    var regVer = UninstallService.GetInstalledVersion(tool);
-                    if (!string.IsNullOrWhiteSpace(regVer))
-                    {
-                        tool.DetectedVersion = regVer;
-                    }
+                    tool.DetectedVersion = regVer;
                 }
             }
 
@@ -57,6 +55,6 @@ public sealed class ToolUpdateService : IToolUpdateService
             }
         }
 
-        return await Task.FromResult(updates);
+        return updates;
     }
 }

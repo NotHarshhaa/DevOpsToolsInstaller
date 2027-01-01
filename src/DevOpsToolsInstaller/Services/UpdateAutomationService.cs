@@ -31,9 +31,14 @@ public sealed class UpdateAutomationService : IDisposable
     private static UpdateAutomationService? _instance;
     public static UpdateAutomationService Instance => _instance ??= new UpdateAutomationService();
 
+    /// <summary>How often the service looks whether a check or maintenance run is due.</summary>
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(10);
+
     private readonly Timer _checkTimer;
     private int _isChecking = 0;
     private DateTime? _lastCheckTime;
+    private DateTime? _lastMaintenanceRun;
+    private string _lastToastSignature = string.Empty;
     private List<DiscoveredToolUpdate> _lastDiscovered = new();
 
     public event Action<IReadOnlyList<DiscoveredToolUpdate>>? UpdatesDiscovered;
@@ -43,25 +48,72 @@ public sealed class UpdateAutomationService : IDisposable
 
     private UpdateAutomationService()
     {
-        // First background check after 45 seconds, then repeats periodically
-        var initialDelay = TimeSpan.FromSeconds(45);
-        var interval = TimeSpan.FromHours(Math.Clamp(SettingsService.UpdateCheckIntervalHours, 1, 48));
-        _checkTimer = new Timer(OnTimerTick, null, initialDelay, interval);
+        _checkTimer = new Timer(OnTimerTick, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
     /// <summary>
-    /// Reschedules the periodic timer based on current SettingsService configuration.
+    /// Starts background checks. Called once by the main window; the headless CLI
+    /// only uses <see cref="CheckNowAsync"/> and never starts the timer.
     /// </summary>
-    public void RefreshTimerSchedule()
-    {
-        var interval = TimeSpan.FromHours(Math.Clamp(SettingsService.UpdateCheckIntervalHours, 1, 48));
-        _checkTimer.Change(interval, interval);
-    }
+    public void Start() => _checkTimer.Change(TimeSpan.FromSeconds(30), PollInterval);
+
+    /// <summary>
+    /// Re-evaluates the schedule right after a settings change.
+    /// </summary>
+    public void RefreshTimerSchedule() => _checkTimer.Change(TimeSpan.FromSeconds(5), PollInterval);
 
     private void OnTimerTick(object? state)
     {
         if (!SettingsService.AutoUpdateCheckEnabled) return;
-        _ = RunCheckCycleAsync(isAutomatic: true);
+
+        // Polling (rather than one long interval) means a short maintenance
+        // window is never skipped because a 12-hour timer happened to fire
+        // outside it.
+        var interval = TimeSpan.FromHours(Math.Clamp(SettingsService.UpdateCheckIntervalHours, 1, 48));
+        var checkDue = _lastCheckTime is null || DateTime.Now - _lastCheckTime >= interval;
+        var maintenanceDue = IsMaintenanceActive &&
+            (_lastMaintenanceRun is null || DateTime.Now - _lastMaintenanceRun >= TimeSpan.FromHours(24));
+
+        if (checkDue || maintenanceDue)
+        {
+            _ = RunCheckCycleAsync(isAutomatic: true);
+        }
+    }
+
+    private static bool IsMaintenanceActive =>
+        SettingsService.MaintenanceWindowEnabled &&
+        SettingsService.AutoInstallDuringMaintenance &&
+        SettingsService.IsWithinMaintenanceWindow();
+
+    /// <summary>
+    /// The catalog to check. With the app open this is the shared list, so
+    /// detected versions and progress show up on every page; headless runs load
+    /// their own copy.
+    /// </summary>
+    private static async Task<IReadOnlyList<ToolDefinition>> GetCatalogAsync()
+    {
+        var mw = App.MainWindowInstance;
+        var queue = UiDispatcher.Queue;
+        if (mw is null || queue is null)
+        {
+            return await new CatalogService().LoadCatalogAsync();
+        }
+
+        var tcs = new TaskCompletionSource<IReadOnlyList<ToolDefinition>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var queued = queue.TryEnqueue(async () =>
+        {
+            try
+            {
+                await mw.EnsureCatalogLoadedAsync();
+                tcs.TrySetResult(mw.Tools.ToList());
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+        if (!queued) tcs.TrySetResult(Array.Empty<ToolDefinition>());
+        return await tcs.Task;
     }
 
     /// <summary>
@@ -82,10 +134,8 @@ public sealed class UpdateAutomationService : IDisposable
         try
         {
             _lastCheckTime = DateTime.Now;
-            SettingsService.LastUpdateCheckTime = _lastCheckTime;
 
-            var catalogService = new CatalogService();
-            var catalog = await catalogService.LoadCatalogAsync();
+            var catalog = await GetCatalogAsync();
             var dlFolder = DownloadService.DefaultDownloadsFolder;
 
             var installed = catalog
@@ -97,17 +147,18 @@ public sealed class UpdateAutomationService : IDisposable
 
             foreach (var tool in installed)
             {
-                var curVer = ProjectManifestService.TryGetInstalledVersion(tool);
+                var curVer = !string.IsNullOrWhiteSpace(tool.DetectedVersion)
+                    ? tool.DetectedVersion
+                    : ProjectManifestService.TryGetInstalledVersion(tool);
                 if (string.IsNullOrWhiteSpace(curVer)) continue;
-
-                var availVer = ProjectManifestService.NormalizeVersion(tool.Version);
-                var normCur = ProjectManifestService.NormalizeVersion(curVer);
+                tool.DetectedVersion = curVer;
 
                 bool isPinned = UpdatePreferenceService.IsPinned(tool.Id);
                 bool isIgnored = UpdatePreferenceService.IsIgnored(tool.Id, tool.Version);
 
-                // Check if catalog has a newer version
-                if (!string.Equals(normCur, availVer, StringComparison.OrdinalIgnoreCase))
+                // Only a genuinely newer catalog version counts — installs that are
+                // ahead of the catalog must never be offered (or given) a downgrade.
+                if (tool.HasUpdate)
                 {
                     string notesPreview = string.Empty;
                     try
@@ -142,39 +193,59 @@ public sealed class UpdateAutomationService : IDisposable
             }
 
             // Maintenance Window check: if enabled and inside the window, auto-install!
-            if (SettingsService.MaintenanceWindowEnabled &&
-                SettingsService.AutoInstallDuringMaintenance &&
-                SettingsService.IsWithinMaintenanceWindow())
+            if (isAutomatic && IsMaintenanceActive)
             {
-                ActivityLogService.Info("Maintenance Window", $"Applying {actionableUpdates.Count} update(s) during maintenance window...");
+                _lastMaintenanceRun = DateTime.Now;
+                ActivityLogService.Info("Maintenance Window", $"Applying {DevOpsToolsInstaller.Helpers.Plural.Count(actionableUpdates.Count, "update")} during maintenance window...");
                 var dl = new DownloadService();
                 int successCount = 0;
+                var readyToInstall = new List<string>();
 
                 foreach (var update in actionableUpdates)
                 {
                     try
                     {
                         var t = update.Tool;
+                        if (t.Status is ToolStatus.Downloading or ToolStatus.Scheduled || t.IsPreviousVersionSelected) continue;
+
+                        DownloadService.DiscardStaleArtifact(t, dlFolder);
                         await dl.DownloadAsync(t, dlFolder);
-                        if (t.Status == ToolStatus.Downloaded)
+                        if (t.Status != ToolStatus.Downloaded) continue;
+
+                        // Vendor wizards need a person in front of them, so those are
+                        // only downloaded; portable tools are deployed right away.
+                        if (t.Kind is ArtifactKind.Archive or ArtifactKind.Binary)
                         {
-                            var res = ArtifactService.Perform(t, dlFolder);
-                            if (res.Success) successCount++;
+                            if (ArtifactService.Perform(t, dlFolder).Success) successCount++;
+                        }
+                        else
+                        {
+                            readyToInstall.Add(t.Name);
                         }
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        ActivityLogService.Warn(update.Tool.Name, $"Maintenance update failed: {ex.Message}");
+                    }
                 }
 
-                var maintMsg = $"Maintenance window applied {successCount}/{actionableUpdates.Count} tool updates automatically.";
+                var maintMsg = $"{successCount} of {actionableUpdates.Count} tool update{(actionableUpdates.Count == 1 ? "" : "s")} applied.";
+                if (readyToInstall.Count > 0)
+                {
+                    maintMsg += $" Downloaded and ready to install: {string.Join(", ", readyToInstall)}.";
+                }
                 ActivityLogService.Success("Maintenance Window", maintMsg);
-                ToastService.Show("Maintenance Window Updates Complete", maintMsg);
-                NotificationCenterService.Post(NoteKind.Update, "Maintenance Window Update", maintMsg);
+                ToastService.Show("Maintenance window finished", maintMsg, NoteKind.Update);
             }
             else
             {
-                // Surface Toast notification with release notes
-                if (SettingsService.ShowUpdateToastWithReleaseNotes)
+                // Surface a toast with release notes — once per set of updates, so the
+                // periodic check does not repeat itself.
+                var signature = string.Join("|", actionableUpdates.Select(u => $"{u.Tool.Id}@{u.AvailableVersion}"));
+                if (SettingsService.ShowUpdateToastWithReleaseNotes &&
+                    (!isAutomatic || signature != _lastToastSignature))
                 {
+                    _lastToastSignature = signature;
                     if (actionableUpdates.Count == 1)
                     {
                         var u = actionableUpdates[0];
@@ -182,17 +253,15 @@ public sealed class UpdateAutomationService : IDisposable
                             ? $"v{u.InstalledVersion} → v{u.AvailableVersion}"
                             : $"v{u.InstalledVersion} → v{u.AvailableVersion} • {u.ReleaseNotesPreview}";
 
-                        ToastService.Show($"Update available: {u.Tool.Name}", note);
-                        NotificationCenterService.Post(NoteKind.Update, $"Update: {u.Tool.Name}", note, u.Tool.Id);
+                        ToastService.Show($"Update available: {u.Tool.Name}", note, NoteKind.Update);
                     }
                     else
                     {
                         var names = string.Join(", ", actionableUpdates.Take(3).Select(u => u.Tool.Name));
                         var extra = actionableUpdates.Count > 3 ? $" and {actionableUpdates.Count - 3} more" : "";
-                        var msg = $"{actionableUpdates.Count} updates available ({names}{extra}). Click to review.";
+                        var msg = $"{actionableUpdates.Count} updates available ({names}{extra}). Open Installed to review.";
 
-                        ToastService.Show("Tool Updates Available", msg);
-                        NotificationCenterService.Post(NoteKind.Update, "Tool Updates Available", msg);
+                        ToastService.Show("Tool updates available", msg, NoteKind.Update);
                     }
                 }
             }

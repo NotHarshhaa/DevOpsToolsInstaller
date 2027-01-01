@@ -19,6 +19,7 @@ public sealed partial class TrayMenuWindow : Window
     private readonly Action _catalog;
     private readonly Action _checkUpdates;
     private readonly Action _exit;
+    private readonly MenuFlyout _menu;
 
     public TrayMenuWindow(Action open, Action catalog, Action checkUpdates, Action exit)
     {
@@ -37,9 +38,9 @@ public sealed partial class TrayMenuWindow : Window
             presenter.IsAlwaysOnTop = true;
         }
 
-        var menu = BuildMenu();
-        MenuHost.ContextFlyout = menu;
-        menu.Closed += (s, e) => HideWindow();
+        _menu = BuildMenu();
+        MenuHost.ContextFlyout = _menu;
+        _menu.Closed += (s, e) => HideWindow();
     }
 
     private MenuFlyout BuildMenu()
@@ -67,11 +68,21 @@ public sealed partial class TrayMenuWindow : Window
         return menu;
     }
 
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial uint GetDpiForWindow(nint hwnd);
+
     /// <summary>Positions the window under the cursor and opens the flyout.</summary>
     public void ShowAt(Services.TrayIconService.POINT cursor)
     {
-        const int width = 240, height = 190;
-        var workArea = Microsoft.UI.Windowing.DisplayArea.Primary.WorkArea;
+        // Use the monitor the icon was clicked on; move there first so the window
+        // reports that monitor's DPI.
+        var workArea = DisplayArea.GetFromPoint(
+            new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Nearest).WorkArea;
+        AppWindow.Move(new PointInt32(workArea.X + 8, workArea.Y + 8));
+
+        var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var scale = dpi > 0 ? dpi / 96.0 : 1.0;
+        int width = (int)(240 * scale), height = (int)(190 * scale);
         AppWindow.Resize(new SizeInt32(width, height));
 
         var x = Math.Min(cursor.X, workArea.X + workArea.Width - width - 8);
@@ -79,10 +90,40 @@ public sealed partial class TrayMenuWindow : Window
         AppWindow.Move(new PointInt32(Math.Max(workArea.X + 8, x), Math.Max(workArea.Y + 8, y)));
 
         Activate();
-        MenuHost.ContextFlyout?.ShowAt(MenuHost, new FlyoutShowOptions
+
+        // A flyout needs a live XamlRoot. On the first right-click the content has
+        // not loaded yet, and opening it then takes the whole app down.
+        if (MenuHost.IsLoaded)
         {
-            Placement = FlyoutPlacementMode.TopEdgeAlignedLeft
-        });
+            OpenMenu();
+        }
+        else
+        {
+            MenuHost.Loaded -= MenuHost_Loaded;
+            MenuHost.Loaded += MenuHost_Loaded;
+        }
+    }
+
+    private void MenuHost_Loaded(object sender, RoutedEventArgs e)
+    {
+        MenuHost.Loaded -= MenuHost_Loaded;
+        OpenMenu();
+    }
+
+    private void OpenMenu()
+    {
+        try
+        {
+            _menu.ShowAt(MenuHost, new FlyoutShowOptions
+            {
+                Placement = FlyoutPlacementMode.TopEdgeAlignedLeft
+            });
+        }
+        catch (Exception ex)
+        {
+            Services.ActivityLogService.Error("Tray", $"Could not open the tray menu: {ex}");
+            HideWindow();
+        }
     }
 
     /// <summary>Hides the flyout host window (reused on next right-click).</summary>

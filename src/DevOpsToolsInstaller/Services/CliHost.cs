@@ -684,12 +684,12 @@ public static class CliHost
         WriteLine($"DevOps Tools Installer v{AppUpdaterService.CurrentVersion} — storage report");
         WriteLine();
         WriteLine($"  Downloads folder : {scan.DownloadsFolder}");
-        WriteLine($"    artifacts      : {scan.ArtifactCount} file(s), {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}");
+        WriteLine($"    artifacts      : {DevOpsToolsInstaller.Helpers.Plural.Count(scan.ArtifactCount, "file")}, {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}");
         if (scan.OldestArtifactUtc.HasValue)
         {
             WriteLine($"      oldest       : {scan.OldestArtifactUtc.Value.ToLocalTime():yyyy-MM-dd}");
         }
-        WriteLine($"    interrupted    : {scan.PartialCount} file(s), {StorageManagerService.FormatBytes(scan.PartialBytes)}");
+        WriteLine($"    interrupted    : {DevOpsToolsInstaller.Helpers.Plural.Count(scan.PartialCount, "file")}, {StorageManagerService.FormatBytes(scan.PartialBytes)}");
         WriteLine($"  Tools folder     : {StorageManagerService.FormatBytes(scan.ToolsBytes)}");
         WriteLine($"                    {scan.ToolsFolder}");
         WriteLine($"  Audit logs       : {StorageManagerService.FormatBytes(scan.LogsBytes)}");
@@ -749,7 +749,7 @@ public static class CliHost
             return 1;
         }
 
-        WriteLine($"[ok  ] restored {result.RestoredFiles.Count} file(s): {string.Join(", ", result.RestoredFiles)}.");
+        WriteLine($"[ok  ] restored {DevOpsToolsInstaller.Helpers.Plural.Count(result.RestoredFiles.Count, "file")}: {string.Join(", ", result.RestoredFiles)}.");
         WriteLine(result.Message);
         return 0;
     }
@@ -811,7 +811,7 @@ public static class CliHost
         WriteLine($"Removed {deleted} {description} file(s) — reclaimed {StorageManagerService.FormatBytes(freed)}.");
         if (skipped > 0)
         {
-            WriteLine($"({skipped} in-flight transfer(s) were skipped.)");
+            WriteLine($"({DevOpsToolsInstaller.Helpers.Plural.Count(skipped, "in-flight transfer")} were skipped.)");
         }
         return 0;
     }
@@ -1001,7 +1001,7 @@ public static class CliHost
             return 1;
         }
 
-        WriteLine($"Downloading {targets.Count} tool(s) to {dlFolder} (no install)…");
+        WriteLine($"Downloading {DevOpsToolsInstaller.Helpers.Plural.Count(targets.Count, "tool")} to {dlFolder} (no install)…");
         int cached = 0;
         int failed = 0;
 
@@ -1107,7 +1107,7 @@ public static class CliHost
                 return 1;
             }
 
-            WriteLine($"Profile loaded: {matched} tool(s) recognized.");
+            WriteLine($"Profile loaded: {DevOpsToolsInstaller.Helpers.Plural.Count(matched, "tool")} recognized.");
 
             var (installed, skipped, failed) = await InstallMissingAsync(selected);
 
@@ -1207,12 +1207,12 @@ public static class CliHost
                 ? MigrationService.FromWingetExport(text, tools)
                 : MigrationService.FromChocoList(text, tools);
 
-            WriteLine($"{result.SourceDescription}: {result.MatchedTools.Count} package(s) matched this catalog.");
+            WriteLine($"{result.SourceDescription}: {DevOpsToolsInstaller.Helpers.Plural.Count(result.MatchedTools.Count, "package")} matched this catalog.");
             if (result.UnmatchedIds.Count > 0)
             {
                 var preview = string.Join(", ", result.UnmatchedIds.Take(20));
                 var more = result.UnmatchedIds.Count > 20 ? " ..." : "";
-                WriteLine($"[warn] {result.UnmatchedIds.Count} package(s) not in the catalog: {preview}{more}");
+                WriteLine($"[warn] {DevOpsToolsInstaller.Helpers.Plural.Count(result.UnmatchedIds.Count, "package")} not in the catalog: {preview}{more}");
             }
 
             if (result.MatchedTools.Count == 0)
@@ -1242,7 +1242,7 @@ public static class CliHost
         try
         {
             var count = await WorkstationReportService.WriteReportAsync(tools, path);
-            WriteLine($"Report for {count} installed tool(s) written to {Path.GetFullPath(path)}");
+            WriteLine($"Report for {DevOpsToolsInstaller.Helpers.Plural.Count(count, "installed tool")} written to {Path.GetFullPath(path)}");
             return 0;
         }
         catch (Exception ex)
@@ -1275,7 +1275,7 @@ public static class CliHost
         try
         {
             var count = await SbomService.WriteSbomAsync(tools, path, format.Value);
-            WriteLine($"SBOM for {count} installed tool(s) written to {Path.GetFullPath(path)}");
+            WriteLine($"SBOM for {DevOpsToolsInstaller.Helpers.Plural.Count(count, "installed tool")} written to {Path.GetFullPath(path)}");
             return 0;
         }
         catch (Exception ex)
@@ -1334,7 +1334,7 @@ public static class CliHost
         }
 
         var scope = string.IsNullOrWhiteSpace(toolFilter) ? "" : $" for '{toolFilter}'";
-        WriteLine($"Workstation history — {events.Count} event(s){scope} (newest first):");
+        WriteLine($"Workstation history — {DevOpsToolsInstaller.Helpers.Plural.Count(events.Count, "event")}{scope} (newest first):");
         WriteLine();
         foreach (var e in events)
         {
@@ -1347,7 +1347,7 @@ public static class CliHost
     private static int CaptureSnapshot(string name, IReadOnlyList<ToolDefinition> tools)
     {
         var snapshot = SnapshotService.Capture(name, tools);
-        WriteLine($"Snapshot '{snapshot.Name}' captured: {snapshot.ToolCount} tool(s) on {snapshot.MachineName}.");
+        WriteLine($"Snapshot '{snapshot.Name}' captured: {DevOpsToolsInstaller.Helpers.Plural.Count(snapshot.ToolCount, "tool")} on {snapshot.MachineName}.");
         WriteLine($"Saved to {SnapshotService.StorageFolder}");
         return 0;
     }
@@ -1368,7 +1368,7 @@ public static class CliHost
             return 0;
         }
 
-        WriteLine($"Restoring snapshot '{snapshot.Name}': installing {missing.Count} missing tool(s)...");
+        WriteLine($"Restoring snapshot '{snapshot.Name}': installing {DevOpsToolsInstaller.Helpers.Plural.Count(missing.Count, "missing tool")}...");
         var (installed, skipped, failed) = await InstallMissingAsync(missing);
         WriteLine(string.Empty);
         WriteLine($"Done. {installed} installed, {skipped} already present, {failed} failed.");
@@ -1388,7 +1388,7 @@ public static class CliHost
         WriteLine();
         foreach (var p in profiles)
         {
-            WriteLine($"  {p.Id.PadRight(20)} {p.Name.PadRight(32)} {p.ToolCount} tool(s)  [{p.SourceLabel}]");
+            WriteLine($"  {p.Id.PadRight(20)} {p.Name.PadRight(32)} {DevOpsToolsInstaller.Helpers.Plural.Count(p.ToolCount, "tool")}  [{p.SourceLabel}]");
         }
         return 0;
     }
@@ -1396,7 +1396,7 @@ public static class CliHost
     private static int CaptureProfile(string name, IReadOnlyList<ToolDefinition> tools)
     {
         var profile = ProfileStoreService.CaptureFromInstalled(name, "Captured from headless CLI", tools);
-        WriteLine($"Profile '{profile.Name}' saved with {profile.ToolCount} tool(s) to {ProfileStoreService.FilePath}.");
+        WriteLine($"Profile '{profile.Name}' saved with {DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")} to {ProfileStoreService.FilePath}.");
         return 0;
     }
 
@@ -1416,7 +1416,7 @@ public static class CliHost
             return 1;
         }
 
-        WriteLine($"Applying profile '{profile.Name}': {resolved.Count} tool(s)...");
+        WriteLine($"Applying profile '{profile.Name}': {DevOpsToolsInstaller.Helpers.Plural.Count(resolved.Count, "tool")}...");
         var (installed, skipped, failed) = await InstallMissingAsync(resolved);
         WriteLine(string.Empty);
         WriteLine($"Done. {installed} installed, {skipped} already present, {failed} failed.");
@@ -1506,7 +1506,7 @@ public static class CliHost
             .ToList();
 
         var toolsToExport = installedTools.Count > 0 ? installedTools : allTools.ToList();
-        WriteLine($"Generating DevContainer configuration for {toolsToExport.Count} tool(s)...");
+        WriteLine($"Generating DevContainer configuration for {DevOpsToolsInstaller.Helpers.Plural.Count(toolsToExport.Count, "tool")}...");
 
         try
         {
@@ -1719,7 +1719,7 @@ public static class CliHost
         var bundle = await NewPcMigrationService.CreateBundleAsync(tools);
         NewPcMigrationService.SaveBundle(filePath, bundle);
         WriteLine($"[OK] Migration package saved to: {filePath}");
-        WriteLine($"     Included: {bundle.ToolCount} tool(s), {bundle.Configs.ConfigItemCount} developer configs, {bundle.Configs.VsCodeExtensions.Count} VS Code extensions.");
+        WriteLine($"     Included: {DevOpsToolsInstaller.Helpers.Plural.Count(bundle.ToolCount, "tool")}, {bundle.Configs.ConfigItemCount} developer configs, {bundle.Configs.VsCodeExtensions.Count} VS Code extensions.");
         return 0;
     }
 
@@ -1751,7 +1751,7 @@ public static class CliHost
             return 0;
         }
 
-        WriteLine($"Found {updates.Count} available update(s):");
+        WriteLine($"Found {DevOpsToolsInstaller.Helpers.Plural.Count(updates.Count, "available update")}:");
         foreach (var u in updates)
         {
             var status = u.IsPinned ? "[PINNED]" : u.IsIgnored ? "[IGNORED]" : "[UPDATE]";

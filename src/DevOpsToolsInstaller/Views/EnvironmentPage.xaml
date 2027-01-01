@@ -36,6 +36,10 @@
 
             <!-- PIVOT SECTIONS -->
             <controls:Pivot Grid.Row="2" Margin="0,0,32,16">
+                <controls:Pivot.Resources>
+                    <x:Double x:Key="PivotHeaderItemFontSize">15</x:Double>
+                    <Thickness x:Key="PivotHeaderItemMargin">10,0,10,0</Thickness>
+                </controls:Pivot.Resources>
 
                 <!-- ══════════════════════════════════════════════════════════
                      TAB 1: WSL & VIRTUALIZATION

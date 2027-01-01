@@ -677,10 +677,10 @@ public sealed partial class CatalogEditorPage : Page, IRefreshablePage
         await ReloadCatalogAsync();
 
         if (errors.Count > 0)
-            ShowNotice($"Imported {imported} tool(s); {errors.Count} skipped: {string.Join("; ", errors.Take(3))}",
+            ShowNotice($"Imported {DevOpsToolsInstaller.Helpers.Plural.Count(imported, "tool")}; {errors.Count} skipped: {string.Join("; ", errors.Take(3))}",
                 imported > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Error);
         else
-            ShowNotice($"Imported {imported} custom tool(s).", InfoBarSeverity.Success);
+            ShowNotice($"Imported {DevOpsToolsInstaller.Helpers.Plural.Count(imported, "custom tool")}.", InfoBarSeverity.Success);
     }
 
     private async void ExportFeed_Click(object sender, RoutedEventArgs e)

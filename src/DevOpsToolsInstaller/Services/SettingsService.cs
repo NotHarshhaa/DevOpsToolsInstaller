@@ -165,15 +165,19 @@ public static class SettingsService
     public static bool IsWithinMaintenanceWindow()
     {
         if (!MaintenanceWindowEnabled) return true;
-        var nowHour = DateTime.Now.Hour;
-        if (MaintenanceStartHour <= MaintenanceEndHour)
-        {
-            return nowHour >= MaintenanceStartHour && nowHour < MaintenanceEndHour;
-        }
-        else
-        {
-            return nowHour >= MaintenanceStartHour || nowHour < MaintenanceEndHour;
-        }
+        return IsHourInWindow(DateTime.Now.Hour, MaintenanceStartHour, MaintenanceEndHour);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="hour"/> falls inside a start/end window. Windows may
+    /// cross midnight; identical start and end hours mean "all day".
+    /// </summary>
+    public static bool IsHourInWindow(int hour, int start, int end)
+    {
+        if (start == end) return true;
+        return start < end
+            ? hour >= start && hour < end
+            : hour >= start || hour < end;
     }
 
     public static string GetMaintenanceWindowDescription()
@@ -220,15 +224,7 @@ public static class SettingsService
     public static bool IsWithinScheduleWindow()
     {
         if (!DownloadScheduleEnabled) return true;
-        var nowHour = DateTime.Now.Hour;
-        if (ScheduleStartHour <= ScheduleEndHour)
-        {
-            return nowHour >= ScheduleStartHour && nowHour < ScheduleEndHour;
-        }
-        else
-        {
-            return nowHour >= ScheduleStartHour || nowHour < ScheduleEndHour;
-        }
+        return IsHourInWindow(DateTime.Now.Hour, ScheduleStartHour, ScheduleEndHour);
     }
 
     public static string GetScheduleWindowDescription()
@@ -294,13 +290,13 @@ public static class SettingsService
             Read("SyncFolder", el => SyncFolder = el.GetString() ?? string.Empty);
             Read("LastSyncTime", el => { if (DateTime.TryParse(el.GetString(), out var lastSync)) LastSyncTime = lastSync; });
             Read("DownloadScheduleEnabled", el => DownloadScheduleEnabled = el.GetBoolean());
-            Read("ScheduleStartHour", el => ScheduleStartHour = el.GetInt32());
-            Read("ScheduleEndHour", el => ScheduleEndHour = el.GetInt32());
+            Read("ScheduleStartHour", el => ScheduleStartHour = Math.Clamp(el.GetInt32(), 0, 23));
+            Read("ScheduleEndHour", el => ScheduleEndHour = Math.Clamp(el.GetInt32(), 0, 23));
             Read("AutoUpdateCheckEnabled", el => AutoUpdateCheckEnabled = el.GetBoolean());
             Read("UpdateCheckIntervalHours", el => UpdateCheckIntervalHours = el.GetInt32());
             Read("MaintenanceWindowEnabled", el => MaintenanceWindowEnabled = el.GetBoolean());
-            Read("MaintenanceStartHour", el => MaintenanceStartHour = el.GetInt32());
-            Read("MaintenanceEndHour", el => MaintenanceEndHour = el.GetInt32());
+            Read("MaintenanceStartHour", el => MaintenanceStartHour = Math.Clamp(el.GetInt32(), 0, 23));
+            Read("MaintenanceEndHour", el => MaintenanceEndHour = Math.Clamp(el.GetInt32(), 0, 23));
             Read("AutoInstallDuringMaintenance", el => AutoInstallDuringMaintenance = el.GetBoolean());
             Read("ShowUpdateToastWithReleaseNotes", el => ShowUpdateToastWithReleaseNotes = el.GetBoolean());
             Read("AutoRetryFailedDownloads", el => AutoRetryFailedDownloads = el.GetBoolean());
@@ -338,7 +334,9 @@ public static class SettingsService
             {
                 Theme = Theme.ToString(),
                 WindowMaterial = WindowMaterial.ToString(),
-                DownloadsFolder = DownloadsFolder,
+                // Keep the configured folder even while its drive is unplugged —
+                // the getter falls back to the default in the meantime.
+                DownloadsFolder = string.IsNullOrWhiteSpace(_customDownloadsFolder) ? DownloadsFolder : _customDownloadsFolder,
                 CheckForUpdatesOnStartup = CheckForUpdatesOnStartup,
                 LastUpdateCheckTime = LastUpdateCheckTime?.ToString("o"),
                 EnableNotifications = EnableNotifications,
@@ -431,19 +429,20 @@ public static class SettingsService
     {
         try
         {
-            var userPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User) ?? "";
+            var userPath = UserEnvironmentStore.ReadRaw("Path") ?? "";
             var cleanTarget = folder.Trim().TrimEnd('\\', '/');
 
+            // Existing entries are kept exactly as written (%VAR% references,
+            // drive roots such as "D:\") — only the comparison is normalized.
             var entries = userPath
-                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-                .Select(p => p.Trim().TrimEnd('\\', '/'))
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToList();
 
-            if (!entries.Any(p => string.Equals(p, cleanTarget, StringComparison.OrdinalIgnoreCase)))
+            if (!entries.Any(p => string.Equals(
+                    UserEnvironmentStore.NormalizePathEntry(p), cleanTarget, StringComparison.OrdinalIgnoreCase)))
             {
                 entries.Add(folder.Trim().TrimEnd('\\', '/'));
-                var newPath = string.Join(Path.PathSeparator.ToString(), entries);
-                Environment.SetEnvironmentVariable("PATH", newPath, EnvironmentVariableTarget.User);
+                UserEnvironmentStore.Write("Path", string.Join(Path.PathSeparator, entries));
 
                 // Also update process PATH for immediate availability
                 var procPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process) ?? "";
@@ -466,16 +465,23 @@ public static class SettingsService
     {
         try
         {
-            var userPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User) ?? "";
+            var userPath = UserEnvironmentStore.ReadRaw("Path") ?? "";
             var cleanTarget = folder.Trim().TrimEnd('\\', '/');
 
             var entries = userPath
-                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-                .Where(p => !string.Equals(p.Trim().TrimEnd('\\', '/'), cleanTarget, StringComparison.OrdinalIgnoreCase))
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(p => !string.Equals(
+                    UserEnvironmentStore.NormalizePathEntry(p), cleanTarget, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            var newPath = string.Join(Path.PathSeparator.ToString(), entries);
-            Environment.SetEnvironmentVariable("PATH", newPath, EnvironmentVariableTarget.User);
+            UserEnvironmentStore.Write("Path", string.Join(Path.PathSeparator, entries));
+
+            // Keep this process in step, or IsFolderOnUserPath would still say "yes".
+            var procPath = Environment.GetEnvironmentVariable("PATH") ?? "";
+            Environment.SetEnvironmentVariable("PATH", string.Join(Path.PathSeparator, procPath
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+                .Where(p => !string.Equals(
+                    UserEnvironmentStore.NormalizePathEntry(p), cleanTarget, StringComparison.OrdinalIgnoreCase))));
             return true;
         }
         catch

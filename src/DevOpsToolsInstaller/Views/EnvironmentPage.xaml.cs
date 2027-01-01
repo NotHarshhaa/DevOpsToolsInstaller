@@ -74,7 +74,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = "No Linux distributions installed yet. Use 'wsl --install -d Ubuntu' in a terminal to install Ubuntu.",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
         }
         else
@@ -83,7 +83,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 var card = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                     Padding = new Thickness(12, 10, 12, 10),
                     CornerRadius = new CornerRadius(6)
                 };
@@ -102,13 +102,13 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                     {
                         Padding = new Thickness(6, 1, 6, 1),
                         CornerRadius = new CornerRadius(3),
-                        Background = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"]
+                        Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentFillColorDefaultBrush")
                     };
                     badge.Child = new TextBlock
                     {
                         Text = "Default Distro",
                         FontSize = 10,
-                        Foreground = (Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"]
+                        Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextOnAccentFillColorPrimaryBrush")
                     };
                     title.Children.Add(badge);
                 }
@@ -118,7 +118,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Text = $"State: {d.State}  •  WSL Version: {d.Version}",
                     Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
 
                 Grid.SetColumn(info, 0);
@@ -207,7 +207,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = $"Could not execute commands inside '{distroName}'. Distro may be stopped or not initialized.",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
             return;
         }
@@ -216,7 +216,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var row = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                 Padding = new Thickness(12, 8, 12, 8),
                 CornerRadius = new CornerRadius(5)
             };
@@ -237,8 +237,8 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 Text = badgeText,
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
                 Foreground = t.IsInstalledInWsl
-                    ? (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"]
-                    : (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
+                    : DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
 
             if (!string.IsNullOrEmpty(t.WslVersion))
@@ -247,7 +247,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Text = $"v{t.WslVersion}",
                     FontSize = 10,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush")
                 });
             }
 
@@ -307,7 +307,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var pRow = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                 Padding = new Thickness(12, 8, 12, 8),
                 CornerRadius = new CornerRadius(5)
             };
@@ -325,7 +325,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = $"{p.Value} — {p.Description}",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
@@ -364,7 +364,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = string.IsNullOrWhiteSpace(filter) ? "No PATH entries found." : "No matching PATH entries found.",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
             return;
         }
@@ -374,7 +374,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             var item = items[i];
             var card = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                 Padding = new Thickness(10, 6, 10, 6),
                 CornerRadius = new CornerRadius(5)
             };
@@ -388,7 +388,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = $"#{item.Index + 1}",
                 FontSize = 11,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"],
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             Grid.SetColumn(idxText, 0);
@@ -406,10 +406,10 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 Text = item.StatusText,
                 FontSize = 10,
                 Foreground = !item.Exists
-                    ? (Brush)Application.Current.Resources["SystemFillColorCautionBrush"]
+                    ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorCautionBrush")
                     : (item.IsDevOpsBin
-                        ? (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"]
-                        : (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"])
+                        ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
+                        : DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"))
             });
 
             Grid.SetColumn(pathInfo, 1);
@@ -454,7 +454,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = string.IsNullOrWhiteSpace(filter) ? "No custom variables found." : "No matching variables found.",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
             return;
         }
@@ -463,7 +463,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var vRow = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                 Padding = new Thickness(10, 6, 10, 6),
                 CornerRadius = new CornerRadius(5)
             };
@@ -644,7 +644,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 Text = "No SSH key pairs found in ~/.ssh. Use the generator below to create modern Ed25519 keys.",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
         }
         else
@@ -653,7 +653,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 var kRow = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
                     Padding = new Thickness(12, 8, 12, 8),
                     CornerRadius = new CornerRadius(5)
                 };
@@ -668,7 +668,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Text = $"Fingerprint: {k.FingerprintShort}  •  Comment: {k.Comment ?? "—"}",
                     Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
 
                 Grid.SetColumn(kInfo, 0);

@@ -264,7 +264,9 @@ public static class TrayIconService
 
     private static IntPtr CreateMessageWindow()
     {
-        const uint HWND_MESSAGE = unchecked((uint)-3);
+        // Must stay sign-extended: 0x00000000FFFFFFFD is not a valid parent in a
+        // 64-bit process, so the window (and the tray icon) was never created.
+        var HWND_MESSAGE = new IntPtr(-3);
         var hInstance = GetModuleHandleW(null);
 
         var wc = new WNDCLASSEX
@@ -282,7 +284,7 @@ public static class TrayIconService
 
         return CreateWindowExW(
             0, wc.lpszClassName, "DevOpsToolsInstallerTray", 0,
-            0, 0, 0, 0, new IntPtr(HWND_MESSAGE), IntPtr.Zero, hInstance, IntPtr.Zero);
+            0, 0, 0, 0, HWND_MESSAGE, IntPtr.Zero, hInstance, IntPtr.Zero);
     }
 
     private static IntPtr WndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)

@@ -35,7 +35,7 @@ public static class VersionSwitcherDialog
         var introText = new TextBlock
         {
             Text = $"Keep multiple versions of {tool.Name} installed side-by-side on this machine and switch active versions per project (like tfenv or nvm). Active version is instantly linked in Tools\\bin.",
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             FontSize = 13,
             TextWrapping = TextWrapping.Wrap
         };
@@ -60,7 +60,7 @@ public static class VersionSwitcherDialog
         // Active Version Banner
         var activeBanner = new Border
         {
-            Background = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(14, 10, 14, 10)
         };
@@ -74,7 +74,7 @@ public static class VersionSwitcherDialog
             Text = "CURRENT ACTIVE VERSION",
             FontSize = 10,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush")
         });
         var activeVerLabel = new TextBlock
         {
@@ -88,7 +88,7 @@ public static class VersionSwitcherDialog
 
         var activeBadge = new Border
         {
-            Background = (Brush)Application.Current.Resources["CustomAccentSubtleBrush"],
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentSubtleBrush"),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(10, 4, 10, 4),
             VerticalAlignment = VerticalAlignment.Center
@@ -98,7 +98,7 @@ public static class VersionSwitcherDialog
             Text = "Active in PATH",
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             FontSize = 12,
-            Foreground = (Brush)Application.Current.Resources["CustomAccentPrimaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
         };
         Grid.SetColumn(activeBadge, 1);
         bannerGrid.Children.Add(activeBadge);
@@ -141,7 +141,7 @@ public static class VersionSwitcherDialog
                 {
                     Text = "No side-by-side versions recorded yet. Install additional versions below.",
                     FontSize = 12,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"],
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"),
                     Margin = new Thickness(4, 8, 4, 8)
                 });
                 return;
@@ -151,7 +151,7 @@ public static class VersionSwitcherDialog
             {
                 var card = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
                     CornerRadius = new CornerRadius(6),
                     Padding = new Thickness(12, 8, 12, 8)
                 };
@@ -166,8 +166,8 @@ public static class VersionSwitcherDialog
                     Glyph = v.IsActive ? "\uE73E" : "\uE7B8",
                     FontSize = 14,
                     Foreground = v.IsActive
-                        ? (Brush)Application.Current.Resources["CustomAccentPrimaryBrush"]
-                        : (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"],
+                        ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
+                        : DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 Grid.SetColumn(icon, 0);
@@ -183,7 +183,7 @@ public static class VersionSwitcherDialog
                 {
                     Text = $"{v.FileSizeFormatted} • Installed {v.InstalledAt:yyyy-MM-dd}",
                     FontSize = 11,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
                 Grid.SetColumn(titlePanel, 1);
                 itemGrid.Children.Add(titlePanel);
@@ -192,7 +192,7 @@ public static class VersionSwitcherDialog
                 {
                     var activeTag = new Border
                     {
-                        Background = (Brush)Application.Current.Resources["CustomAccentSubtleBrush"],
+                        Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentSubtleBrush"),
                         CornerRadius = new CornerRadius(4),
                         Padding = new Thickness(8, 2, 8, 2),
                         VerticalAlignment = VerticalAlignment.Center
@@ -202,7 +202,7 @@ public static class VersionSwitcherDialog
                         Text = "Active",
                         FontSize = 11,
                         FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                        Foreground = (Brush)Application.Current.Resources["CustomAccentPrimaryBrush"]
+                        Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
                     };
                     Grid.SetColumn(activeTag, 2);
                     itemGrid.Children.Add(activeTag);

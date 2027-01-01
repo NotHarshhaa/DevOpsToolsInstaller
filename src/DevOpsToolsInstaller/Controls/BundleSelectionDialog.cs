@@ -37,7 +37,7 @@ public static class BundleSelectionDialog
         var introText = new TextBlock
         {
             Text = "Select a curated stack to automatically configure your tool selection for a specific workflow or project need.",
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             FontSize = 13,
             TextWrapping = TextWrapping.Wrap
         };
@@ -60,8 +60,8 @@ public static class BundleSelectionDialog
         {
             var card = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
-                BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(14, 12, 14, 12)
@@ -84,7 +84,7 @@ public static class BundleSelectionDialog
                 Width = 40,
                 Height = 40,
                 CornerRadius = new CornerRadius(8),
-                Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             var iconText = new TextBlock
@@ -123,7 +123,7 @@ public static class BundleSelectionDialog
 
             var countBadge = new Border
             {
-                Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(6, 1, 6, 1),
                 VerticalAlignment = VerticalAlignment.Center
@@ -132,7 +132,7 @@ public static class BundleSelectionDialog
             {
                 Text = $"{bundle.Tools.Count} tools",
                 FontSize = 11,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             };
             countBadge.Child = countText;
             titleRow.Children.Add(countBadge);
@@ -142,7 +142,7 @@ public static class BundleSelectionDialog
             {
                 Text = bundle.Description,
                 FontSize = 12,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                 TextWrapping = TextWrapping.Wrap
             };
             textStack.Children.Add(descText);
@@ -186,7 +186,7 @@ public static class BundleSelectionDialog
 
                 var toolPill = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["ControlFillColorTertiaryBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorTertiaryBrush"),
                     CornerRadius = new CornerRadius(3),
                     Padding = new Thickness(6, 2, 6, 2)
                 };
@@ -194,7 +194,7 @@ public static class BundleSelectionDialog
                 {
                     Text = displayName,
                     FontSize = 11,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 };
                 toolPill.Child = pillText;
                 toolsPanel.Children.Add(toolPill);

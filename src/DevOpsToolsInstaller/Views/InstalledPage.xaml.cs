@@ -246,7 +246,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             return;
         }
 
-        StatusText.Text = $"{count} tool(s) detected on your workstation";
+        StatusText.Text = $"{DevOpsToolsInstaller.Helpers.Plural.Count(count, "tool")} detected on your workstation";
 
         // Asynchronously resolve CLI versions in the background with bounded
         // concurrency (3 parallel). Results are marshalled back onto the UI thread.
@@ -405,7 +405,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         // after it appears.
         if (FooterStatusText != null)
         {
-            FooterStatusText.Text = $"{_visibleTools.Count} of {_allInstalledTools.Count} tool(s) shown • Catalog: {CatalogService.CatalogFreshness} • Last checked {GetLastCheckedText()}.";
+            FooterStatusText.Text = $"{_visibleTools.Count} of {DevOpsToolsInstaller.Helpers.Plural.Count(_allInstalledTools.Count, "tool")} shown • Catalog: {CatalogService.CatalogFreshness} • Last checked {GetLastCheckedText()}.";
         }
 
         UpdateBulkBar();
@@ -668,7 +668,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         if (selected.Count == 0)
         {
             SelectionBar.Visibility = Visibility.Collapsed;
-            InstalledList.Padding = new Thickness(0, 0, 0, 12);
+            InstalledList.Padding = new Thickness(0, 0, 32, 12);
             return;
         }
 
@@ -680,19 +680,19 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         SelectionUpdateButton.IsEnabled = updatable > 0;
         SelectionUpdateButton.Opacity = updatable > 0 ? 1 : 0.5;
         ToolTipService.SetToolTip(SelectionUpdateButton, updatable > 0
-            ? $"Install the newer version of {updatable} selected tool(s)"
+            ? $"Install the newer version of {DevOpsToolsInstaller.Helpers.Plural.Count(updatable, "selected tool")}"
             : "No selected tool has an update available");
 
         SelectionUninstallButton.IsEnabled = removable > 0;
         SelectionUninstallButton.Opacity = removable > 0 ? 1 : 0.5;
         ToolTipService.SetToolTip(SelectionUninstallButton, removable > 0
-            ? $"Remove {removable} selected tool(s) from this workstation"
+            ? $"Remove {DevOpsToolsInstaller.Helpers.Plural.Count(removable, "selected tool")} from this workstation"
             : "None of the selected tools can be removed automatically");
 
         SelectionBar.Visibility = Visibility.Visible;
 
         // Reserve room so the floating bar never hides the last row.
-        InstalledList.Padding = new Thickness(0, 0, 0, 88);
+        InstalledList.Padding = new Thickness(0, 0, 32, 88);
     }
 
     // ── Update preferences (pin / ignore) ───────────────────────────────
@@ -793,7 +793,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
 
         if (targets.Count > 1)
         {
-            ToastService.Show("Updating tools", $"Downloading and installing {targets.Count} updates.");
+            ToastService.Show("Updating tools", $"Downloading and installing {targets.Count} update{(targets.Count == 1 ? "" : "s")}.", NoteKind.Update);
         }
 
         var catalogSnapshot = mw.Tools.ToList();
@@ -867,7 +867,8 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
 
             ToastService.Show(
                 result.Success ? $"{tool.Name} updated" : $"{tool.Name} update failed",
-                result.Message);
+                result.Message,
+                result.Success ? NoteKind.Success : NoteKind.Error);
         }
         catch (Exception ex)
         {
@@ -906,7 +907,9 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 var wtPsi = new ProcessStartInfo
                 {
                     FileName = "wt.exe",
-                    Arguments = $"powershell.exe -NoExit -Command \"{cmd}\"",
+                    // Windows Terminal treats a bare ";" as "open another tab", so it
+                    // has to be escaped or the command is cut in half.
+                    Arguments = $"powershell.exe -NoExit -Command \"{cmd.Replace(";", "\\;")}\"",
                     UseShellExecute = true
                 };
                 Process.Start(wtPsi);
@@ -933,7 +936,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
 
         if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
         {
-            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = dir, UseShellExecute = true });
+            LauncherService.OpenFolder(dir);
         }
     }
 
@@ -1012,14 +1015,14 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             Text = $"Status: {(result.Success ? "Healthy (Pass)" : "Failed / Unresponsive")}",
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = result.Success
-                ? (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"]
-                : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCautionBrush"]
+                ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
+                : DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorCautionBrush")
         });
         contentPanel.Children.Add(new TextBlock
         {
             Text = $"Command: {result.CommandRun}  ({result.ElapsedMilliseconds} ms latency)",
             FontSize = 12,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         contentPanel.Children.Add(reportBox);
 
@@ -1138,7 +1141,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 ? "Active in your PowerShell profile ($PROFILE)"
                 : "Not yet configured in your PowerShell profile",
             FontSize = 12,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
 
         var psRadio = new RadioButton { Content = "PowerShell ($PROFILE)", IsChecked = true, Margin = new Thickness(0, 0, 12, 0) };
@@ -1203,7 +1206,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         {
             Text = "Enable instant tab completion for tools installed on your workstation.",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         root.Children.Add(radioPanel);
         root.Children.Add(snippetBox);
@@ -1321,7 +1324,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         var removed = 0;
         var failures = new List<string>();
 
-        StatusText.Text = $"Removing {targets.Count} tool(s)…";
+        StatusText.Text = $"Removing {DevOpsToolsInstaller.Helpers.Plural.Count(targets.Count, "tool")}…";
         var outcomes = await Task.Run(() =>
             targets.Select(tool => (tool, result: UninstallService.Uninstall(tool, dlFolder, removeDownload: false))).ToList());
 
@@ -1339,14 +1342,14 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         }
 
         StatusText.Text = failures.Count == 0
-            ? $"Uninstalled {removed} tool(s)."
-            : $"Uninstalled {removed} tool(s); {failures.Count} could not be removed.";
+            ? $"Uninstalled {DevOpsToolsInstaller.Helpers.Plural.Count(removed, "tool")}."
+            : $"Uninstalled {DevOpsToolsInstaller.Helpers.Plural.Count(removed, "tool")}; {failures.Count} could not be removed.";
 
         await ScanInstalledToolsAsync();
 
         if (failures.Count > 0)
         {
-            ToastService.Show("Some tools could not be removed", string.Join("  ·  ", failures.Take(3)));
+            ToastService.Show("Some tools could not be removed", string.Join("  ·  ", failures.Take(3)), NoteKind.Warning);
         }
     }
 
@@ -1386,7 +1389,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
         var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
         dataPackage.SetText(markdown);
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-        StatusText.Text = $"Copied {tools.Count} tool(s) as a Markdown table to the clipboard.";
+        StatusText.Text = $"Copied {DevOpsToolsInstaller.Helpers.Plural.Count(tools.Count, "tool")} as a Markdown table to the clipboard.";
     }
 
     private async void ExportReport_Click(object sender, RoutedEventArgs e)
@@ -1422,7 +1425,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                     {
                         new TextBlock
                         {
-                            Text = $"Report for {count} installed tool(s) written to:",
+                            Text = $"Report for {DevOpsToolsInstaller.Helpers.Plural.Count(count, "installed tool")} written to:",
                             TextWrapping = TextWrapping.Wrap
                         },
                         new TextBox
@@ -1484,7 +1487,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                     {
                         new TextBlock
                         {
-                            Text = $"{formatLabel} SBOM for {count} installed tool(s) written to:",
+                            Text = $"{formatLabel} SBOM for {DevOpsToolsInstaller.Helpers.Plural.Count(count, "installed tool")} written to:",
                             TextWrapping = TextWrapping.Wrap
                         },
                         new TextBox
@@ -1553,7 +1556,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                     Spacing = 8,
                     Children =
                     {
-                        new TextBlock { Text = $"Profile containing {_allInstalledTools.Count} tool(s) saved to:", TextWrapping = TextWrapping.Wrap },
+                        new TextBlock { Text = $"Profile containing {DevOpsToolsInstaller.Helpers.Plural.Count(_allInstalledTools.Count, "tool")} saved to:", TextWrapping = TextWrapping.Wrap },
                         new TextBox { Text = filePath, IsReadOnly = true, TextWrapping = TextWrapping.Wrap }
                     }
                 },
@@ -1588,7 +1591,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                     {
                         new TextBlock
                         {
-                            Text = $"Self-contained unattended bootstrap script for {_allInstalledTools.Count} tool(s) generated at:",
+                            Text = $"Self-contained unattended bootstrap script for {DevOpsToolsInstaller.Helpers.Plural.Count(_allInstalledTools.Count, "tool")} generated at:",
                             TextWrapping = TextWrapping.Wrap
                         },
                         new TextBox { Text = filePath, IsReadOnly = true, TextWrapping = TextWrapping.Wrap },
@@ -1596,7 +1599,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                         {
                             Text = "Execute this script in an elevated PowerShell session to provision any machine from scratch with zero prerequisites.",
                             FontSize = 12,
-                            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                             TextWrapping = TextWrapping.Wrap
                         }
                     }
@@ -1638,7 +1641,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                         {
                             new TextBlock
                             {
-                                Text = $"DevContainer package containing {toolsToExport.Count} tool configuration(s) generated at:",
+                                Text = $"DevContainer package containing {DevOpsToolsInstaller.Helpers.Plural.Count(toolsToExport.Count, "tool configuration")} generated at:",
                                 TextWrapping = TextWrapping.Wrap
                             },
                             new TextBox { Text = filePath, IsReadOnly = true, TextWrapping = TextWrapping.Wrap },
@@ -1646,7 +1649,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                             {
                                 Text = "Extract the .devcontainer folder into your project root and open in VS Code with the Dev Containers extension to develop in an isolated Linux container matching your DevOps toolchain.",
                                 FontSize = 12,
-                                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                                 TextWrapping = TextWrapping.Wrap
                             }
                         }

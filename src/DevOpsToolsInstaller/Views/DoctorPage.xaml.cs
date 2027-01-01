@@ -246,6 +246,16 @@ public sealed partial class DoctorPage : Page, IRefreshablePage
                 plan.MissingDirectories));
         }
 
+        if (plan.EmptySegments > 0)
+        {
+            stack.Children.Add(new TextBlock
+            {
+                Text = $"Remove {plan.EmptySegments} empty segment{(plan.EmptySegments == 1 ? "" : "s")} (stray semicolons)",
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 13
+            });
+        }
+
         stack.Children.Add(new TextBlock
         {
             Text = "Your current User PATH is backed up first, and an Undo button appears afterwards.",

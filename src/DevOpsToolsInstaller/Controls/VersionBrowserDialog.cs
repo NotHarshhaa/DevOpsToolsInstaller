@@ -46,7 +46,7 @@ public static class VersionBrowserDialog
     {
         if (xamlRoot is null || tool is null) return false;
 
-        var secondary = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+        var secondary = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
         var latestVersion = Normalize(tool.OriginalVersion);
         var entries = new List<Entry>();
         Entry? selected = null;

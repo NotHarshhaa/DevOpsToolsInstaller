@@ -296,13 +296,13 @@ public sealed partial class SettingsPage : Page
         CompletionStatusText.Text = inProfile ? "Configured in $PROFILE" : "Not configured";
         if (inProfile)
         {
-            CompletionStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            CompletionStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            CompletionStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            CompletionStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
         }
         else
         {
-            CompletionStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
-            CompletionStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+            CompletionStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorDefaultBrush");
+            CompletionStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
         }
     }
 
@@ -312,15 +312,15 @@ public sealed partial class SettingsPage : Page
         if (onPath)
         {
             PathStatusText.Text = "On User PATH";
-            PathStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            PathStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            PathStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            PathStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
             AddToPathButton.IsEnabled = false;
         }
         else
         {
             PathStatusText.Text = "Not on PATH";
-            PathStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
-            PathStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+            PathStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorDefaultBrush");
+            PathStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
             AddToPathButton.IsEnabled = true;
         }
     }
@@ -421,7 +421,7 @@ public sealed partial class SettingsPage : Page
             SettingsService.SaveSettings();
             ShowNotice(
                 days > 0
-                    ? $"Download cache will be cleaned automatically — artifacts older than {days} day(s) are removed at startup."
+                    ? $"Download cache will be cleaned automatically — artifacts older than {DevOpsToolsInstaller.Helpers.Plural.Count(days, "day")} are removed at startup."
                     : "Download cache auto-cleanup disabled.",
                 InfoBarSeverity.Success);
         }
@@ -487,7 +487,7 @@ public sealed partial class SettingsPage : Page
         {
             Text = $"Total entries: {doc.TotalEntries} • Unique valid entries: {doc.CleanedEntries.Count}",
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
 
         dialog.Content = sp;
@@ -503,7 +503,7 @@ public sealed partial class SettingsPage : Page
         if (res.Success)
         {
             ShowNotice(
-                $"{res.Message} Removed {res.RemovedDuplicatesCount} duplicate(s) and {res.RemovedMissingCount} broken path(s).",
+                $"{res.Message} Removed {DevOpsToolsInstaller.Helpers.Plural.Count(res.RemovedDuplicatesCount, "duplicate")} and {DevOpsToolsInstaller.Helpers.Plural.Count(res.RemovedMissingCount, "broken path")}.",
                 InfoBarSeverity.Success);
         }
         else
@@ -660,10 +660,10 @@ public sealed partial class SettingsPage : Page
             return;
         }
 
-        var text = $"{scan.ArtifactCount} artifact(s) • {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}";
+        var text = $"{DevOpsToolsInstaller.Helpers.Plural.Count(scan.ArtifactCount, "artifact")} • {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}";
         if (scan.PartialCount > 0)
         {
-            text += $", plus {scan.PartialCount} interrupted transfer(s) • {StorageManagerService.FormatBytes(scan.PartialBytes)}";
+            text += $", plus {DevOpsToolsInstaller.Helpers.Plural.Count(scan.PartialCount, "interrupted transfer")} • {StorageManagerService.FormatBytes(scan.PartialBytes)}";
         }
         text += $" — {StorageManagerService.FormatBytes(scan.ReclaimableBytes)} reclaimable";
         StorageText.Text = text;
@@ -713,6 +713,9 @@ public sealed partial class SettingsPage : Page
             {
                 foreach (var tool in mw.Tools)
                 {
+                    // Transfers that are running or waiting for their slot keep their state.
+                    if (tool.Status is Models.ToolStatus.Downloading or Models.ToolStatus.Scheduled) continue;
+
                     if (!System.IO.File.Exists(System.IO.Path.Combine(folder, tool.FileName)))
                     {
                         tool.Status = Models.ToolStatus.NotDownloaded;
@@ -724,7 +727,7 @@ public sealed partial class SettingsPage : Page
                 {
                     var queued = mw.DownloadQueue[i];
                     if (!System.IO.File.Exists(System.IO.Path.Combine(folder, queued.FileName)) &&
-                        queued.Status != Models.ToolStatus.Downloading)
+                        queued.Status is not (Models.ToolStatus.Downloading or Models.ToolStatus.Scheduled))
                     {
                         mw.DownloadQueue.RemoveAt(i);
                     }
@@ -762,8 +765,8 @@ public sealed partial class SettingsPage : Page
         var ok = SettingsService.CreateDesktopShortcut();
         if (ok)
         {
-            ShortcutStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            ShortcutStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            ShortcutStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            ShortcutStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
             ShortcutStatusText.Text = "Desktop Shortcut Created";
             ShowNotice("Desktop shortcut created with official logo.", InfoBarSeverity.Success);
         }
@@ -778,8 +781,8 @@ public sealed partial class SettingsPage : Page
         var ok = SettingsService.CreateStartMenuShortcut();
         if (ok)
         {
-            ShortcutStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            ShortcutStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            ShortcutStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            ShortcutStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
             ShortcutStatusText.Text = "Start Menu Shortcut Created";
             ShowNotice("Start Menu shortcut created with official logo.", InfoBarSeverity.Success);
         }
@@ -814,7 +817,7 @@ public sealed partial class SettingsPage : Page
                 ? "Active in your PowerShell profile ($PROFILE)"
                 : "Not yet configured in your PowerShell profile",
             FontSize = 12,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
 
         var psRadio = new RadioButton { Content = "PowerShell ($PROFILE)", IsChecked = true, Margin = new Thickness(0, 0, 12, 0) };
@@ -876,7 +879,7 @@ public sealed partial class SettingsPage : Page
         {
             Text = "Enable instant tab completion for tools installed on your workstation.",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         root.Children.Add(radioPanel);
         root.Children.Add(snippetBox);
@@ -918,8 +921,8 @@ public sealed partial class SettingsPage : Page
             UpdateCheckRing.IsActive = true;
             UpdateCheckRing.Visibility = Visibility.Visible;
             UpdateStatusBadgeText.Text = "Checking…";
-            UpdateStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
-            UpdateStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+            UpdateStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorDefaultBrush");
+            UpdateStatusBadgeText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
 
             // Store installs have package identity: the Store is the only valid
             // update channel and GitHub Releases must never be queried there
@@ -945,8 +948,8 @@ public sealed partial class SettingsPage : Page
             if (release.IsUpdateAvailable)
             {
                 UpdateStatusBadgeText.Text = $"Update {release.TagName} Available";
-                UpdateStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-                UpdateStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+                UpdateStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+                UpdateStatusBadgeText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
 
                 UpdateAvailableTitle.Text = $"Update Available — {release.TagName}";
                 UpdateAvailableSubtitle.Text = string.IsNullOrWhiteSpace(release.Title)
@@ -961,8 +964,8 @@ public sealed partial class SettingsPage : Page
             {
                 UpdateAvailableBanner.Visibility = Visibility.Collapsed;
                 UpdateStatusBadgeText.Text = $"Up to date (v{AppUpdaterService.CurrentVersion})";
-                UpdateStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-                UpdateStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+                UpdateStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+                UpdateStatusBadgeText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
                 ShowNotice($"You are running the latest version of DevOps Tools Installer (v{AppUpdaterService.CurrentVersion}).", InfoBarSeverity.Success);
             }
         }
@@ -994,8 +997,8 @@ public sealed partial class SettingsPage : Page
             _discoveredRelease = null;
             _isStoreUpdate = true;
             UpdateStatusBadgeText.Text = "Store Update Available";
-            UpdateStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            UpdateStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            UpdateStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            UpdateStatusBadgeText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
 
             UpdateAvailableTitle.Text = "Update Available — Microsoft Store";
             UpdateAvailableSubtitle.Text = $"Current version: v{store.CurrentVersion}. A newer build is available in the Microsoft Store — install it directly, or open the Store to update.";
@@ -1007,8 +1010,8 @@ public sealed partial class SettingsPage : Page
             _isStoreUpdate = false;
             UpdateAvailableBanner.Visibility = Visibility.Collapsed;
             UpdateStatusBadgeText.Text = $"Up to date (v{AppUpdaterService.CurrentVersion})";
-            UpdateStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"];
-            UpdateStatusBadgeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorSuccessBrush"];
+            UpdateStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush");
+            UpdateStatusBadgeText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush");
             ShowNotice("Updates for this installation are managed by the Microsoft Store. You are on the latest version the Store has.", InfoBarSeverity.Success);
         }
     }
@@ -1510,7 +1513,7 @@ public sealed partial class SettingsPage : Page
             {
                 Text = "No private catalog feeds subscribed yet.",
                 FontSize = 12,
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
             return;
         }
@@ -1519,8 +1522,8 @@ public sealed partial class SettingsPage : Page
         {
             var card = new Border
             {
-                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
-                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
+                BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(12, 8, 12, 8)
@@ -1541,13 +1544,13 @@ public sealed partial class SettingsPage : Page
                 {
                     Padding = new Thickness(4, 1, 4, 1),
                     CornerRadius = new CornerRadius(3),
-                    Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentFillColorDefaultBrush"]
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentFillColorDefaultBrush")
                 };
                 lockBadge.Child = new TextBlock
                 {
                     Text = "IT Enforced",
                     FontSize = 10,
-                    Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextOnAccentFillColorPrimaryBrush")
                 };
                 title.Children.Add(lockBadge);
             }
@@ -1557,7 +1560,7 @@ public sealed partial class SettingsPage : Page
             {
                 Text = $"{feed.Url} • {feed.StatusText}",
                 FontSize = 11,
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
 
             Grid.SetColumn(info, 0);
@@ -1672,8 +1675,8 @@ public sealed partial class SettingsPage : Page
         if (EnterprisePolicyService.IsPolicyActive)
         {
             PolicyStatusText.Text = $"Managed by {EnterprisePolicyService.Current.OrganizationName}";
-            PolicyStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
-            PolicyStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"];
+            PolicyStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentFillColorDefaultBrush");
+            PolicyStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextOnAccentFillColorPrimaryBrush");
 
             if (EnterprisePolicyService.AreSettingsLocked)
             {
@@ -1685,8 +1688,8 @@ public sealed partial class SettingsPage : Page
         else
         {
             PolicyStatusText.Text = "Standard (Unmanaged)";
-            PolicyStatusBadge.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["ControlFillColorDefaultBrush"];
-            PolicyStatusText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+            PolicyStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush");
+            PolicyStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
         }
     }
 

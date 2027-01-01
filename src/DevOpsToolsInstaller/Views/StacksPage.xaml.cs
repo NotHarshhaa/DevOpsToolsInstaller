@@ -442,11 +442,13 @@ public sealed partial class StacksPage : Page, IRefreshablePage
         _stacksWrapGrid ??= FindVisualChild<ItemsWrapGrid>(StacksGridView);
         if (_stacksWrapGrid is null) return;
 
-        var availableWidth = StacksGridView.ActualWidth - 24;
+        // The right padding plus each cell's own 12 px gutter lines the last card
+        // up with the page's 32 px content margin.
+        var availableWidth = StacksGridView.ActualWidth - StacksGridView.Padding.Left - StacksGridView.Padding.Right;
         if (availableWidth <= 0) return;
 
         int columns = Math.Max(1, Math.Min(3, (int)(availableWidth / 360)));
-        var itemWidth = (availableWidth / columns) - 14;
+        var itemWidth = Math.Floor(availableWidth / columns);
         _stacksWrapGrid.ItemWidth = itemWidth;
 
         // Re-measuring instantiates every card template, so only do it when the
@@ -468,7 +470,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             return 0;
         }
 
-        const double containerMargin = 12; // GridViewItem Margin="6"
+        const double containerMargin = 12; // GridViewItem Margin="0,0,12,12"
         var contentWidth = Math.Max(80, itemWidth - containerMargin);
         double tallest = 0;
 
@@ -985,7 +987,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                             {
                                 Text = "Extract into your repository root and launch in VS Code with Remote-Containers to develop inside an isolated environment with this exact stack pre-configured.",
                                 FontSize = 12,
-                                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                                 TextWrapping = TextWrapping.Wrap
                             }
                         }
@@ -1149,7 +1151,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
         ApplyFilter();
 
         ShowInfoBar(InfoBarSeverity.Success, "Stack Saved",
-            $"'{bundle.Name}' saved with {bundle.Tools.Count} tool(s). It is now available under presets and quick stacks.");
+            $"'{bundle.Name}' saved with {DevOpsToolsInstaller.Helpers.Plural.Count(bundle.Tools.Count, "tool")}. It is now available under presets and quick stacks.");
     }
 
     private async void DetailExportOffline_Click(object sender, RoutedEventArgs e)
@@ -1190,7 +1192,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             if (res.Success)
             {
                 ShowInfoBar(InfoBarSeverity.Success, "Offline Bundle Ready",
-                    $"Successfully exported {res.ToolsExported} tool(s) to '{res.DestinationPath}'. Ready for air-gapped deployment.");
+                    $"Successfully exported {DevOpsToolsInstaller.Helpers.Plural.Count(res.ToolsExported, "tool")} to '{res.DestinationPath}'. Ready for air-gapped deployment.");
                 ToastService.Show("Offline Bundle Ready", $"Exported {bundle.Name} to {res.DestinationPath}", NoteKind.Success);
             }
             else
@@ -1239,7 +1241,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             if (res.Success)
             {
                 ShowInfoBar(InfoBarSeverity.Success, "Offline Bundle Ready",
-                    $"Successfully exported {res.ToolsExported} tool(s) to '{res.DestinationPath}'.");
+                    $"Successfully exported {DevOpsToolsInstaller.Helpers.Plural.Count(res.ToolsExported, "tool")} to '{res.DestinationPath}'.");
                 ToastService.Show("Offline Bundle Ready", $"Exported custom stack to {res.DestinationPath}", NoteKind.Success);
             }
             else
@@ -1330,12 +1332,12 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             if (unknownToolIds.Count > 0)
             {
                 ShowInfoBar(InfoBarSeverity.Warning, $"Stack '{stack.Name}' Imported with Warnings",
-                    $"Loaded {stack.Tools.Count} tool(s). {unknownToolIds.Count} unknown tool ID(s) were ignored: {string.Join(", ", unknownToolIds)}");
+                    $"Loaded {DevOpsToolsInstaller.Helpers.Plural.Count(stack.Tools.Count, "tool")}. {DevOpsToolsInstaller.Helpers.Plural.Count(unknownToolIds.Count, "unknown tool ID")} were ignored: {string.Join(", ", unknownToolIds)}");
             }
             else
             {
                 ShowInfoBar(InfoBarSeverity.Success, "Import Successful",
-                    $"Successfully imported '{stack.Name}' with {stack.Tools.Count} tool(s).");
+                    $"Successfully imported '{stack.Name}' with {DevOpsToolsInstaller.Helpers.Plural.Count(stack.Tools.Count, "tool")}.");
             }
         }
         catch (Exception ex)
@@ -1404,7 +1406,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                             {
                                 Text = $"{match.Source}: {match.SourceDetail}",
                                 FontSize = 11,
-                                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                                 TextTrimming = TextTrimming.CharacterEllipsis
                             }
                         }
@@ -1439,7 +1441,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                     Text = string.Join("\n", extras),
                     FontSize = 11,
                     TextWrapping = TextWrapping.Wrap,
-                    Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
             }
 
@@ -1466,7 +1468,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             }
 
             ToastService.Show("Devcontainer Imported",
-                $"{selected} tool(s) from '{result.ContainerName}' selected in the catalog.");
+                $"{DevOpsToolsInstaller.Helpers.Plural.Count(selected, "tool")} from '{result.ContainerName}' selected in the catalog.");
             mw.NavigateTo("Catalog");
         }
         catch (Exception ex)

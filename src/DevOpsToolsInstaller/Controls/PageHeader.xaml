@@ -5,9 +5,10 @@
     IsTabStop="False">
 
     <!-- Shared page header: title, optional count badge, optional subtitle and
-         optional right-aligned actions. Below the wide breakpoint the actions
-         drop onto their own row so nothing is squeezed out on narrow windows. -->
-    <Grid x:Name="HeaderGrid" ColumnSpacing="16" RowSpacing="0" Margin="0,0,32,0">
+         optional right-aligned actions. When the title and the actions no longer
+         fit side by side the actions drop onto their own row (see code-behind),
+         so the title is never squeezed out. -->
+    <Grid x:Name="HeaderGrid" SizeChanged="HeaderGrid_SizeChanged" ColumnSpacing="16" RowSpacing="0" Margin="0,0,32,0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -17,37 +18,6 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup x:Name="HeaderLayoutStates">
-                <!-- Narrow: actions move to their own row, left aligned. -->
-                <VisualState x:Name="NarrowHeader">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="0" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="ActionsHost.(Grid.Row)" Value="1" />
-                        <Setter Target="ActionsHost.(Grid.Column)" Value="0" />
-                        <Setter Target="ActionsHost.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="ActionsHost.HorizontalAlignment" Value="Left" />
-                        <Setter Target="ActionsHost.Margin" Value="0,10,0,0" />
-                    </VisualState.Setters>
-                </VisualState>
-                <!-- Wide: actions sit inline to the right of the title. -->
-                <VisualState x:Name="WideHeader">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="780" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="ActionsHost.(Grid.Row)" Value="0" />
-                        <Setter Target="ActionsHost.(Grid.Column)" Value="1" />
-                        <Setter Target="ActionsHost.(Grid.ColumnSpan)" Value="1" />
-                        <Setter Target="ActionsHost.HorizontalAlignment" Value="Right" />
-                        <Setter Target="ActionsHost.Margin" Value="0" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
-
         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2" VerticalAlignment="Center">
             <StackPanel.ChildrenTransitions>
                 <TransitionCollection>
@@ -55,7 +25,7 @@
                 </TransitionCollection>
             </StackPanel.ChildrenTransitions>
 
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <StackPanel x:Name="TitleRow" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock x:Name="TitleText" Text="Page title"
                            Style="{StaticResource PageTitleStyle}"
                            VerticalAlignment="Center"

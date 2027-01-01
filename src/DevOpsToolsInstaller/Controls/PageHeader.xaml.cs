@@ -72,5 +72,33 @@ public sealed partial class PageHeader : UserControl
             : Visibility.Visible;
 
         ActionsHost.Content = _actionsContent;
+        UpdateActionsPlacement(HeaderGrid.ActualWidth);
+    }
+
+    private void HeaderGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        => UpdateActionsPlacement(e.NewSize.Width);
+
+    /// <summary>
+    /// Keeps the actions beside the title while both fit and moves them onto
+    /// their own row otherwise. Uses the measured sizes rather than a window
+    /// breakpoint because action widths differ a lot between pages.
+    /// </summary>
+    private void UpdateActionsPlacement(double availableWidth)
+    {
+        if (availableWidth <= 0 || ActionsHost.Content is null) return;
+
+        var unlimited = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        TitleRow.Measure(unlimited);
+        ActionsHost.Measure(unlimited);
+
+        var margin = ActionsHost.Margin.Left + ActionsHost.Margin.Right;
+        var needed = TitleRow.DesiredSize.Width + ActionsHost.DesiredSize.Width - margin + HeaderGrid.ColumnSpacing;
+        var stacked = needed > availableWidth;
+
+        Grid.SetRow(ActionsHost, stacked ? 1 : 0);
+        Grid.SetColumn(ActionsHost, stacked ? 0 : 1);
+        Grid.SetColumnSpan(ActionsHost, stacked ? 2 : 1);
+        ActionsHost.HorizontalAlignment = stacked ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        ActionsHost.Margin = stacked ? new Thickness(0, 10, 0, 0) : new Thickness(0);
     }
 }

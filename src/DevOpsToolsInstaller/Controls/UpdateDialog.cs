@@ -41,7 +41,7 @@ public static class UpdateDialog
             Width = 48,
             Height = 48,
             CornerRadius = new CornerRadius(10),
-            Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Center
         };
         var logoImg = new Image
@@ -68,20 +68,20 @@ public static class UpdateDialog
             {
                 Text = $"Current: v{AppUpdaterService.CurrentVersion}",
                 FontSize = 11,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             }
         };
         var arrowIcon = new FontIcon
         {
             Glyph = "\uE72A",
             FontSize = 11,
-            Foreground = (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentTextFillColorPrimaryBrush"),
             VerticalAlignment = VerticalAlignment.Center
         };
         var newBadge = new Border
         {
-            Background = (Brush)Application.Current.Resources["SystemFillColorSuccessBackgroundBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"],
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBackgroundBrush"),
+            BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(8, 2, 8, 2),
@@ -90,7 +90,7 @@ public static class UpdateDialog
                 Text = $"Latest: {release.TagName}",
                 FontSize = 11,
                 FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
             }
         };
 
@@ -113,7 +113,7 @@ public static class UpdateDialog
             {
                 Text = $"Published on {release.PublishedAt.Value.LocalDateTime:MMMM dd, yyyy}",
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             };
             titleStack.Children.Add(dateText);
         }
@@ -143,7 +143,7 @@ public static class UpdateDialog
         {
             Text = sizeMB > 0 ? $"Official Release Binary • {sizeMB:F1} MB" : "Official Release Binary",
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
         assetInfoStack.Children.Add(assetNameText);
         assetInfoStack.Children.Add(assetSubText);
@@ -163,7 +163,7 @@ public static class UpdateDialog
                     Spacing = 5,
                     Children =
                     {
-                        new FontIcon { Glyph = "\uE72E", FontSize = 10, Foreground = (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"] },
+                        new FontIcon { Glyph = "\uE72E", FontSize = 10, Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentTextFillColorPrimaryBrush") },
                         new TextBlock { Text = "SHA256 Verified", FontSize = 10, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }
                     }
                 }
@@ -191,8 +191,8 @@ public static class UpdateDialog
         };
         var notesBorder = new Border
         {
-            Background = (Brush)Application.Current.Resources["ControlFillColorSecondaryBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
+            BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(12)
@@ -205,7 +205,7 @@ public static class UpdateDialog
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             LineHeight = 18,
-            Foreground = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorPrimaryBrush")
         };
         notesScroll.Content = notesText;
         notesBorder.Child = notesScroll;
@@ -229,7 +229,7 @@ public static class UpdateDialog
         {
             Text = "Preparing download...",
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
 
         progressContainer.Children.Add(progressBar);
@@ -240,7 +240,7 @@ public static class UpdateDialog
         var errorText = new TextBlock
         {
             Visibility = Visibility.Collapsed,
-            Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorCriticalBrush"),
             TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"]
         };

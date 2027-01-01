@@ -268,7 +268,10 @@ public sealed class ToolDefinition : INotifyPropertyChanged
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsDownloaded));
                 OnPropertyChanged(nameof(IsDownloadedOrInstalled));
+                OnPropertyChanged(nameof(ShowInstalledBadge));
                 OnPropertyChanged(nameof(IsDownloading));
+                OnPropertyChanged(nameof(IsScheduled));
+                OnPropertyChanged(nameof(IsFailed));
                 OnPropertyChanged(nameof(ActionStatusText));
                 OnPropertyChanged(nameof(ActionLabel));
                 OnPropertyChanged(nameof(InstalledVersionLabel));
@@ -326,6 +329,7 @@ public sealed class ToolDefinition : INotifyPropertyChanged
                 _isInstalled = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsDownloadedOrInstalled));
+                OnPropertyChanged(nameof(ShowInstalledBadge));
                 OnPropertyChanged(nameof(ActionStatusText));
                 OnPropertyChanged(nameof(ActionLabel));
                 OnPropertyChanged(nameof(InstalledVersionLabel));
@@ -376,6 +380,8 @@ public sealed class ToolDefinition : INotifyPropertyChanged
                 OnPropertyChanged(nameof(DisplayDetectedVersion));
                 OnPropertyChanged(nameof(InstalledVersionLabel));
                 OnPropertyChanged(nameof(HasActionableUpdate));
+                OnPropertyChanged(nameof(UpdateTransitionText));
+                OnPropertyChanged(nameof(ShowInstalledBadge));
                 OnPropertyChanged(nameof(HasDetectedVersion));
                 OnPropertyChanged(nameof(VersionColumnText));
                 OnPropertyChanged(nameof(CanToggleUpdateIgnore));
@@ -537,25 +543,7 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     /// </summary>
     private bool TryCompareVersions(out int catalogComparedToInstalled)
     {
-        catalogComparedToInstalled = 0;
-
-        if (string.IsNullOrWhiteSpace(DetectedVersion) || string.IsNullOrWhiteSpace(Version))
-            return false;
-
-        if (System.Version.TryParse(CleanVersion(DetectedVersion), out var vDet) &&
-            System.Version.TryParse(CleanVersion(Version), out var vCat))
-        {
-            catalogComparedToInstalled = vCat.CompareTo(vDet);
-            return true;
-        }
-
-        return false;
-    }
-
-    private static string CleanVersion(string v)
-    {
-        var match = System.Text.RegularExpressions.Regex.Match(v, @"\b(\d+(\.\d+){1,3})\b");
-        return match.Success ? match.Groups[1].Value : v.Trim().TrimStart('v', 'V');
+        return Helpers.VersionComparer.TryCompare(Version, DetectedVersion, out catalogComparedToInstalled);
     }
 
     private string _healthStatus = "Not Tested";
@@ -804,7 +792,24 @@ public sealed class ToolDefinition : INotifyPropertyChanged
     public bool IsFailed => Status == ToolStatus.Failed;
 
     [JsonIgnore]
-    public string ActionStatusText => IsDownloadedOrInstalled ? "Installed" : "Install";
+    public string ActionStatusText => IsInstalled ? "Installed" : Status == ToolStatus.Downloaded ? "Downloaded" : "Install";
+
+    /// <summary>
+    /// True when running the install step would change something on this machine:
+    /// the tool is missing, out of date, or another version has been picked.
+    /// </summary>
+    [JsonIgnore]
+    public bool CanInstallSelection =>
+        !IsInstalled || HasUpdate ||
+        (IsPreviousVersionSelected && !string.Equals(SelectedVersion, DetectedVersion, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>"1.2.0 → 1.3.0" for the catalog card's update badge.</summary>
+    [JsonIgnore]
+    public string UpdateTransitionText => HasUpdate ? $"{DetectedVersion} → {_originalVersion ?? Version}" : string.Empty;
+
+    /// <summary>Installed and not outdated — the update badge replaces this one otherwise.</summary>
+    [JsonIgnore]
+    public bool ShowInstalledBadge => IsDownloadedOrInstalled && !HasUpdate;
 
     [JsonIgnore]
     public bool IsAccentPurple =>

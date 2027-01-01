@@ -38,8 +38,8 @@ public sealed class WorkstationProfile
 
     [JsonIgnore]
     public string Subtitle => string.IsNullOrWhiteSpace(Description)
-        ? $"{ToolCount} tool(s) · {SourceLabel} · updated {CreatedLabel}"
-        : $"{Description} · {ToolCount} tool(s)";
+        ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(ToolCount, "tool")} · {SourceLabel} · updated {CreatedLabel}"
+        : $"{Description} · {DevOpsToolsInstaller.Helpers.Plural.Count(ToolCount, "tool")}";
 }
 
 /// <summary>

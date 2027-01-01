@@ -39,7 +39,7 @@ public static class ProjectManifestDialog
         var introText = new TextBlock
         {
             Text = "devtools.json in a repo pins the exact tools and versions a team needs. New teammates click 'Install what this project needs' to be ready in minutes, while CI verifies zero drift against devtools.lock.json.",
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             FontSize = 13,
             TextWrapping = TextWrapping.Wrap
         };
@@ -111,7 +111,7 @@ public static class ProjectManifestDialog
         // Progress bar (initially collapsed)
         var progressPanel = new StackPanel { Spacing = 6, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
         var pBar = new ProgressBar { Minimum = 0, Maximum = 100, Value = 0 };
-        var pText = new TextBlock { Text = "Preparing...", FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] };
+        var pText = new TextBlock { Text = "Preparing...", FontSize = 12, Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush") };
         progressPanel.Children.Add(pBar);
         progressPanel.Children.Add(pText);
         root.Children.Add(progressPanel);
@@ -144,7 +144,7 @@ public static class ProjectManifestDialog
             statusInfo.IsOpen = true;
             statusInfo.Severity = currentPlan.InstallCount > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
             statusInfo.Title = string.IsNullOrWhiteSpace(manifest.Project) ? "Project Manifest Loaded" : $"Project: {manifest.Project}";
-            statusInfo.Message = $"{currentPlan.SatisfiedCount} tool(s) satisfied, {currentPlan.InstallCount} need(s) installation or version alignment.";
+            statusInfo.Message = $"{DevOpsToolsInstaller.Helpers.Plural.Count(currentPlan.SatisfiedCount, "tool")} satisfied, {DevOpsToolsInstaller.Helpers.Plural.Count(currentPlan.InstallCount, "need")} installation or version alignment.";
 
             installBtn.IsEnabled = currentPlan.InstallCount > 0;
             installBtn.Content = $"Install what this project needs ({currentPlan.InstallCount})";
@@ -161,7 +161,7 @@ public static class ProjectManifestDialog
             {
                 var card = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
                     CornerRadius = new CornerRadius(6),
                     Padding = new Thickness(12, 8, 12, 8)
                 };
@@ -176,8 +176,8 @@ public static class ProjectManifestDialog
                     Glyph = item.State == ManifestToolState.Satisfied ? "\uE73E" : "\uE7BA",
                     FontSize = 14,
                     Foreground = item.State == ManifestToolState.Satisfied
-                        ? (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"]
-                        : (Brush)Application.Current.Resources["SystemFillColorCautionBrush"],
+                        ? DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
+                        : DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorCautionBrush"),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 Grid.SetColumn(icon, 0);
@@ -189,14 +189,14 @@ public static class ProjectManifestDialog
                 {
                     Text = item.Detail,
                     FontSize = 11,
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
                 Grid.SetColumn(titlePanel, 1);
                 itemGrid.Children.Add(titlePanel);
 
                 var verBadge = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["CustomAccentSubtleBrush"],
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentSubtleBrush"),
                     CornerRadius = new CornerRadius(4),
                     Padding = new Thickness(8, 2, 8, 2),
                     VerticalAlignment = VerticalAlignment.Center
@@ -206,7 +206,7 @@ public static class ProjectManifestDialog
                     Text = $"v{item.RequiredVersion}",
                     FontSize = 11,
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                    Foreground = (Brush)Application.Current.Resources["CustomAccentPrimaryBrush"]
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
                 };
                 Grid.SetColumn(verBadge, 2);
                 itemGrid.Children.Add(verBadge);
@@ -269,7 +269,7 @@ public static class ProjectManifestDialog
             statusInfo.IsOpen = true;
             statusInfo.Severity = result.AllOK ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
             statusInfo.Title = result.AllOK ? "Project Dependencies Ready!" : "Install Completed with Warnings";
-            statusInfo.Message = $"{result.Installed} tool(s) installed/aligned. devtools.lock.json written with SHA-256 hashes.";
+            statusInfo.Message = $"{DevOpsToolsInstaller.Helpers.Plural.Count(result.Installed, "tool")} installed/aligned. devtools.lock.json written with SHA-256 hashes.";
         };
 
         verifyBtn.Click += (s, e) =>

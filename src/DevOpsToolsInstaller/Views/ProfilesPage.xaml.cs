@@ -170,7 +170,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
 
         var profile = ProfileStoreService.CreateFromSelection(template.Name, template.Description, ids);
         RefreshProfiles();
-        ShowNotice($"Created profile '{profile.Name}' from template ({profile.ToolCount} tool(s)).",
+        ShowNotice($"Created profile '{profile.Name}' from template ({DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}).",
             InfoBarSeverity.Success);
     }
 
@@ -190,7 +190,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         if (mw is null) return;
         var profile = ProfileStoreService.CaptureFromInstalled(name, description, mw.Tools.ToList());
         RefreshProfiles();
-        ShowNotice($"Profile '{profile.Name}' captured with {profile.ToolCount} tool(s).", InfoBarSeverity.Success);
+        ShowNotice($"Profile '{profile.Name}' captured with {DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}.", InfoBarSeverity.Success);
     }
 
     private async void NewProfileFromSelection_Click(object sender, RoutedEventArgs e)
@@ -207,7 +207,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
 
         var (name, description, ok) = await PromptNameAsync(
             "New profile from selection",
-            $"Save the {selected.Count} catalog-selected tool(s) as a named profile.",
+            $"Save the {DevOpsToolsInstaller.Helpers.Plural.Count(selected.Count, "catalog-selected tool")} as a named profile.",
             $"Selected tools — {DateTime.Now:yyyy-MM-dd}",
             allowDescription: true);
 
@@ -215,7 +215,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
 
         var profile = ProfileStoreService.CreateFromSelection(name, description, selected);
         RefreshProfiles();
-        ShowNotice($"Profile '{profile.Name}' saved with {profile.ToolCount} tool(s).", InfoBarSeverity.Success);
+        ShowNotice($"Profile '{profile.Name}' saved with {DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}.", InfoBarSeverity.Success);
     }
 
     private async void ImportProfile_Click(object sender, RoutedEventArgs e)
@@ -240,7 +240,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
 
         ProfileStoreService.Save(profile);
         RefreshProfiles();
-        ShowNotice($"Imported profile '{profile.Name}' ({profile.ToolCount} tool(s)).", InfoBarSeverity.Success);
+        ShowNotice($"Imported profile '{profile.Name}' ({DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}).", InfoBarSeverity.Success);
     }
 
     private void ApplyProfile_Click(object sender, RoutedEventArgs e)
@@ -254,9 +254,9 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         // below, so a notice rendered here is never seen by the user.
         ToastService.Show(
             $"Profile '{profile.Name}' Applied",
-            $"Selected {count} tool(s) in the catalog. Review the selection and download.");
+            $"Selected {DevOpsToolsInstaller.Helpers.Plural.Count(count, "tool")} in the catalog. Review the selection and download.");
         mw.NavigateTo("Catalog");
-        ShowNotice($"Applied '{profile.Name}': selected {count} tool(s) in the catalog.", InfoBarSeverity.Success);
+        ShowNotice($"Applied '{profile.Name}': selected {DevOpsToolsInstaller.Helpers.Plural.Count(count, "tool")} in the catalog.", InfoBarSeverity.Success);
     }
 
     private async void InstallProfile_Click(object sender, RoutedEventArgs e)
@@ -342,7 +342,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         if (mw is null) return;
         var snapshot = SnapshotService.Capture(name, mw.Tools.ToList());
         RefreshSnapshots();
-        ShowNotice($"Snapshot '{snapshot.Name}' captured ({snapshot.ToolCount} tool(s)).", InfoBarSeverity.Success);
+        ShowNotice($"Snapshot '{snapshot.Name}' captured ({DevOpsToolsInstaller.Helpers.Plural.Count(snapshot.ToolCount, "tool")}).", InfoBarSeverity.Success);
     }
 
     private async void DiffSnapshot_Click(object sender, RoutedEventArgs e)
@@ -396,7 +396,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         var dialog = new ContentDialog
         {
             Title = $"Restore '{snapshot.Name}'?",
-            Content = $"This will download and install {missing.Count} tool(s) that are in the snapshot but missing now:\n\n" +
+            Content = $"This will download and install {DevOpsToolsInstaller.Helpers.Plural.Count(missing.Count, "tool")} that are in the snapshot but missing now:\n\n" +
                       string.Join("\n", missing.Take(12).Select(t => $"• {t.Name}")) +
                       (missing.Count > 12 ? $"\n… and {missing.Count - 12} more" : ""),
             PrimaryButtonText = "Restore",
@@ -512,7 +512,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         {
             Text = "Reinstall a tool at a previously installed version. The current version is replaced by re-downloading the older artifact.",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         panel.Children.Add(toolCombo);
         panel.Children.Add(versionCombo);
@@ -669,12 +669,12 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         if (DownloadSchedulerService.IsOffPeakActive)
         {
             foreach (var tool in toInstall) { tool.Status = ToolStatus.Scheduled; tool.Progress = 0; }
-            ShowNotice($"{label}: {toInstall.Count} tool(s) queued for off-peak hours.", InfoBarSeverity.Informational);
+            ShowNotice($"{label}: {DevOpsToolsInstaller.Helpers.Plural.Count(toInstall.Count, "tool")} queued for off-peak hours.", InfoBarSeverity.Informational);
             mw.NavigateTo("Downloads");
             return;
         }
 
-        ShowNotice($"Installing {toInstall.Count} tool(s) from {label}…", InfoBarSeverity.Informational);
+        ShowNotice($"Installing {DevOpsToolsInstaller.Helpers.Plural.Count(toInstall.Count, "tool")} from {label}…", InfoBarSeverity.Informational);
         mw.NavigateTo("Downloads");
 
         var dlFolder = DownloadService.DefaultDownloadsFolder;
@@ -708,7 +708,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
 
             dispatcher.TryEnqueue(() =>
             {
-                ToastService.Show($"{label}", $"{installed}/{toInstall.Count} tool(s) ready.");
+                ToastService.Show($"{label}", $"{installed}/{DevOpsToolsInstaller.Helpers.Plural.Count(toInstall.Count, "tool")} ready.");
                 RefreshProfiles();
                 RefreshSnapshots();
             });
@@ -732,7 +732,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
         {
             Text = message,
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         panel.Children.Add(nameBox);
         panel.Children.Add(descBox);
@@ -771,7 +771,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             Text = lines.Count > 0 ? string.Join("\n", lines) : (emptyText ?? "—"),
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
     }
 
@@ -903,7 +903,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
                 }
 
                 _selectedMigrationBundle = bundle;
-                MigrationPreviewText.Text = $"Package: {bundle.Name}\nSource Machine: {bundle.SourceMachine} (User: {bundle.SourceUser})\nCreated: {bundle.CreatedLabel}\nTools: {bundle.ToolCount} tool(s)\nConfigs: {bundle.Configs.ConfigItemCount} config(s), {bundle.Configs.VsCodeExtensions.Count} VS Code extension(s)";
+                MigrationPreviewText.Text = $"Package: {bundle.Name}\nSource Machine: {bundle.SourceMachine} (User: {bundle.SourceUser})\nCreated: {bundle.CreatedLabel}\nTools: {DevOpsToolsInstaller.Helpers.Plural.Count(bundle.ToolCount, "tool")}\nConfigs: {DevOpsToolsInstaller.Helpers.Plural.Count(bundle.Configs.ConfigItemCount, "config")}, {DevOpsToolsInstaller.Helpers.Plural.Count(bundle.Configs.VsCodeExtensions.Count, "VS Code extension")}";
                 ApplyMigrationBtn.IsEnabled = true;
             }
         }

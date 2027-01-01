@@ -69,7 +69,7 @@ public static class StorageManagerDialog
         artifactsDetail = new TextBlock
         {
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             TextWrapping = TextWrapping.Wrap
         };
         artifactsInfo.Children.Add(artifactsDetail);
@@ -113,7 +113,7 @@ public static class StorageManagerDialog
         partialDetail = new TextBlock
         {
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             TextWrapping = TextWrapping.Wrap
         };
         partialInfo.Children.Add(partialDetail);
@@ -134,7 +134,7 @@ public static class StorageManagerDialog
         resultText = new TextBlock
         {
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["SystemFillColorSuccessBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush"),
             TextWrapping = TextWrapping.Wrap,
             Visibility = Visibility.Collapsed
         };
@@ -144,7 +144,7 @@ public static class StorageManagerDialog
         {
             Text = "Cleanup only removes cached installer files — installed tools, their extracted binaries, and in-flight transfers are never touched. Deleted artifacts are simply re-downloaded from the vendor if you ever need them again.",
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"),
             TextWrapping = TextWrapping.Wrap
         });
 
@@ -161,15 +161,15 @@ public static class StorageManagerDialog
                 ? $" • oldest {scan.OldestArtifactUtc.Value.ToLocalTime():yyyy-MM-dd}"
                 : string.Empty;
             artifactsDetail.Text = scan.ArtifactCount > 0
-                ? $"{scan.ArtifactCount} file(s) • {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}{oldestNote}"
+                ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(scan.ArtifactCount, "file")} • {StorageManagerService.FormatBytes(scan.ArtifactsBytes)}{oldestNote}"
                 : "No cached artifacts — nothing to clean.";
             partialDetail.Text = scan.PartialCount > 0
-                ? $"{scan.PartialCount} file(s) • {StorageManagerService.FormatBytes(scan.PartialBytes)} kept for resumable downloads"
+                ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(scan.PartialCount, "file")} • {StorageManagerService.FormatBytes(scan.PartialBytes)} kept for resumable downloads"
                 : "No interrupted transfers.";
 
             if (scan.ProtectedCount > 0)
             {
-                partialDetail.Text += $" ({scan.ProtectedCount} in-flight transfer(s) are always skipped)";
+                partialDetail.Text += $" ({DevOpsToolsInstaller.Helpers.Plural.Count(scan.ProtectedCount, "in-flight transfer")} are always skipped)";
             }
 
             cleanOldButton.IsEnabled = scan.ArtifactCount > 0;
@@ -180,7 +180,7 @@ public static class StorageManagerDialog
         void ShowCleanResult(StorageCleanResult result)
         {
             resultText.Text = result.DeletedFiles > 0
-                ? $"✓ Removed {result.DeletedFiles} file(s) — {StorageManagerService.FormatBytes(result.FreedBytes)} freed."
+                ? $"✓ Removed {DevOpsToolsInstaller.Helpers.Plural.Count(result.DeletedFiles, "file")} — {StorageManagerService.FormatBytes(result.FreedBytes)} freed."
                 : "Nothing to remove.";
             resultText.Visibility = Visibility.Visible;
         }
@@ -218,7 +218,7 @@ public static class StorageManagerDialog
         {
             Glyph = glyph,
             FontSize = 13,
-            Foreground = (Brush)Application.Current.Resources["CustomAccentPrimaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(icon, 0);
@@ -228,7 +228,7 @@ public static class StorageManagerDialog
         {
             Text = label,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };

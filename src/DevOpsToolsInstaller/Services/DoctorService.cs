@@ -62,7 +62,7 @@ public sealed class DoctorReport
         var sb = new StringBuilder();
         sb.AppendLine("# DevOps Workstation Doctor Diagnostic Report");
         sb.AppendLine($"**Generated on:** {ScanTime:yyyy-MM-dd HH:mm:ss}");
-        sb.AppendLine($"**Summary:** {PassedCount} passed, {WarningCount} warning(s), {FailedCount} failed ({TotalCount} checks total)");
+        sb.AppendLine($"**Summary:** {PassedCount} passed, {DevOpsToolsInstaller.Helpers.Plural.Count(WarningCount, "warning")}, {FailedCount} failed ({TotalCount} checks total)");
         sb.AppendLine($"**Health score:** {HealthScore}/100");
         sb.AppendLine();
 
@@ -196,7 +196,7 @@ public static class DoctorService
                 Category = "Environment & PATH Health",
                 Title = "PATH Duplicate Entries",
                 Status = DoctorStatus.Warning,
-                Explanation = $"{doc.DuplicateEntries.Count} duplicate folder(s) found in User PATH.",
+                Explanation = $"{DevOpsToolsInstaller.Helpers.Plural.Count(doc.DuplicateEntries.Count, "duplicate folder")} found in User PATH.",
                 Details = string.Join("\n", doc.DuplicateEntries.Select(d => $"• {d}")),
                 HasFixAction = true,
                 FixButtonText = "Remove Duplicates",
@@ -229,12 +229,12 @@ public static class DoctorService
                 Category = "Environment & PATH Health",
                 Title = "Non-Existent PATH Directories",
                 Status = DoctorStatus.Warning,
-                Explanation = $"{doc.MissingDirectories.Count} non-existent folder(s) found on User PATH, slowing down binary searches.",
+                Explanation = $"{DevOpsToolsInstaller.Helpers.Plural.Count(doc.MissingDirectories.Count, "non-existent folder")} found on User PATH, slowing down binary searches.",
                 Details = string.Join("\n", doc.MissingDirectories.Select(m => $"• {m}")),
                 HasFixAction = true,
                 FixButtonText = "Prune Dead Paths",
                 FixDialogTitle = "Prune Non-Existent Directories from PATH?",
-                FixDialogMessage = $"This will remove {doc.MissingDirectories.Count} invalid folder(s) that no longer exist on disk. A backup will be preserved before modification.",
+                FixDialogMessage = $"This will remove {DevOpsToolsInstaller.Helpers.Plural.Count(doc.MissingDirectories.Count, "invalid folder")} that no longer exist on disk. A backup will be preserved before modification.",
                 FixAction = () =>
                 {
                     var fixRes = PathDoctorService.FixUserPath(removeDuplicates: true, removeMissing: true, ensureBinFolder: true);
@@ -524,7 +524,7 @@ public static class DoctorService
                 Category = "CLI Binary Conflicts & Shadowing",
                 Title = "Multiple CLI Versions on PATH",
                 Status = DoctorStatus.Warning,
-                Explanation = $"{conflictsCount} tool(s) exist in multiple directories on PATH. The earliest path masks subsequent ones.",
+                Explanation = $"{DevOpsToolsInstaller.Helpers.Plural.Count(conflictsCount, "tool")} exist in multiple directories on PATH. The earliest path masks subsequent ones.",
                 Details = string.Join("\n", conflictDetails),
                 HasLearnMore = true,
                 LearnMoreTitle = "Conflict Details",
@@ -580,14 +580,9 @@ public static class DoctorService
                 var probe = await CliHealthService.ProbeToolAsync(tool, timeoutSeconds: 3, ct: ct);
                 if (probe.Success && !string.IsNullOrWhiteSpace(probe.DetectedVersion))
                 {
-                    var detected = CleanVersion(probe.DetectedVersion);
-                    var target = CleanVersion(tool.Version);
-
-                    if (Version.TryParse(detected, out var dVer) &&
-                        Version.TryParse(target, out var tVer) &&
-                        dVer < tVer)
+                    if (VersionComparer.TryCompare(probe.DetectedVersion, tool.Version, out var order) && order < 0)
                     {
-                        outdatedList.Add($"{tool.Name} (installed: v{detected}, catalog: v{target})");
+                        outdatedList.Add($"{tool.Name} (installed: v{probe.DetectedVersion.TrimStart('v', 'V')}, catalog: v{tool.Version.TrimStart('v', 'V')})");
                     }
                 }
             }
@@ -602,7 +597,7 @@ public static class DoctorService
                 Category = "Version Freshness & Outdated Tools",
                 Title = "Outdated Installed Tools",
                 Status = DoctorStatus.Warning,
-                Explanation = $"{outdatedList.Count} installed tool(s) are older than the latest catalog release.",
+                Explanation = $"{outdatedList.Count} installed tool{(outdatedList.Count == 1 ? " is" : "s are")} older than the latest catalog release.",
                 Details = string.Join("\n", outdatedList.Select(o => $"• {o}")),
                 HasLearnMore = true,
                 LearnMoreTitle = "How to Update",
@@ -652,7 +647,7 @@ public static class DoctorService
                 Status = DoctorStatus.Failed,
                 Explanation = "The DevOpsToolsInstaller Tools\\bin directory is not on your PATH.",
                 Details = binFileCount > 0
-                    ? $"{binFileCount} CLI executable(s) exist in {binFolder} but cannot be executed from terminal without their full path."
+                    ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(binFileCount, "CLI executable")} exist in {binFolder} but cannot be executed from terminal without their full path."
                     : $"Folder: {binFolder}",
                 HasFixAction = true,
                 FixButtonText = "Add to User PATH",
@@ -674,14 +669,8 @@ public static class DoctorService
                 Title = "Tools\\bin Directory on PATH",
                 Status = DoctorStatus.Passed,
                 Explanation = "Tools\\bin directory is properly registered on PATH.",
-                Details = $"Folder: {binFolder} ({binFileCount} CLI tool(s) found)"
+                Details = $"Folder: {binFolder} ({DevOpsToolsInstaller.Helpers.Plural.Count(binFileCount, "CLI tool")} found)"
             });
         }
-    }
-
-    private static string CleanVersion(string v)
-    {
-        var match = System.Text.RegularExpressions.Regex.Match(v, @"\b(\d+(\.\d+){1,3})\b");
-        return match.Success ? match.Groups[1].Value : v.Trim().TrimStart('v', 'V');
     }
 }

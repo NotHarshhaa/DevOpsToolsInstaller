@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using DevOpsToolsInstaller.Models;
 using DevOpsToolsInstaller.Services;
@@ -12,19 +13,31 @@ namespace DevOpsToolsInstaller.Helpers;
 /// </summary>
 public static class ToolActions
 {
-    public static void RunInBackground(ToolDefinition tool, bool installAfter)
+    /// <summary>Tools with a run in flight, so a double-click cannot launch an installer twice.</summary>
+    private static readonly ConcurrentDictionary<string, byte> InFlight = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Downloads <paramref name="tool"/> and optionally installs it. Tools that are
+    /// already installed are only processed when a newer catalog release or a
+    /// different version has been picked.
+    /// </summary>
+    /// <param name="bypassSchedule">Ignore the off-peak window (the "Start now" action).</param>
+    public static void RunInBackground(ToolDefinition tool, bool installAfter, bool bypassSchedule = false)
     {
         var mw = App.MainWindowInstance;
         if (mw is null) return;
-        if (tool.IsInstalled || tool.Status == ToolStatus.Downloading) return;
-        if (tool.Status == ToolStatus.Downloaded && !installAfter) return;
+
+        var changesVersion = tool.HasUpdate || tool.IsPreviousVersionSelected;
+        if (tool.Status == ToolStatus.Downloading) return;
+        if (tool.IsInstalled && !changesVersion) return;
+        if (tool.Status == ToolStatus.Downloaded && !installAfter && !changesVersion) return;
 
         if (!mw.DownloadQueue.Contains(tool))
         {
             mw.DownloadQueue.Add(tool);
         }
 
-        if (DownloadSchedulerService.IsOffPeakActive)
+        if (!bypassSchedule && DownloadSchedulerService.IsOffPeakActive)
         {
             tool.Status = ToolStatus.Scheduled;
             tool.Progress = 0;
@@ -35,6 +48,8 @@ public static class ToolActions
             }
             return;
         }
+
+        if (!InFlight.TryAdd(tool.Id, 0)) return;
 
         _ = Task.Run(async () =>
         {
@@ -75,14 +90,19 @@ public static class ToolActions
                     return;
                 }
 
+                if (tool.IsInstalled && changesVersion)
+                {
+                    DownloadService.DiscardStaleArtifact(tool, dlFolder);
+                }
+
                 await mw.DownloadSvc.DownloadBatchAsync(new[] { tool }, dlFolder, maxConcurrency: 1);
 
                 if (tool.Status == ToolStatus.Downloaded && installAfter)
                 {
                     var res = ArtifactService.Perform(tool, dlFolder);
                     ToastService.Show(
-                        $"{tool.Name} ready",
-                        res.Success ? res.Message : $"{tool.Name} was downloaded but the install step needs attention.",
+                        res.Success ? $"{tool.Name} ready" : $"{tool.Name} needs attention",
+                        res.Message,
                         res.Success ? NoteKind.Success : NoteKind.Warning);
                 }
                 else if (tool.Status == ToolStatus.Downloaded)
@@ -94,9 +114,20 @@ public static class ToolActions
                     ToastService.Show($"{tool.Name} download failed", "Check your connection and try again.", NoteKind.Error);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Failures surface through the Downloads page and toasts.
+                // Never leave the row spinning on "Downloading" after a fault.
+                if (tool.Status == ToolStatus.Downloading)
+                {
+                    tool.Status = ToolStatus.Failed;
+                    tool.Progress = 0;
+                }
+                ActivityLogService.Error(tool.Name, $"Install failed: {ex.Message}");
+                ToastService.Show($"{tool.Name} failed", ex.Message, NoteKind.Error);
+            }
+            finally
+            {
+                InFlight.TryRemove(tool.Id, out _);
             }
         });
     }

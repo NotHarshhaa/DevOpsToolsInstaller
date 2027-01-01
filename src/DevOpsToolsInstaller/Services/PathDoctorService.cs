@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 
 using DevOpsToolsInstaller.Helpers;
 
@@ -56,9 +55,10 @@ public sealed record PathBackupInfo(
 /// </summary>
 public sealed record PathSafeFixPlan(
     IReadOnlyList<string> DuplicateEntries,
-    IReadOnlyList<string> MissingDirectories)
+    IReadOnlyList<string> MissingDirectories,
+    int EmptySegments = 0)
 {
-    public int TotalChanges => DuplicateEntries.Count + MissingDirectories.Count;
+    public int TotalChanges => DuplicateEntries.Count + MissingDirectories.Count + EmptySegments;
     public bool HasChanges => TotalChanges > 0;
 }
 
@@ -66,26 +66,14 @@ public static class PathDoctorService
 {
     private static readonly string BackupDirectory = Path.Combine(DevOpsToolsInstaller.Helpers.AppPaths.Root, "backups", "path");
 
-    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
-    private static extern IntPtr SendMessageTimeout(
-        IntPtr hWnd,
-        uint Msg,
-        UIntPtr wParam,
-        string lParam,
-        uint fuFlags,
-        uint uTimeout,
-        out UIntPtr lpdwResult);
-
-    private const int HWND_BROADCAST = 0xFFFF;
-    private const uint WM_SETTINGCHANGE = 0x001A;
-    private const uint SMTO_ABORTIFHUNG = 0x0002;
-
     public static PathDoctorReport Diagnose()
     {
         var binFolder = ArtifactService.BinFolder.TrimEnd('\\', '/');
-        var rawUserPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User) ?? string.Empty;
+        var rawUserPath = UserEnvironmentStore.ReadRaw("Path") ?? string.Empty;
 
-        var rawParts = rawUserPath.Split(';');
+        // One trailing ';' is how Windows itself writes PATH — it is not a defect.
+        if (rawUserPath.EndsWith(';')) rawUserPath = rawUserPath[..^1];
+        var rawParts = rawUserPath.Length == 0 ? Array.Empty<string>() : rawUserPath.Split(';');
         var originalEntries = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var duplicates = new List<string>();
@@ -105,7 +93,7 @@ public static class PathDoctorService
             originalEntries.Add(trimmed);
 
             // Duplicate check
-            var normalized = trimmed.TrimEnd('\\', '/');
+            var normalized = UserEnvironmentStore.NormalizePathEntry(trimmed);
             if (!seen.Add(normalized))
             {
                 duplicates.Add(trimmed);
@@ -152,7 +140,7 @@ public static class PathDoctorService
 
         foreach (var entry in originalEntries)
         {
-            var normalized = entry.TrimEnd('\\', '/');
+            var normalized = UserEnvironmentStore.NormalizePathEntry(entry);
             var expanded = Environment.ExpandEnvironmentVariables(entry);
 
             if (cleanedSeen.Contains(normalized)) continue;
@@ -172,9 +160,9 @@ public static class PathDoctorService
         else
         {
             var issues = new List<string>();
-            if (duplicates.Count > 0) issues.Add($"{duplicates.Count} duplicate(s)");
-            if (missing.Count > 0) issues.Add($"{missing.Count} broken path(s)");
-            if (emptyCount > 0) issues.Add($"{emptyCount} empty segment(s)");
+            if (duplicates.Count > 0) issues.Add(Count(duplicates.Count, "duplicate"));
+            if (missing.Count > 0) issues.Add(Count(missing.Count, "broken path"));
+            if (emptyCount > 0) issues.Add(Count(emptyCount, "empty segment"));
             if (!isBinOnUserPath) issues.Add("Tools\\bin missing");
             summary = $"Found {string.Join(", ", issues)} in User PATH.";
         }
@@ -192,15 +180,17 @@ public static class PathDoctorService
             Summary: summary);
     }
 
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+
     public static PathFixResult FixUserPath(bool removeDuplicates = true, bool removeMissing = true, bool ensureBinFolder = true)
     {
         try
         {
-            var rawUserPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User) ?? string.Empty;
+            var rawUserPath = UserEnvironmentStore.ReadRaw("Path") ?? string.Empty;
 
             // 1. Create timestamped backup
             Directory.CreateDirectory(BackupDirectory);
-            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
             var backupFile = Path.Combine(BackupDirectory, $"path_user_backup_{timestamp}.txt");
             File.WriteAllText(backupFile, rawUserPath);
 
@@ -221,7 +211,7 @@ public static class PathDoctorService
 
             foreach (var entry in report.OriginalEntries)
             {
-                var normalized = entry.TrimEnd('\\', '/');
+                var normalized = UserEnvironmentStore.NormalizePathEntry(entry);
                 var expanded = Environment.ExpandEnvironmentVariables(entry);
 
                 if (removeDuplicates && finalSeen.Contains(normalized))
@@ -241,10 +231,7 @@ public static class PathDoctorService
             }
 
             var newPathValue = string.Join(";", finalEntries);
-            Environment.SetEnvironmentVariable("PATH", newPathValue, EnvironmentVariableTarget.User);
-
-            // Broadcast setting change
-            BroadcastEnvironmentChange();
+            UserEnvironmentStore.Write("Path", newPathValue);
 
             return new PathFixResult(
                 Success: true,
@@ -277,14 +264,14 @@ public static class PathDoctorService
         // An entry that is both duplicated and dead is listed once, under
         // duplicates, so the plan never counts or shows the same path twice.
         var duplicateKeys = report.DuplicateEntries
-            .Select(e => e.Trim().TrimEnd('\\', '/'))
+            .Select(UserEnvironmentStore.NormalizePathEntry)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var missing = report.MissingDirectories
-            .Where(m => !duplicateKeys.Contains(m.Trim().TrimEnd('\\', '/')))
+            .Where(m => !duplicateKeys.Contains(UserEnvironmentStore.NormalizePathEntry(m)))
             .ToList();
 
-        return new PathSafeFixPlan(report.DuplicateEntries, missing);
+        return new PathSafeFixPlan(report.DuplicateEntries, missing, report.EmptyEntriesCount);
     }
 
     /// <summary>
@@ -332,29 +319,12 @@ public static class PathDoctorService
         try
         {
             var content = File.ReadAllText(backupFilePath);
-            Environment.SetEnvironmentVariable("PATH", content, EnvironmentVariableTarget.User);
-            BroadcastEnvironmentChange();
+            UserEnvironmentStore.Write("Path", content);
             return true;
         }
         catch
         {
             return false;
         }
-    }
-
-    private static void BroadcastEnvironmentChange()
-    {
-        try
-        {
-            SendMessageTimeout(
-                (IntPtr)HWND_BROADCAST,
-                WM_SETTINGCHANGE,
-                UIntPtr.Zero,
-                "Environment",
-                SMTO_ABORTIFHUNG,
-                1000,
-                out _);
-        }
-        catch { }
     }
 }

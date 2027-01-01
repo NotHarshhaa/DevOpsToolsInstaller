@@ -103,6 +103,9 @@ public sealed class DownloadService
 
     private const int MaxDownloadAttempts = 3;
 
+    /// <summary>How long an open transfer may go without a single byte before it is retried.</summary>
+    private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(60);
+
     private static async Task ExecuteDownloadCoreAsync(
         ToolDefinition tool,
         string destinationFolder,
@@ -216,7 +219,7 @@ public sealed class DownloadService
             DownloadSchedulerService.Instance.ClearFailure(tool.Id);
             ActivityLogService.Success(tool.Name, "Download completed successfully");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             // Keep the .partial file so the next attempt resumes from here.
             tool.DownloadSpeed = string.Empty;
@@ -232,6 +235,7 @@ public sealed class DownloadService
             if (ex is CryptographicException)
             {
                 CleanupPartial(partialPath);
+                CleanupPartial(metaPath);
             }
             tool.DownloadSpeed = string.Empty;
             tool.Status = ToolStatus.Failed;
@@ -364,7 +368,7 @@ public sealed class DownloadService
                 long throttleWindowBytes = 0;
                 long throttleWindowStartMs = sw.ElapsedMilliseconds;
 
-                while ((bytesRead = await stream.ReadAsync(buffer, ct)) > 0)
+                while ((bytesRead = await ReadWithStallTimeoutAsync(stream, buffer, ct)) > 0)
                 {
                     await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
                     totalRead += bytesRead;
@@ -464,6 +468,25 @@ public sealed class DownloadService
     }
 
     /// <summary>
+    /// Reads the next chunk, failing when the server goes silent. HttpClient's own
+    /// timeout stops applying once the headers arrive, so without this a dropped
+    /// connection could leave a download "running" forever.
+    /// </summary>
+    private static async Task<int> ReadWithStallTimeoutAsync(Stream stream, byte[] buffer, CancellationToken ct)
+    {
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        stall.CancelAfter(StallTimeout);
+        try
+        {
+            return await stream.ReadAsync(buffer, stall.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new IOException($"No data received for {StallTimeout.TotalSeconds:F0} seconds.");
+        }
+    }
+
+    /// <summary>
     /// "Downloads" a tool whose source is a local or UNC path (file:// URL —
     /// offline bundles, internal file shares). HttpClient cannot fetch file://
     /// URIs, so the artifact is copied with progress instead, then put through
@@ -536,17 +559,20 @@ public sealed class DownloadService
 
     /// <summary>
     /// Network-level faults worth retrying with backoff. User cancellation
-    /// (OperationCanceledException) and verification failures are excluded.
-    /// A definitive HTTP status from the server (404, 403, 410, …) is never
-    /// retried — only server-side errors (5xx) and transport-level failures are.
+    /// and verification failures are excluded. A definitive HTTP status from the
+    /// server (404, 403, 410, …) is never retried — only server-side errors (5xx),
+    /// timeouts (408), rate limiting (429) and transport-level failures are.
     /// </summary>
     private static bool IsTransient(Exception ex)
     {
         if (ex is HttpRequestException hre && hre.StatusCode is { } status)
         {
-            return (int)status >= 500;
+            return (int)status >= 500 || (int)status is 408 or 429;
         }
-        return ex is HttpRequestException or IOException;
+        // TaskCanceledException wrapping a TimeoutException is HttpClient's own
+        // timeout, not the user pressing Cancel.
+        return ex is HttpRequestException or IOException ||
+               ex is OperationCanceledException { InnerException: TimeoutException };
     }
 
     /// <summary>
@@ -595,7 +621,7 @@ public sealed class DownloadService
             {
                 await DownloadAsync(tool, destinationFolder, progress: null, ct);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 tool.Status = ToolStatus.NotDownloaded;
                 tool.Progress = 0;
@@ -675,6 +701,19 @@ public sealed class DownloadService
     {
         var path = Path.Combine(destinationFolder, tool.FileName);
         return File.Exists(path) && new FileInfo(path).Length > 0;
+    }
+
+    /// <summary>
+    /// Makes sure an update does not reuse the previous release's file. With a
+    /// known SHA-256 the download itself detects a stale artifact, so a file that
+    /// already matches is kept; without one it has to be fetched again.
+    /// </summary>
+    public static void DiscardStaleArtifact(ToolDefinition tool, string destinationFolder)
+    {
+        if (string.IsNullOrEmpty(tool.Sha256))
+        {
+            DiscardDownloadedArtifact(tool, destinationFolder);
+        }
     }
 
     /// <summary>

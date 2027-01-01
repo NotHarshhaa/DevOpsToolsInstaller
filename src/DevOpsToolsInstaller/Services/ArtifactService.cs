@@ -86,6 +86,18 @@ public static class ArtifactService
                 InstallHistoryService.RecordInstall(
                     tool.Id, tool.Name, tool.SelectedVersion, result.Message);
 
+                // Archives and portable binaries are deployed once this returns.
+                // Installers only had their wizard launched, so their state is
+                // left to the installed-program scan.
+                if (tool.Kind is ArtifactKind.Archive or ArtifactKind.Binary)
+                {
+                    tool.IsInstalled = true;
+                    if (!string.IsNullOrWhiteSpace(tool.SelectedVersion))
+                    {
+                        tool.DetectedVersion = tool.SelectedVersion;
+                    }
+                }
+
                 if (SettingsService.HooksEnabled && HookService.HasHooks(tool.Id))
                 {
                     HookService.RunPostInstall(tool);

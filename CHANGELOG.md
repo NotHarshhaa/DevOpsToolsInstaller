@@ -20,8 +20,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Older versions failed checksum verification**: selecting a previous version kept the latest artifact's SHA-256, so every older download of a checksummed tool was rejected. Older versions now use the vendor's own checksum (or none, clearly flagged).
 - **Catalog bot picked wrong artifacts**: it no longer switches ripgrep from the MSVC to the GNU build, nor PowerShell from `.msi` to `.zip` (tools with a `versionTemplate` now keep their artifact type).
 - **Tool versions**: 80 tools updated to their latest releases (December 2026).
+- **PATH safety**: editing, repairing or extending the user PATH keeps `%VARIABLE%` entries intact, backs up the current value first and stops if that backup fails.
+- **Wrong "Newer than catalog" / update states**: versions such as `2.56.1.windows.2` and `7.6.11.0` are now compared correctly.
+- **Installed tools could not be updated from the catalog**: cards, the detail pane and the command palette now offer *Update* (or *Install vX* when another version is picked).
+- **Downloads**: stalled transfers time out after 60 seconds, timeouts are no longer reported as cancellations (and cancellations no longer as failures), and rate-limited requests are retried.
+- **Downloads page**: filters and counters follow status changes live, result messages stay readable, and cleared items do not come back on the next visit.
+- **Scheduled downloads and maintenance**: a window with equal start and end hours means "all day", *Start now* ignores the off-peak window, and maintenance no longer repeats notifications.
+- **Responsive layouts**: the wide/narrow layouts on Home, Catalog, Installed, Downloads, Doctor, tool details and Custom Tools never switched; they do now.
+- **Refresh Catalog / F5** reloads the catalog instead of only redrawing the page.
+- **Search and stack links** into the catalog clear leftover filters that could hide the result.
+- **Launch CLI** no longer opens broken extra tabs in Windows Terminal.
+- **Tray icon never appeared**: the icon failed to initialize, so "close to tray" always quit the app. The icon, its menu and close-to-tray now work.
+- **Crash on exit**: closing the app no longer intermittently ends in an application error.
+- **Window placement**: size, position and maximized state are restored correctly across monitors and display scales.
 
 ### Changed
+- **Readable logos**: vendor logos sit on a light plate, so dark marks (GitHub, AWS, Helm) are visible in the dark theme.
+- **Catalog cards** show the exact update (`2.89.0 → 2.106.1`) instead of a badge that was cut off.
+- **Consistent accent buttons**: every primary button uses the same rust fill and white label.
+- **Aligned page edges**: cards, rows and headers share one right margin; page headers wrap their actions instead of cutting off the title.
+- **Startup** checks for a newer app version when automatic checks are enabled.
 - **Brand accent applied to every control**: `SystemAccentColor*` ramp is now overridden at the app level, so accent buttons, InfoBadges, progress rings, toggles and links render in the rust brand colour instead of Windows blue.
 - **Grouped sidebar**: navigation is split into *Tools* and *Workstation* sections; Downloads moved next to Installed and now shows a live badge with the number of active/scheduled transfers.
 - **Keyboard shortcuts**: `Ctrl+1`…`Ctrl+9` now follow the sidebar order (previously `Ctrl+6`/`Ctrl+7` opened pages out of order and the last two items had no shortcut); tooltips show each shortcut.

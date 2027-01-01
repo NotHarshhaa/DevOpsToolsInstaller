@@ -204,7 +204,7 @@ public static class StorageManagerService
             }
         }
 
-        var scope = olderThanDays > 0 ? $"artifacts older than {olderThanDays} day(s)" : "downloaded artifacts";
+        var scope = olderThanDays > 0 ? $"artifacts older than {DevOpsToolsInstaller.Helpers.Plural.Count(olderThanDays, "day")}" : "downloaded artifacts";
         LogCleanup(scope, deleted, freed, skipped);
         return new StorageCleanResult(deleted, freed, skipped);
     }
@@ -282,7 +282,7 @@ public static class StorageManagerService
         if (deleted == 0 && skipped == 0) return;
 
         var message = $"Storage cleanup removed {deleted} {scope} file(s), reclaiming {FormatBytes(freed)}";
-        if (skipped > 0) message += $" ({skipped} in-flight transfer(s) left untouched)";
+        if (skipped > 0) message += $" ({DevOpsToolsInstaller.Helpers.Plural.Count(skipped, "in-flight transfer")} left untouched)";
 
         ActivityLogService.Success("Storage", message);
         if (freed > 0)

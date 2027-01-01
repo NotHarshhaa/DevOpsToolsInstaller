@@ -10,11 +10,9 @@
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI">
 
     <appControls:PageContainer>
-        <Grid>
-            <!-- ══════════════════════════════════ -->
-            <!--  RESPONSIVE STATES                  -->
-            <!-- ══════════════════════════════════ -->
-            <VisualStateManager.VisualStateGroups>
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
                 <!-- Hero: drop the artwork and give the copy the full width when
                      there is not enough room for a two-column banner. -->
                 <VisualStateGroup x:Name="HomeHeroStates">
@@ -62,8 +60,12 @@
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
-            </VisualStateManager.VisualStateGroups>
+        </VisualStateManager.VisualStateGroups>
 
+        <Grid>
+            <!-- ══════════════════════════════════ -->
+            <!--  RESPONSIVE STATES                  -->
+            <!-- ══════════════════════════════════ -->
             <ScrollViewer Padding="0,0,32,24">
                 <StackPanel Spacing="16">
                     <StackPanel.ChildrenTransitions>
@@ -108,14 +110,14 @@
                                 <Image Source="ms-appx:///Assets/HeroBanner.jpg"
                                        Stretch="UniformToFill"
                                        Opacity="0.85"
-                                       HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" />
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch" />
                                 <Rectangle>
                                     <Rectangle.Fill>
                                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                                             <GradientStop x:Name="HeroFadeStop" Color="{ThemeResource SolidBackgroundFillColorBase}" Offset="0.0" />
-                                            <GradientStop Color="Transparent" Offset="0.45" />
-                                            <GradientStop Color="Transparent" Offset="1.0" />
+                                            <GradientStop x:Name="HeroFadeEndStop" Color="Transparent" Offset="0.45" />
+                                            <GradientStop x:Name="HeroFadeRestStop" Color="Transparent" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Rectangle.Fill>
                                 </Rectangle>
@@ -945,6 +947,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="13" />
@@ -1034,12 +1037,12 @@
                                                         </Grid.ColumnDefinitions>
 
                                                         <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
-                                                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                                                Background="{ThemeResource LogoPlateBrush}"
                                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                                 BorderThickness="1" VerticalAlignment="Center">
                                                             <Grid>
                                                                 <FontIcon Glyph="{Binding IconGlyph}" FontSize="16"
-                                                                          Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                                          Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                           Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                                                 <Image Width="22" Height="22" Stretch="Uniform"
@@ -1323,12 +1326,12 @@
 
                                                 <!-- Tool Icon -->
                                                 <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
-                                                        Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                                        Background="{ThemeResource LogoPlateBrush}"
                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1" VerticalAlignment="Center">
                                                     <Grid>
                                                         <FontIcon Glyph="{Binding IconGlyph}" FontSize="16"
-                                                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                                  Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                                         <Image Width="22" Height="22" Stretch="Uniform"
@@ -1409,12 +1412,12 @@
 
                                                 <!-- Tool Icon / Logo -->
                                                 <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
-                                                        Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                                        Background="{ThemeResource LogoPlateBrush}"
                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1" VerticalAlignment="Center">
                                                     <Grid>
                                                         <FontIcon Glyph="{Binding IconGlyph}" FontSize="16"
-                                                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                                  Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                                         <Image Width="22" Height="22" Stretch="Uniform"

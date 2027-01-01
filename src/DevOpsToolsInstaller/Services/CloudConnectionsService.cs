@@ -95,7 +95,7 @@ public sealed class KubeConnectionStatus
     public string ActiveCluster { get; set; } = string.Empty;
     public string ActiveNamespace { get; set; } = "default";
     public List<KubeContextInfo> Contexts { get; set; } = new();
-    public string StatusBadge => HasKubeConfig ? $"{Contexts.Count} context(s)" : "No kubeconfig";
+    public string StatusBadge => HasKubeConfig ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(Contexts.Count, "context")}" : "No kubeconfig";
 }
 
 public sealed class CloudDashboardState

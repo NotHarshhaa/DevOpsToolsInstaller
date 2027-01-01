@@ -75,7 +75,7 @@ public sealed partial class CloudDashboardPage : Page, IRefreshablePage
             // 1. Kubernetes
             if (state.Kube.HasKubeConfig)
             {
-                KubeStatusSubtitle.Text = $"{state.Kube.Contexts.Count} context(s) configured in ~/.kube/config";
+                KubeStatusSubtitle.Text = $"{DevOpsToolsInstaller.Helpers.Plural.Count(state.Kube.Contexts.Count, "context")} configured in ~/.kube/config";
                 bool hasCtx = !string.IsNullOrWhiteSpace(state.Kube.ActiveContextName);
                 KubeActiveBadgeText.Text = hasCtx ? state.Kube.ActiveContextName : "No Active Context";
                 KubeActiveBadgeText.Foreground = hasCtx ? configuredBrush : cautionBrush;

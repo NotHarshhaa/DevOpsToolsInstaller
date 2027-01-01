@@ -48,7 +48,10 @@ public static class FavoritesService
 
             var json = JsonSerializer.Serialize(_favorites.ToList(),
                 new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(FavoritesFilePath, json);
+            // Write-then-swap, so a crash mid-save cannot wipe the list.
+            var temp = FavoritesFilePath + ".tmp";
+            File.WriteAllText(temp, json);
+            File.Move(temp, FavoritesFilePath, overwrite: true);
         }
         catch
         {

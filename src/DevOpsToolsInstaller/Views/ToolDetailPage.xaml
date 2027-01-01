@@ -7,6 +7,41 @@
     xmlns:tk="using:CommunityToolkit.WinUI.Controls">
 
     <appControls:PageContainer>
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="HeroLayoutStates">
+                            <!-- Narrow: actions drop onto their own row, full width. -->
+                            <VisualState x:Name="Narrow">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="0" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter Target="HeroActionsCol.Width" Value="0" />
+                                    <Setter Target="HeroActionsRow.Height" Value="Auto" />
+                                    <Setter Target="HeroNamePanel.(Grid.ColumnSpan)" Value="2" />
+                                    <Setter Target="HeroActionsPanel.(Grid.Row)" Value="1" />
+                                    <Setter Target="HeroActionsPanel.(Grid.Column)" Value="0" />
+                                    <Setter Target="HeroActionsPanel.(Grid.ColumnSpan)" Value="3" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <!-- Wide: logo | name | actions on one row. -->
+                            <VisualState x:Name="Wide">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="700" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter Target="HeroActionsCol.Width" Value="Auto" />
+                                    <Setter Target="HeroActionsRow.Height" Value="0" />
+                                    <Setter Target="HeroNamePanel.(Grid.ColumnSpan)" Value="1" />
+                                    <Setter Target="HeroActionsPanel.(Grid.Row)" Value="0" />
+                                    <Setter Target="HeroActionsPanel.(Grid.Column)" Value="2" />
+                                    <Setter Target="HeroActionsPanel.(Grid.ColumnSpan)" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -41,46 +76,13 @@
                         <RowDefinition x:Name="HeroActionsRow" Height="0" />
                     </Grid.RowDefinitions>
 
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroup x:Name="HeroLayoutStates">
-                            <!-- Narrow: actions drop onto their own row, full width. -->
-                            <VisualState x:Name="Narrow">
-                                <VisualState.StateTriggers>
-                                    <AdaptiveTrigger MinWindowWidth="0" />
-                                </VisualState.StateTriggers>
-                                <VisualState.Setters>
-                                    <Setter Target="HeroActionsCol.Width" Value="0" />
-                                    <Setter Target="HeroActionsRow.Height" Value="Auto" />
-                                    <Setter Target="HeroNamePanel.(Grid.ColumnSpan)" Value="2" />
-                                    <Setter Target="HeroActionsPanel.(Grid.Row)" Value="1" />
-                                    <Setter Target="HeroActionsPanel.(Grid.Column)" Value="0" />
-                                    <Setter Target="HeroActionsPanel.(Grid.ColumnSpan)" Value="3" />
-                                </VisualState.Setters>
-                            </VisualState>
-                            <!-- Wide: logo | name | actions on one row. -->
-                            <VisualState x:Name="Wide">
-                                <VisualState.StateTriggers>
-                                    <AdaptiveTrigger MinWindowWidth="700" />
-                                </VisualState.StateTriggers>
-                                <VisualState.Setters>
-                                    <Setter Target="HeroActionsCol.Width" Value="Auto" />
-                                    <Setter Target="HeroActionsRow.Height" Value="0" />
-                                    <Setter Target="HeroNamePanel.(Grid.ColumnSpan)" Value="1" />
-                                    <Setter Target="HeroActionsPanel.(Grid.Row)" Value="0" />
-                                    <Setter Target="HeroActionsPanel.(Grid.Column)" Value="2" />
-                                    <Setter Target="HeroActionsPanel.(Grid.ColumnSpan)" Value="1" />
-                                </VisualState.Setters>
-                            </VisualState>
-                        </VisualStateGroup>
-                    </VisualStateManager.VisualStateGroups>
-
                     <Border Grid.Column="0" Width="56" Height="56" CornerRadius="8"
-                            Background="{ThemeResource ControlFillColorDefaultBrush}"
+                            Background="{ThemeResource LogoPlateBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1" VerticalAlignment="Center">
                         <Grid>
                             <FontIcon x:Name="HeroGlyph" Glyph="&#xE74C;" FontSize="24"
-                                      Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                      Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Image x:Name="HeroLogo" Width="36" Height="36" Stretch="Uniform"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />

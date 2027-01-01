@@ -45,6 +45,13 @@ public sealed partial class HomePage : Page, IRefreshablePage
         HeroFadeStop.Color = ActualTheme == ElementTheme.Light
             ? Windows.UI.Color.FromArgb(0xFF, 0xF7, 0xF5, 0xF2)
             : Windows.UI.Color.FromArgb(0xFF, 0x14, 0x13, 0x12);
+
+        // "Transparent" is transparent *white*: fading to it from a dark colour
+        // passes through grey. Fade to the same colour at zero alpha instead.
+        var clear = HeroFadeStop.Color;
+        clear.A = 0;
+        HeroFadeEndStop.Color = clear;
+        HeroFadeRestStop.Color = clear;
     }
 
     // ── Local activity sparklines (installs / updates per day) ──
@@ -118,6 +125,11 @@ public sealed partial class HomePage : Page, IRefreshablePage
 
         ApplyHeroFadeColor();
         await ViewModel.LoadDashboardAsync(mw);
+
+        // The user may have moved on (or closed the app) while the scan ran;
+        // Loaded fires again on the next visit.
+        if (!IsLoaded) return;
+
         SeeAllStacksText.Text = $"See all {ViewModel.Stacks.Count}";
         RenderActivityTrends();
         RenderActivityHeatmap();
@@ -146,8 +158,13 @@ public sealed partial class HomePage : Page, IRefreshablePage
         HeatmapEmptyText.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
         if (!any)
         {
+            // Clear() above removed the placeholder along with the old cells.
+            HeatmapGrid.Children.Add(HeatmapEmptyText);
             return;
         }
+
+        // Columns are calendar weeks (Mon–Sun), so offset by the first day's row.
+        int firstRow = ((int)heat[0].Date.DayOfWeek + 6) % 7;
 
         var emptyFill = new Microsoft.UI.Xaml.Media.SolidColorBrush(ActualTheme == ElementTheme.Dark
             ? Windows.UI.Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF)
@@ -157,8 +174,8 @@ public sealed partial class HomePage : Page, IRefreshablePage
         {
             var day = heat[i];
             int row = ((int)day.Date.DayOfWeek + 6) % 7; // Mon = 0 … Sun = 6
-            int col = i / 7;
-            if (col >= 15) break;
+            int col = (i + firstRow) / 7;
+            if (col >= HeatmapGrid.ColumnDefinitions.Count) break;
 
             var cell = new Border
             {
@@ -286,21 +303,24 @@ public sealed partial class HomePage : Page, IRefreshablePage
             return; // 0 counts itself.
         }
 
-        const int steps = 12;
-        for (int step = 1; step <= steps; step++)
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            double t = step / (double)steps;
-            double eased = 1 - Math.Pow(1 - t, 2); // ease-out quadratic
-            target.Text = Math.Max(1, (int)Math.Round(finalValue * Math.Min(1, eased))).ToString();
-            await System.Threading.Tasks.Task.Delay(20, ct);
+            const int steps = 12;
+            for (int step = 1; step <= steps; step++)
+            {
+                ct.ThrowIfCancellationRequested();
+                double t = step / (double)steps;
+                double eased = 1 - Math.Pow(1 - t, 2); // ease-out quadratic
+                target.Text = Math.Max(1, (int)Math.Round(finalValue * Math.Min(1, eased))).ToString();
+                await System.Threading.Tasks.Task.Delay(20, ct);
+            }
         }
-
-        target.Text = finalValue.ToString();
-
-        // Re-attach the original OneWay binding so the counter keeps updating
-        // live after the intro animation (programmatic Text writes detach it).
-        target.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new Microsoft.UI.Xaml.PropertyPath(bindingPath) });
+        finally
+        {
+            // Re-attach the original OneWay binding (programmatic Text writes detach
+            // it) — also when cancelled, or a half-counted number would stick.
+            target.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new Microsoft.UI.Xaml.PropertyPath(bindingPath) });
+        }
     }
 
     void IRefreshablePage.RefreshView() => HomePage_Loaded(this, new Microsoft.UI.Xaml.RoutedEventArgs());
@@ -372,14 +392,14 @@ public sealed partial class HomePage : Page, IRefreshablePage
             Text = "DevOpsToolsInstaller includes a headless command-line mode for unattended setup, CI/CD runners, and developer provisioning scripts.",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 13,
-            Foreground = Application.Current.Resources["TextFillColorSecondaryBrush"] as Microsoft.UI.Xaml.Media.Brush
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         };
         stack.Children.Add(introText);
 
         var codeBlock = new Border
         {
-            Background = Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"] as Microsoft.UI.Xaml.Media.Brush,
-            BorderBrush = Application.Current.Resources["CardStrokeColorDefaultBrush"] as Microsoft.UI.Xaml.Media.Brush,
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
+            BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(12)
@@ -566,7 +586,7 @@ public sealed partial class HomePage : Page, IRefreshablePage
                 {
                     Text = "Release notes are not available for this tool (the vendor's releases are not on GitHub, or they could not be fetched).",
                     TextWrapping = TextWrapping.Wrap,
-                    Foreground = Application.Current.Resources["TextFillColorSecondaryBrush"] as Microsoft.UI.Xaml.Media.Brush
+                    Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 },
                 "Close");
             return;

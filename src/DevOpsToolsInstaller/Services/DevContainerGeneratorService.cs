@@ -139,7 +139,7 @@ public static class DevContainerGeneratorService
 
         var sb = new StringBuilder();
         sb.AppendLine("# DevOpsToolsInstaller - Custom Workstation Dockerfile");
-        sb.AppendLine($"# Generated on {DateTime.Now:yyyy-MM-dd HH:mm} with {toolList.Count} configured tool(s)");
+        sb.AppendLine($"# Generated on {DateTime.Now:yyyy-MM-dd HH:mm} with {DevOpsToolsInstaller.Helpers.Plural.Count(toolList.Count, "configured tool")}");
         sb.AppendLine("FROM mcr.microsoft.com/devcontainers/base:ubuntu-22.04");
         sb.AppendLine();
         sb.AppendLine("# Install core Linux packages and CLI utilities");

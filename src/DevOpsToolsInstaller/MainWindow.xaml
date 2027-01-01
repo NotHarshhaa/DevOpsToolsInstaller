@@ -197,7 +197,7 @@
                 </controls:NavigationViewItem>
                 <controls:NavigationViewItemHeader Content="Tools" />
                 <controls:NavigationViewItem Content="Tool Catalog" Tag="Catalog"
-                                              ToolTipService.ToolTip="Browse all 90+ tools (Ctrl+2)">
+                                              ToolTipService.ToolTip="Browse all 110+ tools (Ctrl+2)">
                     <controls:NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8F1;" />
                     </controls:NavigationViewItem.Icon>

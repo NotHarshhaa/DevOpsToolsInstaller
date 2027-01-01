@@ -43,7 +43,6 @@ public sealed partial class MainWindow : Window
     private bool _catalogLoaded;
     private bool _forceExit;
     private bool _onboardingStarted;
-    private int _lastUpdateBadgeCount;
 
     /// <summary>
     /// Set while the sidebar selection is being updated to mirror the frame's
@@ -122,29 +121,43 @@ public sealed partial class MainWindow : Window
     {
         var dlFolder = DownloadService.DefaultDownloadsFolder;
 
-        // Snapshot state by id from the current instances (must run on the UI
-        // thread — the caller already is, since Tools is UI-bound).
-        var oldState = Tools.ToDictionary(
-            t => t.Id,
-            t => (t.IsFavorite, t.IsSelected, t.Status, t.Progress, t.DetectedVersion),
-            StringComparer.OrdinalIgnoreCase);
+        // Index the current instances by id (must run on the UI thread — the caller
+        // already is, since Tools is UI-bound). Feeds may repeat an id; first wins.
+        var oldTools = new Dictionary<string, ToolDefinition>(StringComparer.OrdinalIgnoreCase);
+        foreach (var old in Tools) oldTools.TryAdd(old.Id, old);
 
         Tools.Clear();
-        foreach (var tool in tools)
+        foreach (var fresh in tools)
         {
-            if (oldState.TryGetValue(tool.Id, out var state))
+            var tool = fresh;
+            if (oldTools.TryGetValue(fresh.Id, out var old))
             {
-                tool.IsFavorite = state.Item1;
-                tool.IsSelected = state.Item2;
-                if (state.Item3 == ToolStatus.Downloaded || DownloadService.IsAlreadyDownloaded(tool, dlFolder))
+                if (old.Status is ToolStatus.Downloading or ToolStatus.Scheduled or ToolStatus.Failed)
                 {
-                    tool.Status = ToolStatus.Downloaded;
-                    tool.Progress = 100;
+                    // The download queue is working with this very instance — swapping
+                    // it out would freeze its progress on every other page.
+                    tool = old;
                 }
-                if (!string.IsNullOrWhiteSpace(state.Item5))
+                else
                 {
-                    tool.DetectedVersion = state.Item5;
+                    tool.IsSelected = old.IsSelected;
+                    tool.IsInstalled = old.IsInstalled;
+                    tool.IsOnPath = old.IsOnPath;
+                    if (!string.IsNullOrWhiteSpace(old.DetectedVersion))
+                    {
+                        tool.DetectedVersion = old.DetectedVersion;
+                    }
+                    if (DownloadService.IsAlreadyDownloaded(tool, dlFolder))
+                    {
+                        tool.Status = ToolStatus.Downloaded;
+                        tool.Progress = 100;
+                    }
+
+                    var queued = DownloadQueue.IndexOf(old);
+                    if (queued >= 0) DownloadQueue[queued] = tool;
                 }
+
+                tool.IsFavorite = old.IsFavorite;
             }
             else if (DownloadService.IsAlreadyDownloaded(tool, dlFolder))
             {
@@ -216,9 +229,6 @@ public sealed partial class MainWindow : Window
             AppWindow?.SetIcon(iconPath);
         }
 
-        // Sensible default window size on first display.
-        AppWindow?.Resize(new Windows.Graphics.SizeInt32(1280, 820));
-
         AppTitleBarIconSource.ImageSource = AppLogoHelper.GetLogoImage();
 
         RestoreSavedWindowBounds();
@@ -264,6 +274,8 @@ public sealed partial class MainWindow : Window
         {
             var details = e.Exception?.ToString() ?? "Unknown error";
             ActivityLogService.Error("Navigation", $"Navigation to {e.SourcePageType?.Name} failed: {details}");
+            // Unhandled, a failed page would take the whole app down.
+            e.Handled = true;
         };
 
         // Close-to-tray: hide the window instead of exiting (unless the user
@@ -288,6 +300,11 @@ public sealed partial class MainWindow : Window
             TrayIconService.Shutdown();
             SaveWindowState();
             ToastService.Shutdown();
+
+            // Everything is saved. Leave now rather than letting the XAML runtime
+            // tear itself down, which intermittently crashes (0xC000027B) when
+            // pages still have timers, animations or charts alive.
+            Environment.Exit(0);
         };
 
         Activated += async (s, e) =>
@@ -588,8 +605,11 @@ public sealed partial class MainWindow : Window
 
                     var matches = Tools
                         .Where(t => t.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                                    t.Id.Contains(text, StringComparison.OrdinalIgnoreCase) ||
                                     t.Category.Contains(text, StringComparison.OrdinalIgnoreCase))
-                        .Take(5)
+                        // Names that start with the query come first ("go" → Go, not MongoDB).
+                        .OrderByDescending(t => t.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase))
+                        .Take(6)
                         .Select(t => t.Name)
                         .ToList();
                     NavSearchBox.ItemsSource = matches;
@@ -663,8 +683,8 @@ public sealed partial class MainWindow : Window
         {
             _trayMenuWindow = new TrayMenuWindow(
                 () => DispatcherQueue.TryEnqueue(ShowMainWindow),
-                () => DispatcherQueue.TryEnqueue(() => NavigateTo("Catalog")),
-                () => DispatcherQueue.TryEnqueue(() => NavigateTo("Installed")),
+                () => DispatcherQueue.TryEnqueue(() => { ShowMainWindow(); NavigateTo("Catalog"); }),
+                () => DispatcherQueue.TryEnqueue(() => { ShowMainWindow(); NavigateTo("Installed"); }),
                 () => DispatcherQueue.TryEnqueue(ExitApplication));
         }
         _trayMenuWindow.ShowAt(point);
@@ -691,13 +711,40 @@ public sealed partial class MainWindow : Window
 
     // ── Window state persistence ─────────────────────────────────────────
 
-    /// <summary>Applies the saved window bounds ("x,y,w,h") from the last session.</summary>
+    private const int DefaultWidth = 1280, DefaultHeight = 820;
+    private const int MinWidth = 800, MinHeight = 560;
+
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial uint GetDpiForWindow(nint hwnd);
+
+    /// <summary>AppWindow works in physical pixels; the sizes above are effective ones.</summary>
+    private double WindowScale
+    {
+        get
+        {
+            var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+            return dpi > 0 ? dpi / 96.0 : 1.0;
+        }
+    }
+
+    /// <summary>
+    /// Applies the saved window bounds ("x,y,w,h" plus an optional ",max" flag)
+    /// from the last session.
+    /// </summary>
     private void RestoreSavedWindowBounds()
     {
+        var scale = WindowScale;
+        var presenter = AppWindow?.Presenter as Microsoft.UI.Windowing.OverlappedPresenter;
+        if (presenter is not null)
+        {
+            presenter.PreferredMinimumWidth = (int)(MinWidth * scale);
+            presenter.PreferredMinimumHeight = (int)(MinHeight * scale);
+        }
+
         try
         {
             var parts = SettingsService.WindowBounds.Split(',');
-            if (parts.Length == 4 &&
+            if (parts.Length is 4 or 5 && AppWindow is not null &&
                 int.TryParse(parts[0], out var x) && int.TryParse(parts[1], out var y) &&
                 int.TryParse(parts[2], out var w) && int.TryParse(parts[3], out var h) &&
                 w > 200 && h > 200)
@@ -705,6 +752,7 @@ public sealed partial class MainWindow : Window
                 (x, y) = ClampToVisibleArea(x, y, w, h);
                 AppWindow.Move(new Windows.Graphics.PointInt32(x, y));
                 AppWindow.Resize(new Windows.Graphics.SizeInt32(w, h));
+                if (parts.Length == 5) presenter?.Maximize();
                 return;
             }
         }
@@ -713,7 +761,8 @@ public sealed partial class MainWindow : Window
             // Fall through to the default size.
         }
 
-        AppWindow?.Resize(new Windows.Graphics.SizeInt32(1280, 820));
+        AppWindow?.Resize(new Windows.Graphics.SizeInt32(
+            (int)(DefaultWidth * scale), (int)(DefaultHeight * scale)));
     }
 
     /// <summary>
@@ -752,9 +801,24 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            var pos = AppWindow.Position;
-            var size = AppWindow.Size;
-            SettingsService.WindowBounds = $"{pos.X},{pos.Y},{size.Width},{size.Height}";
+            // Maximized and minimized windows report bounds that are useless as a
+            // restore size, so keep the last normal ones and only note the state.
+            var state = (AppWindow.Presenter as Microsoft.UI.Windowing.OverlappedPresenter)?.State
+                ?? Microsoft.UI.Windowing.OverlappedPresenterState.Restored;
+            if (state == Microsoft.UI.Windowing.OverlappedPresenterState.Restored)
+            {
+                var pos = AppWindow.Position;
+                var size = AppWindow.Size;
+                SettingsService.WindowBounds = $"{pos.X},{pos.Y},{size.Width},{size.Height}";
+            }
+            else if (state == Microsoft.UI.Windowing.OverlappedPresenterState.Maximized)
+            {
+                var parts = SettingsService.WindowBounds.Split(',');
+                var scale = WindowScale;
+                SettingsService.WindowBounds = (parts.Length >= 4
+                    ? string.Join(',', parts.Take(4))
+                    : $"{AppWindow.Position.X},{AppWindow.Position.Y},{(int)(DefaultWidth * scale)},{(int)(DefaultHeight * scale)}") + ",max";
+            }
             SettingsService.SaveSettings();
         }
         catch
@@ -874,9 +938,10 @@ public sealed partial class MainWindow : Window
             }
         };
 
+        const string defaultHint = "Use the arrow keys to pick a command and press Enter to run it.";
         var hint = new TextBlock
         {
-            Text = "Press Enter to execute the selected command. Tools, diagnostic checks, and page navigation are all available.",
+            Text = defaultHint,
             TextWrapping = TextWrapping.Wrap,
             FontSize = 11,
             Opacity = 0.7,
@@ -902,7 +967,19 @@ public sealed partial class MainWindow : Window
 
         search.TextChanged += (s, e) =>
         {
-            s.ItemsSource = BuildPaletteCommands(s.Text).Take(8).ToList();
+            // Arrowing through the list also changes the text; rebuilding then
+            // would reset the highlighted row.
+            if (e.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+            var matches = BuildPaletteCommands(s.Text).Take(8).ToList();
+            s.ItemsSource = matches;
+            hint.Text = matches.Count == 0 ? $"Nothing matches \u201C{s.Text}\u201D." : defaultHint;
+        };
+
+        // Show the commands straight away instead of an empty box.
+        search.Loaded += (s, e) =>
+        {
+            search.Focus(FocusState.Programmatic);
+            DispatcherQueue.TryEnqueue(() => search.IsSuggestionListOpen = true);
         };
 
         search.QuerySubmitted += (s, e) =>
@@ -914,7 +991,12 @@ public sealed partial class MainWindow : Window
             else
             {
                 var top = BuildPaletteCommands(e.QueryText).FirstOrDefault();
-                if (top is not null) chosen = top;
+                if (top is null)
+                {
+                    hint.Text = $"Nothing matches \u201C{e.QueryText}\u201D.";
+                    return;
+                }
+                chosen = top;
             }
             dialog.Hide();
         };
@@ -973,7 +1055,9 @@ public sealed partial class MainWindow : Window
             new("Check For Tool Updates", "\uE895", "Updates", () => NavigateTo("Installed")),
             new("Switch Theme (Dark / Light)", "\uE771", "Preferences", () =>
             {
-                var next = SettingsService.Theme == AppTheme.Dark ? AppTheme.Light : AppTheme.Dark;
+                // Flip what is on screen: with "System default" the saved value does
+                // not say whether the app is currently dark.
+                var next = RootGrid.ActualTheme == ElementTheme.Dark ? AppTheme.Light : AppTheme.Dark;
                 SettingsService.Theme = next;
                 SettingsService.SaveSettings();
                 ApplyTheme(next);
@@ -997,19 +1081,20 @@ public sealed partial class MainWindow : Window
         {
             if (match(tool.Name) || match(tool.Category) || match(tool.Id))
             {
-                if (tool.HasUpdate)
+                if (tool.IsInstalled && tool.HasActionableUpdate)
                 {
                     commands.Add(new PaletteCommand($"Update {tool.Name} to v{tool.Version}", "\uE895", "Update",
                         () => ToolActions.RunInBackground(tool, installAfter: true)));
                 }
-                else if (tool.Status != ToolStatus.Downloaded && tool.Status != ToolStatus.Downloading)
+                else if (!tool.IsInstalled && tool.Status != ToolStatus.Downloading)
                 {
                     commands.Add(new PaletteCommand($"Install {tool.Name}", "\uE896", "Install",
                         () => ToolActions.RunInBackground(tool, installAfter: true)));
                 }
                 else
                 {
-                    commands.Add(new PaletteCommand($"View {tool.Name} (Installed)", "\uE73E", "Installed",
+                    commands.Add(new PaletteCommand(tool.IsInstalled ? $"View {tool.Name} (installed)" : $"View {tool.Name}",
+                        "\uE73E", tool.IsInstalled ? "Installed" : "Downloading",
                         () =>
                         {
                             NavigateTo("Catalog");
@@ -1064,8 +1149,13 @@ public sealed partial class MainWindow : Window
     {
         var timer = DispatcherQueue.CreateTimer();
         timer.Interval = TimeSpan.FromMinutes(30);
-        timer.Tick += async (s, e) => await CheckToolUpdatesForBadgeAsync(toastOnNew: false);
+        timer.Tick += async (s, e) => await CheckToolUpdatesForBadgeAsync();
         timer.Start();
+
+        // Toasts about tool updates come from here (it honours the user's
+        // notification and schedule settings); the scan below only feeds the badge.
+        UpdateAutomationService.Instance.Start();
+        _ = RunStartupAppUpdateCheckAsync();
 
         _ = RunInitialBadgeCheckAsync();
         _ = RunScheduledDoctorRecheckAsync();
@@ -1107,11 +1197,46 @@ public sealed partial class MainWindow : Window
         {
             // Give startup a moment, then do the first scan for the nav badge.
             await Task.Delay(8000);
-            await CheckToolUpdatesForBadgeAsync(toastOnNew: true);
+            await CheckToolUpdatesForBadgeAsync();
         }
         catch
         {
             // Best effort.
+        }
+    }
+
+    /// <summary>
+    /// Settings → "Automatically check for updates on startup": looks for a newer
+    /// version of this app and, when there is one, says so without interrupting.
+    /// </summary>
+    private async Task RunStartupAppUpdateCheckAsync()
+    {
+        if (!SettingsService.CheckForUpdatesOnStartup) return;
+
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(15));
+
+            string? message = null;
+            if (AppUpdaterService.IsRunningAsPackagedApp)
+            {
+                var store = await StoreUpdateService.CheckAsync();
+                if (store.IsUpdateAvailable) message = "A newer version is available in the Microsoft Store.";
+            }
+            else
+            {
+                var release = await AppUpdaterService.CheckForUpdatesAsync();
+                if (release is { IsUpdateAvailable: true }) message = $"{release.TagName} is ready to download.";
+            }
+
+            if (message is not null)
+            {
+                ToastService.Show("DevOps Tools Installer update", $"{message} Open Settings → Updates to install it.", NoteKind.Update);
+            }
+        }
+        catch (Exception ex)
+        {
+            ActivityLogService.Warn("Updater", $"Startup update check failed: {ex.Message}");
         }
     }
 
@@ -1137,7 +1262,7 @@ public sealed partial class MainWindow : Window
             {
                 ToastService.Show(
                     "Download cache cleaned",
-                    $"Removed {result.DeletedFiles} artifact(s) older than {days} day(s) — reclaimed {StorageManagerService.FormatBytes(result.FreedBytes)}.",
+                    $"Removed {result.DeletedFiles} file{(result.DeletedFiles == 1 ? "" : "s")} older than {days} day{(days == 1 ? "" : "s")} — reclaimed {StorageManagerService.FormatBytes(result.FreedBytes)}.",
                     NoteKind.Success);
             }
         }
@@ -1147,7 +1272,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async Task CheckToolUpdatesForBadgeAsync(bool toastOnNew)
+    private async Task CheckToolUpdatesForBadgeAsync()
     {
         try
         {
@@ -1162,7 +1287,7 @@ public sealed partial class MainWindow : Window
                 var list = new System.Collections.Generic.List<ToolDefinition>();
                 foreach (var tool in snapshot)
                 {
-                    if (UninstallService.IsInstalled(tool, dlFolder) || tool.Status == ToolStatus.Downloaded)
+                    if (UninstallService.IsInstalled(tool, dlFolder))
                     {
                         list.Add(tool);
                     }
@@ -1176,17 +1301,6 @@ public sealed partial class MainWindow : Window
 
             UpdateInstalledBadge(count);
 
-            if (toastOnNew && count > 0 && count != _lastUpdateBadgeCount)
-            {
-                var names = string.Join(", ", actionable.Take(3).Select(u => u.Name)) +
-                            (count > 3 ? $" and {count - 3} more" : "");
-                ToastService.Show(
-                    $"{count} tool update{(count == 1 ? "" : "s")} available",
-                    names,
-                    NoteKind.Update);
-            }
-
-            _lastUpdateBadgeCount = count;
         }
         catch
         {
@@ -1194,7 +1308,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void UpdateInstalledBadge(int count)
+    internal void UpdateInstalledBadge(int count)
     {
         InstalledNavItem.InfoBadge = count > 0 ? new InfoBadge { Value = count } : null;
     }

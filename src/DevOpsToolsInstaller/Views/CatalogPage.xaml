@@ -110,13 +110,13 @@
                                       AutomationProperties.Name="Select this tool for batch install" />
 
                             <Border Grid.Column="1" Width="36" Height="36" CornerRadius="6"
-                                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                    Background="{ThemeResource LogoPlateBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     VerticalAlignment="Center">
                                 <Grid>
                                     <FontIcon Glyph="{Binding IconGlyph}" FontSize="16"
-                                              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                              Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                     <Image Width="24" Height="24" Stretch="Uniform"
@@ -171,17 +171,18 @@
                             </Border>
 
                             <Border Style="{StaticResource WarningBadgeStyle}"
+                                    ToolTipService.ToolTip="Installed version → newest version in the catalog"
                                     Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE72C;" FontSize="10"
                                               Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
-                                    <TextBlock Text="Update available" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="{Binding UpdateTransitionText}" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource SuccessBadgeStyle}"
-                                    Visibility="{Binding IsDownloadedOrInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    Visibility="{Binding ShowInstalledBadge, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE73E;" FontSize="10"
                                               Foreground="{ThemeResource CustomSuccessBadgeTextBrush}" />
@@ -252,12 +253,21 @@
                                 <Button Style="{StaticResource DefaultButtonStyle}"
                                         Click="InstalledAction_Click"
                                         Padding="12,5" CornerRadius="4"
-                                        ToolTipService.ToolTip="Tool is installed. Click for options."
+                                        ToolTipService.ToolTip="Already on this machine. Click for options."
                                         Visibility="{Binding IsDownloadedOrInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                        <TextBlock Text="Installed" FontSize="12" />
+                                        <TextBlock Text="{Binding ActionStatusText}" FontSize="12" />
                                     </StackPanel>
+                                </Button>
+
+                                <Button Style="{StaticResource AccentButtonStyle}"
+                                        Click="CompactInstall_Click"
+                                        Padding="12,5" CornerRadius="4"
+                                        ToolTipService.ToolTip="Download and install the newer version"
+                                        AutomationProperties.Name="Update tool"
+                                        Visibility="{Binding HasActionableUpdate, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="Update" FontWeight="SemiBold" FontSize="12" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -338,12 +348,12 @@
                                   AutomationProperties.Name="Select this tool for batch install" />
 
                         <Border Grid.Column="1" Width="28" Height="28" CornerRadius="5"
-                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                Background="{ThemeResource LogoPlateBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1" VerticalAlignment="Center">
                             <Grid>
                                 <FontIcon Glyph="{Binding IconGlyph}" FontSize="13"
-                                          Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                          Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                           Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                 <Image Width="18" Height="18" Stretch="Uniform"
@@ -377,7 +387,7 @@
                                            Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4"
-                                        Visibility="{Binding IsDownloadedOrInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        Visibility="{Binding ShowInstalledBadge, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                                 <TextBlock Text="{Binding InstalledVersionLabel}" FontSize="11"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -388,9 +398,17 @@
                             <Button Style="{StaticResource DefaultButtonStyle}"
                                     Click="InstalledAction_Click"
                                     Padding="10,4" CornerRadius="4"
-                                    ToolTipService.ToolTip="Tool is installed. Click for options."
+                                    ToolTipService.ToolTip="Already on this machine. Click for options."
                                     Visibility="{Binding IsDownloadedOrInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <TextBlock Text="Installed" FontSize="12" />
+                                <TextBlock Text="{Binding ActionStatusText}" FontSize="12" />
+                            </Button>
+                            <Button Style="{StaticResource AccentButtonStyle}"
+                                    Click="CompactInstall_Click"
+                                    Padding="10,4" CornerRadius="4"
+                                    ToolTipService.ToolTip="Download and install the newer version"
+                                    AutomationProperties.Name="Update tool"
+                                    Visibility="{Binding HasActionableUpdate, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="Update" FontWeight="SemiBold" FontSize="12" />
                             </Button>
                             <Button Style="{StaticResource AccentButtonStyle}"
                                     Click="CompactInstall_Click"
@@ -411,6 +429,33 @@
     </Page.Resources>
 
     <appControls:PageContainer FullWidth="True">
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="ToolbarLayoutStates">
+                        <!-- Narrow: compact search box, icon-only command bar. -->
+                        <VisualState x:Name="NarrowToolbar">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="SearchBox.Width" Value="180" />
+                                <Setter Target="ToolsCommandBar.DefaultLabelPosition" Value="Collapsed" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <!-- Wide: roomy search box and labelled commands. -->
+                        <VisualState x:Name="WideToolbar">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1120" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="SearchBox.Width" Value="320" />
+                                <Setter Target="ToolsCommandBar.DefaultLabelPosition" Value="Right" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <!-- Right-hand detail pane. Inline so the tool grid reflows beside it
              instead of being covered. -->
         <SplitView x:Name="DetailSplitView"
@@ -452,12 +497,12 @@
                             </Grid.ColumnDefinitions>
 
                             <Border x:Name="PaneLogoBorder" Grid.Column="0" Width="44" Height="44" CornerRadius="8"
-                                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                    Background="{ThemeResource LogoPlateBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" VerticalAlignment="Center">
                                 <Grid>
                                     <FontIcon x:Name="PaneGlyph" Glyph="&#xE74C;" FontSize="20"
-                                              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                              Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     <Image x:Name="PaneLogo" Width="28" Height="28" Stretch="Uniform"
                                            ImageFailed="PaneLogo_ImageFailed" />
@@ -637,7 +682,7 @@
                                             AutomationProperties.Name="Install tool">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon Glyph="&#xE896;" FontSize="13" />
-                                            <TextBlock Text="Install" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="PaneInstallText" Text="Install" FontWeight="SemiBold" />
                                         </StackPanel>
                                     </Button>
 
@@ -674,31 +719,6 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup x:Name="ToolbarLayoutStates">
-                        <!-- Narrow: compact search box, icon-only command bar. -->
-                        <VisualState x:Name="NarrowToolbar">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="0" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Target="SearchBox.Width" Value="180" />
-                                <Setter Target="ToolsCommandBar.DefaultLabelPosition" Value="Collapsed" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <!-- Wide: roomy search box and labelled commands. -->
-                        <VisualState x:Name="WideToolbar">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="1120" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Target="SearchBox.Width" Value="320" />
-                                <Setter Target="ToolsCommandBar.DefaultLabelPosition" Value="Right" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
 
                 <!-- ══════════════════════════════════ -->
                 <!--  HEADER                            -->

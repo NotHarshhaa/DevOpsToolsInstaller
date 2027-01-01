@@ -316,7 +316,7 @@ public sealed partial class ToolDetailPage : Page
                 {
                     installButton.IsEnabled = false;
                     var mw = App.MainWindowInstance;
-                    if (mw is null || Tool.IsDownloadedOrInstalled || Tool.Status == ToolStatus.Downloading)
+                    if (mw is null || Tool.Status == ToolStatus.Downloading)
                     {
                         installButton.IsEnabled = true;
                         return;

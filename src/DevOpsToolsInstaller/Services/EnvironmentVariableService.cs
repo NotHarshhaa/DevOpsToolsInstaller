@@ -1,9 +1,7 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 
 using DevOpsToolsInstaller.Helpers;
@@ -41,20 +39,6 @@ public sealed record DevOpsPreset(
 /// </summary>
 public static class EnvironmentVariableService
 {
-    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
-    private static extern IntPtr SendMessageTimeout(
-        IntPtr hWnd,
-        uint msg,
-        UIntPtr wParam,
-        string lParam,
-        uint fuFlags,
-        uint uTimeout,
-        out UIntPtr lpdwResult);
-
-    private const int HWND_BROADCAST = 0xffff;
-    private const uint WM_SETTINGCHANGE = 0x001A;
-    private const uint SMTO_ABORTIFHUNG = 0x0002;
-
     private static string BackupFolder => Path.Combine(DevOpsToolsInstaller.Helpers.AppPaths.Root, "backups", "path");
 
     public static readonly IReadOnlyList<DevOpsPreset> Presets = new List<DevOpsPreset>
@@ -72,7 +56,7 @@ public static class EnvironmentVariableService
     /// </summary>
     public static List<PathItem> GetPathEntries(EnvironmentVariableTarget target = EnvironmentVariableTarget.User)
     {
-        var raw = Environment.GetEnvironmentVariable("Path", target) ?? string.Empty;
+        var raw = UserEnvironmentStore.ReadRaw("Path", target) ?? string.Empty;
         var parts = raw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var devOpsBin = ArtifactService.BinFolder;
 
@@ -84,9 +68,9 @@ public static class EnvironmentVariableService
             var p = parts[i];
             // Compare with normalized separators so "C:\x" and "C:\x\" are both
             // flagged as duplicates — the same rule PathDoctorService applies.
-            var normalized = p.TrimEnd('\\', '/');
+            var normalized = UserEnvironmentStore.NormalizePathEntry(p);
             bool isDup = !seen.Add(normalized);
-            bool exists = Directory.Exists(p);
+            bool exists = Directory.Exists(Environment.ExpandEnvironmentVariables(p.Trim('"')));
             bool isBin = string.Equals(normalized, devOpsBin.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
             result.Add(new PathItem(p, i, exists, isDup, isBin));
@@ -106,12 +90,19 @@ public static class EnvironmentVariableService
 
             if (createBackup)
             {
-                CreatePathBackup(validList, target);
+                // Back up what is on the machine right now — not the list about to
+                // be written — so "Restore backup" really undoes this change.
+                var current = GetPathEntries(target).Select(p => p.Path).ToList();
+                if (!current.SequenceEqual(validList, StringComparer.Ordinal) &&
+                    string.IsNullOrEmpty(CreatePathBackup(current, target)))
+                {
+                    ActivityLogService.Error("Environment", $"{target} PATH was not changed: the backup could not be written.");
+                    return false;
+                }
             }
 
             var joined = string.Join(";", validList);
-            Environment.SetEnvironmentVariable("Path", joined, target);
-            BroadcastChange();
+            UserEnvironmentStore.Write("Path", joined, target);
             ActivityLogService.Info("Environment", $"Updated {target} PATH with {validList.Count} entries.");
             return true;
         }
@@ -130,7 +121,7 @@ public static class EnvironmentVariableService
         try
         {
             Directory.CreateDirectory(BackupFolder);
-            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
             var filename = $"path_backup_{target}_{timestamp}.json";
             var fullPath = Path.Combine(BackupFolder, filename);
 
@@ -202,7 +193,7 @@ public static class EnvironmentVariableService
                 continue;
             }
 
-            if (!seen.Add(item.Path))
+            if (!seen.Add(UserEnvironmentStore.NormalizePathEntry(item.Path)))
             {
                 removedDups++;
                 continue;
@@ -211,7 +202,11 @@ public static class EnvironmentVariableService
             valid.Add(item.Path);
         }
 
-        SavePathEntries(valid, target, createBackup: true);
+        if (removedDups + removedDead > 0 && !SavePathEntries(valid, target, createBackup: true))
+        {
+            return (0, 0);
+        }
+
         return (removedDups, removedDead);
     }
 
@@ -224,7 +219,8 @@ public static class EnvironmentVariableService
         Directory.CreateDirectory(bin);
 
         var entries = GetPathEntries(EnvironmentVariableTarget.User).Select(p => p.Path).ToList();
-        entries.RemoveAll(p => string.Equals(p.TrimEnd('\\'), bin.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+        entries.RemoveAll(p => string.Equals(
+            UserEnvironmentStore.NormalizePathEntry(p), bin.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         entries.Insert(0, bin);
 
         return SavePathEntries(entries, EnvironmentVariableTarget.User, createBackup: true);
@@ -238,12 +234,10 @@ public static class EnvironmentVariableService
         var list = new List<EnvVariableItem>();
         try
         {
-            var dict = Environment.GetEnvironmentVariables(target);
-            foreach (DictionaryEntry de in dict)
+            foreach (var key in UserEnvironmentStore.GetNames(target))
             {
-                var key = de.Key?.ToString();
-                var val = de.Value?.ToString() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(key)) continue;
+                var val = UserEnvironmentStore.ReadRaw(key, target) ?? string.Empty;
                 if (string.Equals(key, "Path", StringComparison.OrdinalIgnoreCase)) continue;
 
                 list.Add(new EnvVariableItem(key, val, target, target == EnvironmentVariableTarget.Machine && !IsElevated()));
@@ -265,8 +259,7 @@ public static class EnvironmentVariableService
         if (string.IsNullOrWhiteSpace(name)) return false;
         try
         {
-            Environment.SetEnvironmentVariable(name.Trim(), string.IsNullOrWhiteSpace(value) ? null : value.Trim(), target);
-            BroadcastChange();
+            UserEnvironmentStore.Write(name.Trim(), string.IsNullOrWhiteSpace(value) ? null : value.Trim(), target);
             ActivityLogService.Info("Environment", $"{(string.IsNullOrWhiteSpace(value) ? "Deleted" : "Set")} variable '{name}' ({target}).");
             return true;
         }
@@ -283,25 +276,6 @@ public static class EnvironmentVariableService
     public static bool ApplyPreset(DevOpsPreset preset)
     {
         return SetVariable(preset.Name, preset.Value, EnvironmentVariableTarget.User);
-    }
-
-    /// <summary>
-    /// Broadcasts WM_SETTINGCHANGE so running shells and applications can reload the environment.
-    /// </summary>
-    public static void BroadcastChange()
-    {
-        try
-        {
-            SendMessageTimeout(
-                new IntPtr(HWND_BROADCAST),
-                WM_SETTINGCHANGE,
-                UIntPtr.Zero,
-                "Environment",
-                SMTO_ABORTIFHUNG,
-                1500,
-                out _);
-        }
-        catch { }
     }
 
     public static bool IsElevated()

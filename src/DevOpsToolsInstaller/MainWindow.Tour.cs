@@ -48,7 +48,7 @@ public sealed partial class MainWindow
             TeachingTipPlacementMode.Bottom),
         new("Catalog", "SearchBox",
             "Tool Catalog",
-            "Every tool comes straight from its official vendor. Search here to filter the 90+ tools instantly.",
+            "Every tool comes straight from its official vendor. Search here to filter 110+ tools instantly.",
             TeachingTipPlacementMode.Bottom),
         new("Catalog", "ChipsScrollViewer",
             "Filter by category",
@@ -155,7 +155,7 @@ public sealed partial class MainWindow
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
         };
 
         var navRow = new Grid { Margin = new Thickness(0, 0, 0, 10) };

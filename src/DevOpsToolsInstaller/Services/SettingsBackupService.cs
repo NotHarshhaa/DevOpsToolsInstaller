@@ -85,7 +85,7 @@ public static class SettingsBackupService
                 var dir = Path.GetDirectoryName(filePath);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(filePath, bundle.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-                ActivityLogService.Success("Backup", $"Exported settings bundle to {filePath} ({files.Count} file(s), secrets: {(includeSecrets ? "included" : "excluded")}).");
+                ActivityLogService.Success("Backup", $"Exported settings bundle to {filePath} ({DevOpsToolsInstaller.Helpers.Plural.Count(files.Count, "file")}, secrets: {(includeSecrets ? "included" : "excluded")}).");
                 return (true, (string?)null);
             }
             catch (Exception ex)

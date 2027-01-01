@@ -84,9 +84,9 @@ public static class ProfileSyncService
             SettingsService.SaveSettings();
 
             ActivityLogService.Success("Sync",
-                $"Merged {merged} profile object(s) and pushed {pushed} file(s) to {root}.");
+                $"Merged {DevOpsToolsInstaller.Helpers.Plural.Count(merged, "profile object")} and pushed {DevOpsToolsInstaller.Helpers.Plural.Count(pushed, "file")} to {root}.");
             return new SyncResult(true,
-                $"Synced with {root}. Merged {merged} item(s), pushed {pushed} file(s).", pushed);
+                $"Synced with {root}. Merged {DevOpsToolsInstaller.Helpers.Plural.Count(merged, "item")}, pushed {DevOpsToolsInstaller.Helpers.Plural.Count(pushed, "file")}.", pushed);
         }
         catch (Exception ex)
         {
@@ -106,7 +106,7 @@ public static class ProfileSyncService
             Directory.CreateDirectory(root);
             int pushed = PushFiles(root);
             File.WriteAllText(Path.Combine(root, LastSyncFileName), DateTime.Now.ToString("o"));
-            return new SyncResult(true, $"Pushed {pushed} file(s) to {root}.", pushed);
+            return new SyncResult(true, $"Pushed {DevOpsToolsInstaller.Helpers.Plural.Count(pushed, "file")} to {root}.", pushed);
         }
         catch (Exception ex)
         {
@@ -148,7 +148,7 @@ public static class ProfileSyncService
 
             SettingsService.LastSyncTime = DateTime.Now;
             SettingsService.SaveSettings();
-            return new SyncResult(true, $"Pulled {copied} file(s) from {root}.", copied);
+            return new SyncResult(true, $"Pulled {DevOpsToolsInstaller.Helpers.Plural.Count(copied, "file")} from {root}.", copied);
         }
         catch (Exception ex)
         {

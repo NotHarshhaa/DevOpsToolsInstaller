@@ -100,7 +100,9 @@ public static class HookService
             {
                 var dir = Path.GetDirectoryName(StorageFilePath);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(StorageFilePath, JsonSerializer.Serialize(hooks, JsonOptions));
+                var tmp = StorageFilePath + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(hooks, JsonOptions));
+                File.Move(tmp, StorageFilePath, overwrite: true);
             }
             catch
             {
@@ -175,6 +177,7 @@ public static class HookService
 
         try
         {
+            Directory.CreateDirectory(ArtifactService.BinFolder);
             var psi = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
@@ -190,8 +193,10 @@ public static class HookService
             if (proc is null)
                 return new HookRunResult(true, false, $"{tool.Name}: could not start the {label} hook.");
 
-            var stdout = proc.StandardOutput.ReadToEnd();
-            var stderr = proc.StandardError.ReadToEnd();
+            // Drain both pipes in the background: a blocking read here would wait
+            // for the process to exit, so the timeout below could never fire.
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+            var stderrTask = proc.StandardError.ReadToEndAsync();
 
             if (!proc.WaitForExit(timeout * 1000))
             {
@@ -200,8 +205,10 @@ public static class HookService
                 return new HookRunResult(true, false, $"{tool.Name}: {label} hook timed out after {timeout}s.");
             }
 
-            var combined = Truncate(string.Join(Environment.NewLine,
-                new[] { stdout, stderr }.Where(s => !string.IsNullOrWhiteSpace(s))), 4000);
+            // A detached child may keep the pipes open after the hook itself exits.
+            var drained = System.Threading.Tasks.Task.WaitAll(new[] { stdoutTask, stderrTask }, 2000);
+            var combined = !drained ? string.Empty : Truncate(string.Join(Environment.NewLine,
+                new[] { stdoutTask.Result, stderrTask.Result }.Where(s => !string.IsNullOrWhiteSpace(s))), 4000);
 
             if (proc.ExitCode == 0)
             {

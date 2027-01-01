@@ -24,6 +24,42 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
     private readonly ObservableCollection<ToolDefinition> _filteredQueue = new();
     private DispatcherQueueTimer? _searchDebounceTimer;
 
+    /// <summary>Tools the user cleared from the list; revisiting the page must not bring them back.</summary>
+    private static readonly HashSet<string> ClearedIds = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Status fingerprint of the queue, used to spot changes between ticks.</summary>
+    private int _queueSignature;
+
+    /// <summary>Until this moment an action's result message stays in the status line.</summary>
+    private DateTime _statusMessageUntil = DateTime.MinValue;
+
+    private void ShowStatus(string message)
+    {
+        StatusText.Text = message;
+        _statusMessageUntil = DateTime.UtcNow.AddSeconds(8);
+    }
+
+    /// <summary>
+    /// Downloads change state without touching the queue collection, so the
+    /// filter tabs and counters are refreshed whenever any status moves.
+    /// </summary>
+    private void RefreshIfQueueChanged(MainWindow mw)
+    {
+        var hash = new HashCode();
+        foreach (var tool in mw.DownloadQueue)
+        {
+            hash.Add(tool.Id);
+            hash.Add(tool.Status);
+            hash.Add(tool.IsInstalled);
+        }
+        hash.Add(DateTime.UtcNow < _statusMessageUntil);
+
+        var signature = hash.ToHashCode();
+        if (signature == _queueSignature) return;
+        _queueSignature = signature;
+        ApplyFilter();
+    }
+
     public DownloadsPage()
     {
         InitializeComponent();
@@ -86,6 +122,8 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         var mw = App.MainWindowInstance;
         if (mw is null) return;
 
+        RefreshIfQueueChanged(mw);
+
         double totalMBps = 0;
         int active = 0;
         foreach (var tool in mw.DownloadQueue)
@@ -124,6 +162,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
 
         // Subscribed symmetrically with Unloaded so the page keeps refreshing
         // across cached navigations (subscribe here, unsubscribe in Unloaded).
+        DownloadSchedulerService.Instance.SchedulerTicked -= OnSchedulerTicked;
         DownloadSchedulerService.Instance.SchedulerTicked += OnSchedulerTicked;
 
         // Show the loading state while the catalog hydrates and the queue is
@@ -140,7 +179,9 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         var dlFolder = DownloadService.DefaultDownloadsFolder;
         foreach (var tool in mw.Tools)
         {
-            if (tool.Status == ToolStatus.Downloaded && !mw.DownloadQueue.Contains(tool))
+            if (tool.Status == ToolStatus.Downloaded &&
+                !ClearedIds.Contains(tool.Id) &&
+                !mw.DownloadQueue.Contains(tool))
             {
                 mw.DownloadQueue.Add(tool);
             }
@@ -261,7 +302,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         if (scheduled > 0)
         {
             ScheduleInfoBar.IsOpen = true;
-            ScheduleInfoBar.Message = $"{scheduled} tool transfer(s) queued for off-peak hours ({SettingsService.GetScheduleWindowDescription()}).";
+            ScheduleInfoBar.Message = $"{DevOpsToolsInstaller.Helpers.Plural.Count(scheduled, "tool transfer")} queued for off-peak hours ({SettingsService.GetScheduleWindowDescription()}).";
         }
         else
         {
@@ -274,7 +315,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
                 ? $"{scheduled} scheduled"
                 : ready > 0 ? $"{ready} ready" : $"{total} items";
 
-        StatusText.Text = downloading > 0
+        if (DateTime.UtcNow >= _statusMessageUntil) StatusText.Text = downloading > 0
             ? $"{downloading} downloading, {ready} ready to install"
             : scheduled > 0
                 ? $"{scheduled} scheduled for off-peak ({SettingsService.GetScheduleWindowDescription()})"
@@ -282,7 +323,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
 
         if (InstallAllReadyButton != null)
         {
-            InstallAllReadyButton.IsEnabled = ready > 0;
+            InstallAllReadyButton.IsEnabled = ready > 0 && !_isInstallingAll;
             InstallAllReadyButton.Visibility = ready > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -434,7 +475,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         {
             if (tool.SignatureResult is null && File.Exists(filePath))
             {
-                tool.SignatureResult = AuthenticodeService.VerifyFile(filePath);
+                tool.SignatureResult = await Task.Run(() => AuthenticodeService.VerifyFile(filePath));
             }
 
             // Fail closed to match ArtifactService: only SignatureStatus.IsValid is trusted.
@@ -487,7 +528,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         }
 
         var result = await Task.Run(() => ArtifactService.Perform(tool, dlFolder));
-        StatusText.Text = result.Message;
+        ShowStatus(result.Message);
 
         RefreshInstalledStates(new List<ToolDefinition> { tool }, dlFolder);
         UpdateMetrics();
@@ -528,17 +569,17 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
             }
 
             RefreshInstalledStates(readyTools, dlFolder);
-            StatusText.Text = $"Processed {processed}/{readyTools.Count} tools.";
+            ShowStatus($"Processed {processed} of {readyTools.Count} tools.");
             UpdateMetrics();
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Install failed: {ex.Message}";
+            ShowStatus($"Install failed: {ex.Message}");
         }
         finally
         {
             _isInstallingAll = false;
-            InstallAllReadyButton.IsEnabled = true;
+            UpdateMetrics();
         }
     }
 
@@ -550,6 +591,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         var toRemove = mw.DownloadQueue.Where(t => t.IsInstalled && t.Status != ToolStatus.Downloading).ToList();
         foreach (var tool in toRemove)
         {
+            ClearedIds.Add(tool.Id);
             mw.DownloadQueue.Remove(tool);
         }
         ApplyFilter();
@@ -587,7 +629,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
         if (sender is not Button { DataContext: ToolDefinition tool }) return;
         tool.Status = ToolStatus.NotDownloaded;
         tool.Progress = 0;
-        ToolActions.RunInBackground(tool, installAfter: false);
+        ToolActions.RunInBackground(tool, installAfter: false, bypassSchedule: true);
         ApplyFilter();
         UpdateMetrics();
     }
@@ -652,7 +694,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
 
         StatusText.Text = $"Removing {tool.Name}…";
         var result = await Task.Run(() => UninstallService.Uninstall(tool, dlFolder, removeDownload: true));
-        StatusText.Text = result.Message;
+        ShowStatus(result.Message);
 
         if (result.Success)
         {

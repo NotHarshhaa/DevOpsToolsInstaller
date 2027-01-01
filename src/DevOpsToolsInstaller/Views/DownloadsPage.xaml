@@ -10,6 +10,39 @@
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI">
 
     <appControls:PageContainer FullWidth="True">
+        <!-- State triggers only evaluate on the page root, so every responsive
+             layout group lives here rather than on the element it adjusts. -->
+        <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="DownloadsToolbarStates">
+                        <!-- Narrow: filter chips wrap onto their own row. -->
+                        <VisualState x:Name="NarrowDownloadsToolbar">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="StatusSegmented.(Grid.Row)" Value="1" />
+                                <Setter Target="StatusSegmented.(Grid.Column)" Value="0" />
+                                <Setter Target="StatusSegmented.(Grid.ColumnSpan)" Value="5" />
+                                <Setter Target="StatusSegmented.HorizontalAlignment" Value="Left" />
+                                <Setter Target="DownloadsCommandBar.DefaultLabelPosition" Value="Collapsed" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <!-- Wide: everything fits on a single row. -->
+                        <VisualState x:Name="WideDownloadsToolbar">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1240" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="StatusSegmented.(Grid.Row)" Value="0" />
+                                <Setter Target="StatusSegmented.(Grid.Column)" Value="1" />
+                                <Setter Target="StatusSegmented.(Grid.ColumnSpan)" Value="1" />
+                                <Setter Target="StatusSegmented.HorizontalAlignment" Value="Stretch" />
+                                <Setter Target="DownloadsCommandBar.DefaultLabelPosition" Value="Right" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -53,35 +86,6 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup x:Name="DownloadsToolbarStates">
-                        <!-- Narrow: filter chips wrap onto their own row. -->
-                        <VisualState x:Name="NarrowDownloadsToolbar">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="0" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Target="StatusSegmented.(Grid.Row)" Value="1" />
-                                <Setter Target="StatusSegmented.(Grid.Column)" Value="0" />
-                                <Setter Target="StatusSegmented.(Grid.ColumnSpan)" Value="5" />
-                                <Setter Target="StatusSegmented.HorizontalAlignment" Value="Left" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <!-- Wide: everything fits on a single row. -->
-                        <VisualState x:Name="WideDownloadsToolbar">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="1240" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Target="StatusSegmented.(Grid.Row)" Value="0" />
-                                <Setter Target="StatusSegmented.(Grid.Column)" Value="1" />
-                                <Setter Target="StatusSegmented.(Grid.ColumnSpan)" Value="1" />
-                                <Setter Target="StatusSegmented.HorizontalAlignment" Value="Stretch" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
-
                 <!-- Search Input -->
                 <TextBox Grid.Row="0" Grid.Column="0" x:Name="SearchBox"
                          Width="220"
@@ -106,7 +110,7 @@
                            TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
 
                 <!-- Native Win11 CommandBar for secondary actions -->
-                <CommandBar Grid.Column="3"
+                <CommandBar Grid.Column="3" x:Name="DownloadsCommandBar"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             DefaultLabelPosition="Right"
@@ -235,13 +239,13 @@
 
                                     <!-- Column 0: Tool Logo Plate -->
                                     <Border Grid.Column="0" Width="48" Height="48" CornerRadius="8"
-                                            Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                            Background="{ThemeResource LogoPlateBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             VerticalAlignment="Center">
                                         <Grid>
                                             <FontIcon Glyph="{Binding IconGlyph}" FontSize="22"
-                                                      Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                      Foreground="{ThemeResource LogoPlateGlyphBrush}"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                             <Image Width="32" Height="32" Stretch="Uniform"
@@ -577,7 +581,7 @@
                                    Style="{StaticResource SubtitleTextBlockStyle}"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Text="Browse 90+ curated DevOps CLIs and developer tools in the catalog, or batch-install a complete curated workstation stack."
+                        <TextBlock Text="Browse 110+ curated DevOps CLIs and developer tools in the catalog, or batch-install a complete curated workstation stack."
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"

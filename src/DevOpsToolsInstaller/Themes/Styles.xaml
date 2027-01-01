@@ -26,6 +26,20 @@
             <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#F48C64" />
             <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#DE5D2B" />
 
+            <!-- Accent buttons use the same rust fill and white label as every
+                 other primary action (WinUI otherwise picks a light coral). -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#DE5D2B" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#E56A3A" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#B5451B" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF" />
+
+            <!-- Backing plate for vendor logos: light in both themes, because many
+                 brand marks are near-black and vanish on a dark tile. -->
+            <SolidColorBrush x:Key="LogoPlateBrush" Color="#E9E3DD" />
+            <SolidColorBrush x:Key="LogoPlateGlyphBrush" Color="#3A322D" />
+
             <!-- Warm Obsidian & Carbon Surfaces (Zed-inspired Dark) -->
             <Color x:Key="SolidBackgroundFillColorBase">#141312</Color>
             <Color x:Key="LayerFillColorDefault">#1A1817</Color>
@@ -117,6 +131,20 @@
             <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#C2410C" />
             <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#9A3412" />
             <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7C2D12" />
+
+            <!-- Accent buttons use the same rust fill and white label as every
+                 other primary action (WinUI otherwise picks a light coral). -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#C2410C" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#9A3412" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#7C2D12" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF" />
+
+            <!-- Backing plate for vendor logos: light in both themes, because many
+                 brand marks are near-black and vanish on a dark tile. -->
+            <SolidColorBrush x:Key="LogoPlateBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="LogoPlateGlyphBrush" Color="#3A322D" />
             <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#B43B0B" />
             <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#9A3412" />
             <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#C2410C" />
@@ -217,6 +245,8 @@
             <SolidColorBrush x:Key="CustomAccentSubtleBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.2" />
 
             <SolidColorBrush x:Key="CustomAccentPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LogoPlateBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LogoPlateGlyphBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CustomAccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CustomAccentPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CustomAccentForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />

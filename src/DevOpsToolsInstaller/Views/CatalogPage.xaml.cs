@@ -81,6 +81,8 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     private string _sortMode = "category"; // az, za, category, kind, downloaded, favorites
     private string _statusFilter = "all";  // all, not_installed, installed, updates, favorites
     private string _density = "cards";     // cards, list
+    private string? _appliedDensity;
+    private bool _reloading;
     private ToolBundle? _activeBundle;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _searchDebounceTimer;
 
@@ -142,6 +144,10 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         {
             var query = mw.PendingCatalogSearchQuery;
             mw.PendingCatalogSearchQuery = null;
+
+            // The page is cached: a leftover category, status or stack filter would
+            // hide the very tool the user just searched for.
+            ResetFilters();
             SearchBox.Text = query;
         }
 
@@ -156,6 +162,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             var targetBundle = mw.Bundles.FirstOrDefault(b => string.Equals(b.Id, bundleId, StringComparison.OrdinalIgnoreCase));
             if (targetBundle != null)
             {
+                ResetFilters(keepStackBar: true);
                 ApplyBundleSelection(targetBundle);
             }
             else
@@ -320,7 +327,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         if (selected.Count == 0)
         {
             SelectionBar.Visibility = Visibility.Collapsed;
-            ToolsScrollViewer.Padding = new Thickness(0, 6, 0, 8);
+            ToolsScrollViewer.Padding = new Thickness(0, 6, 32, 8);
             return;
         }
 
@@ -332,14 +339,14 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         SelectionDownloadButton.IsEnabled = !_busy && downloadable > 0;
         SelectionDownloadButton.Opacity = downloadable > 0 ? 1 : 0.5;
         ToolTipService.SetToolTip(SelectionDownloadButton, downloadable > 0
-            ? $"Download and install {downloadable} selected tool(s)"
+            ? $"Download {downloadable} selected tool{(downloadable == 1 ? "" : "s")}. Install them from the Downloads page."
             : "Every selected tool is already downloaded and up to date");
 
         SelectionBar.Visibility = Visibility.Visible;
 
         // Reserve room at the bottom of the grid so the floating bar never hides
         // the last row of cards.
-        ToolsScrollViewer.Padding = new Thickness(0, 6, 0, 88);
+        ToolsScrollViewer.Padding = new Thickness(0, 6, 32, 88);
     }
 
     /// <summary>
@@ -376,7 +383,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         }
 
         CopyToClipboard(Helpers.MarkdownExport.ToolsTable(selected, "DevOps Toolset"));
-        StatusText.Text = $"Copied {selected.Count} tool(s) as a Markdown table to the clipboard.";
+        StatusText.Text = $"Copied {DevOpsToolsInstaller.Helpers.Plural.Count(selected.Count, "tool")} as a Markdown table to the clipboard.";
     }
 
     private async void SelectionSaveProfile_Click(object sender, RoutedEventArgs e)
@@ -406,9 +413,9 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         var panel = new StackPanel { Spacing = 10, MaxWidth = 400 };
         panel.Children.Add(new TextBlock
         {
-            Text = $"Save the {selected.Count} selected tool(s) as a named workstation profile you can reapply on any machine.",
+            Text = $"Save the {DevOpsToolsInstaller.Helpers.Plural.Count(selected.Count, "selected tool")} as a named workstation profile you can reapply on any machine.",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
         });
         panel.Children.Add(nameBox);
         panel.Children.Add(descriptionBox);
@@ -434,9 +441,9 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         var profile = ProfileStoreService.CreateFromSelection(
             nameBox.Text, descriptionBox.Text, selected.Select(t => t.Id));
 
-        StatusText.Text = $"Saved profile '{profile.Name}' with {profile.ToolCount} tool(s).";
+        StatusText.Text = $"Saved profile '{profile.Name}' with {DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}.";
         ToastService.Show("Profile saved",
-            $"{profile.Name} — {profile.ToolCount} tool(s). Manage it on the Profiles page.");
+            $"{profile.Name} — {DevOpsToolsInstaller.Helpers.Plural.Count(profile.ToolCount, "tool")}. Manage it on the Profiles page.");
     }
 
     // ── Category chips ───────────────────────────────────────────────────
@@ -612,6 +619,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
             var textMatch = string.IsNullOrEmpty(query)
                 || tool.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || tool.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || tool.Category.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || tool.Description.Contains(query, StringComparison.OrdinalIgnoreCase);
 
@@ -712,15 +720,31 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
     private void NoResults_ActionClick(object sender, RoutedEventArgs e)
     {
+        ResetFilters();
+        ApplyFilter();
+    }
+
+    /// <summary>Clears search, category, status and stack filters without refreshing the grid.</summary>
+    private void ResetFilters(bool keepStackBar = false)
+    {
         SearchBox.Text = string.Empty;
         _statusFilter = "all";
         StatusFilterButton.Label = "Filter: All";
         _selectedCategory = "All";
         _activeBundle = null;
-        ActiveStackInfoBar.IsOpen = false;
+        if (!keepStackBar) ActiveStackInfoBar.IsOpen = false;
         Header.BadgeText = "All tools";
         UpdateChipSelection();
-        ApplyFilter();
+    }
+
+    /// <summary>Toggles a favorite and refreshes the grid when favorites drive what it shows.</summary>
+    private void ToggleFavorite(ToolDefinition tool)
+    {
+        tool.IsFavorite = FavoritesService.Toggle(tool.Id);
+        if (_selectedCategory == "Favorites" || _statusFilter == "favorites" || _sortMode == "favorites")
+        {
+            ApplyFilter();
+        }
     }
 
     /// <summary>Every tool currently visible in the catalog grid.</summary>
@@ -743,6 +767,11 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     /// </summary>
     private void ApplyDensity()
     {
+        // Re-realizing every card loses the scroll position, so only do it when
+        // the density really changed (the page is cached between visits).
+        if (_appliedDensity == _density) return;
+        _appliedDensity = _density;
+
         var compact = string.Equals(_density, "list", StringComparison.OrdinalIgnoreCase);
         var templateKey = compact ? "CatalogCompactRowTemplate" : "CatalogCardTemplate";
 
@@ -1000,9 +1029,15 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         PaneFavoriteIcon.Glyph = tool.FavoriteGlyph;
 
         var installed = tool.IsDownloadedOrInstalled;
-        PaneInstallButton.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
-        PaneDownloadOnlyButton.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
-        PaneInstallButton.IsEnabled = !_busy;
+        var canInstall = tool.CanInstallSelection;
+        PaneInstallButton.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+        PaneDownloadOnlyButton.Visibility = canInstall && (!installed || tool.IsInstalled)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        PaneInstallText.Text = !tool.IsInstalled ? "Install"
+            : tool.IsPreviousVersionSelected ? $"Install {tool.DisplayVersionWithV}"
+            : "Update";
+        PaneInstallButton.IsEnabled = !_busy && tool.Status != ToolStatus.Downloading;
 
         PaneReleaseNotesLink.Visibility = ToolReleaseNotesService.GetReleasesUrl(tool.DownloadUrl) is null
             ? Visibility.Collapsed
@@ -1108,7 +1143,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     private void PaneFavorite_Click(object sender, RoutedEventArgs e)
     {
         if (_detailTool is null) return;
-        _detailTool.IsFavorite = FavoritesService.Toggle(_detailTool.Id);
+        ToggleFavorite(_detailTool);
     }
 
     private void PaneHomepage_Click(object sender, RoutedEventArgs e)
@@ -1254,7 +1289,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
     private void ToggleFavorite_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ToolDefinition tool }) return;
-        tool.IsFavorite = FavoritesService.Toggle(tool.Id);
+        ToggleFavorite(tool);
     }
 
     // ── Copy Install Command ────────────────────────────────────────────
@@ -1302,7 +1337,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
                 tool.IsSelected = !tool.IsDownloadedOrInstalled;
                 if (tool.IsSelected) count++;
             }
-            StatusText.Text = $"Selected {count} uninstalled tool(s).";
+            StatusText.Text = $"Selected {DevOpsToolsInstaller.Helpers.Plural.Count(count, "uninstalled tool")}.";
         };
         PresetsMenuFlyout.Items.Add(selectNotInstalledItem);
 
@@ -1319,7 +1354,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
                 tool.IsSelected = tool.HasUpdate;
                 if (tool.IsSelected) count++;
             }
-            StatusText.Text = $"Selected {count} tool(s) with available updates.";
+            StatusText.Text = $"Selected {DevOpsToolsInstaller.Helpers.Plural.Count(count, "tool")} with available updates.";
         };
         PresetsMenuFlyout.Items.Add(selectUpdatesItem);
 
@@ -1417,7 +1452,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
         var json = ProfileService.Export(mw.Tools);
         await Windows.Storage.FileIO.WriteTextAsync(file, json);
-        StatusText.Text = $"Exported {selectedCount} tool(s) to {file.Name}";
+        StatusText.Text = $"Exported {DevOpsToolsInstaller.Helpers.Plural.Count(selectedCount, "tool")} to {file.Name}";
     }
 
     private async void Import_Click(object sender, RoutedEventArgs e)
@@ -1440,7 +1475,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         var count = ProfileService.Import(json, mw.Tools);
         ApplyFilter();
         UpdateSelectionBar();
-        StatusText.Text = $"Imported profile — {count} tool(s) selected from {file.Name}";
+        StatusText.Text = $"Imported profile — {DevOpsToolsInstaller.Helpers.Plural.Count(count, "tool")} selected from {file.Name}";
     }
 
     // ── Batch download (selection bar) ──────────────────────────────────
@@ -1463,7 +1498,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
         _downloadCts = new CancellationTokenSource();
         CancelButton.Visibility = Visibility.Visible;
-        SetBusy(true, $"Downloading {selected.Count} tool(s)...");
+        SetBusy(true, $"Downloading {DevOpsToolsInstaller.Helpers.Plural.Count(selected.Count, "tool")}...");
 
         // Add to download queue for the DownloadsPage to track
         foreach (var tool in selected)
@@ -1475,7 +1510,20 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         try
         {
             var dlFolder = DownloadService.DefaultDownloadsFolder;
-            await mw.DownloadSvc.DownloadBatchAsync(selected, dlFolder, maxConcurrency: 3, ct: _downloadCts.Token);
+            var token = _downloadCts.Token;
+            foreach (var tool in selected.Where(t => t.IsDownloadedOrInstalled))
+            {
+                // An update whose file name did not change must be fetched again.
+                DownloadService.DiscardStaleArtifact(tool, dlFolder);
+            }
+
+            await mw.DownloadSvc.DownloadBatchAsync(selected, dlFolder, maxConcurrency: 3, ct: token);
+
+            if (token.IsCancellationRequested)
+            {
+                StatusText.Text = "Downloads cancelled.";
+                return;
+            }
 
             var succeeded = selected.Count(t => t.Status == ToolStatus.Downloaded);
             var failed = selected.Count(t => t.Status == ToolStatus.Failed);
@@ -1484,8 +1532,9 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             ToastService.Show(
                 $"Download finished ({succeeded}/{selected.Count})",
                 failed > 0
-                    ? $"{failed} download(s) failed. Interrupted transfers can resume on the next attempt."
-                    : "All selected tools were downloaded successfully.");
+                    ? $"{DevOpsToolsInstaller.Helpers.Plural.Count(failed, "download")} failed. Interrupted transfers can resume on the next attempt."
+                    : "All selected tools were downloaded successfully.",
+                failed > 0 ? NoteKind.Warning : NoteKind.Success);
         }
         catch (OperationCanceledException)
         {
@@ -1604,7 +1653,17 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         var mw = App.MainWindowInstance;
         if (mw is null) return;
 
-        if (tool.IsDownloadedOrInstalled || tool.Status == ToolStatus.Downloading) return;
+        if (tool.Status == ToolStatus.Downloading) return;
+        if (!tool.CanInstallSelection)
+        {
+            StatusText.Text = $"{tool.Name} is already installed and up to date.";
+            return;
+        }
+        if (!installAfter && !tool.IsInstalled && tool.Status == ToolStatus.Downloaded)
+        {
+            StatusText.Text = $"{tool.Name} is already downloaded.";
+            return;
+        }
 
         var batch = new List<ToolDefinition> { tool };
         if (installAfter && this.XamlRoot is not null)
@@ -1643,15 +1702,25 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
         try
         {
             var dlFolder = DownloadService.DefaultDownloadsFolder;
+            if (tool.IsInstalled) DownloadService.DiscardStaleArtifact(tool, dlFolder);
             await mw.DownloadSvc.DownloadBatchAsync(batch, dlFolder, maxConcurrency: batch.Count > 1 ? 3 : 1, ct: token);
+
+            if (token.IsCancellationRequested)
+            {
+                StatusText.Text = $"{tool.Name} cancelled.";
+                return;
+            }
 
             if (installAfter)
             {
                 int succeeded = 0;
-                foreach (var item in batch.Where(t => t.Status == ToolStatus.Downloaded))
+                var toolSucceeded = false;
+                foreach (var item in batch.Where(t => t.Status == ToolStatus.Downloaded).ToList())
                 {
-                    var res = ArtifactService.Perform(item, dlFolder);
+                    // Extraction and PATH work can take seconds: keep it off the UI thread.
+                    var res = await Task.Run(() => ArtifactService.Perform(item, dlFolder));
                     if (res.Success) succeeded++;
+                    if (item == tool) toolSucceeded = res.Success;
                     if (item == tool && !string.IsNullOrWhiteSpace(res.Message))
                     {
                         StatusText.Text = res.Message;
@@ -1660,14 +1729,16 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
                 if (batch.Count > 1)
                 {
-                    StatusText.Text = $"Completed {succeeded}/{batch.Count} tool(s) ({tool.Name} + prerequisites).";
-                    ToastService.Show($"{tool.Name} + prerequisites", $"Installed {succeeded}/{batch.Count} tool(s).");
+                    StatusText.Text = $"Completed {succeeded} of {batch.Count} tools ({tool.Name} + prerequisites).";
+                    ToastService.Show($"{tool.Name} + prerequisites", $"Installed {succeeded} of {batch.Count} tools.",
+                        succeeded == batch.Count ? NoteKind.Success : NoteKind.Warning);
                 }
                 else if (tool.Status == ToolStatus.Downloaded)
                 {
                     ToastService.Show(
-                        $"{tool.Name} ready",
-                        StatusText.Text);
+                        toolSucceeded ? $"{tool.Name} ready" : $"{tool.Name} needs attention",
+                        StatusText.Text,
+                        toolSucceeded ? NoteKind.Success : NoteKind.Warning);
                 }
                 else
                 {
@@ -1713,6 +1784,20 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
         var flyout = new MenuFlyout();
 
+        if (tool.CanInstallSelection)
+        {
+            var installItem = new MenuFlyoutItem
+            {
+                Text = !tool.IsInstalled ? "Install now"
+                    : tool.IsPreviousVersionSelected ? $"Install {tool.DisplayVersionWithV}"
+                    : $"Update to {tool.DisplayVersionWithV}",
+                Icon = new FontIcon { Glyph = "\uE896" }
+            };
+            installItem.Click += async (_, _) => await RunSingleToolAsync(tool, installAfter: true);
+            flyout.Items.Add(installItem);
+            flyout.Items.Add(new MenuFlyoutSeparator());
+        }
+
         var specsItem = new MenuFlyoutItem
         {
             Text = $"{tool.Name} Specifications…",
@@ -1753,10 +1838,40 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
 
     // ── Footer Refresh & Sync ───────────────────────────────────────────
 
-    private void RefreshCatalog_Click(object sender, RoutedEventArgs e)
+    private async void RefreshCatalog_Click(object sender, RoutedEventArgs e)
     {
-        ApplyFilter();
-        StatusText.Text = $"View refreshed • Catalog: {CatalogService.CatalogFreshness}";
+        var mw = App.MainWindowInstance;
+        if (mw is null || _reloading || _busy) return;
+
+        _reloading = true;
+        var detailId = _detailTool?.Id;
+        StatusText.Text = "Reloading catalog…";
+        try
+        {
+            var tools = await mw.CatalogSvc.LoadCatalogAsync();
+            await mw.ReplaceCatalogToolsAsync(tools);
+
+            EnsureCategoryChipsUpToDate();
+            ApplyFilter();
+
+            // Reloading swaps the tool objects, so point the open pane at the new one.
+            if (detailId is not null)
+            {
+                var fresh = mw.Tools.FirstOrDefault(t => string.Equals(t.Id, detailId, StringComparison.OrdinalIgnoreCase));
+                if (fresh is null) CloseDetailPane();
+                else ShowDetailPane(fresh);
+            }
+
+            StatusText.Text = $"Catalog reloaded • {mw.Tools.Count} tools";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Could not reload the catalog: {ex.Message}";
+        }
+        finally
+        {
+            _reloading = false;
+        }
     }
 
     void IRefreshablePage.RefreshView() => RefreshCatalog_Click(this, new RoutedEventArgs());

@@ -123,14 +123,15 @@ public static class UninstallService
 
     private static UninstallResult RemoveExtracted(ToolDefinition tool)
     {
+        // Clean up the binaries copied to Tools\bin first: the extracted folder is
+        // what tells us which ones belong to this tool.
+        ArtifactService.RemoveArchiveBinaries(tool);
+
         var target = Path.Combine(ArtifactService.ToolsRoot, tool.Id);
         if (Directory.Exists(target))
         {
             Directory.Delete(target, recursive: true);
         }
-
-        // Also clean up any binary copied to Tools\bin from this archive
-        ArtifactService.RemoveArchiveBinaries(tool);
 
         return new UninstallResult(true, $"Removed extracted files for {tool.Name}.");
     }

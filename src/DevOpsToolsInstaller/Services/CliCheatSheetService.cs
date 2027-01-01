@@ -224,7 +224,8 @@ public static class CliCheatSheetService
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = "wt.exe",
-                    Arguments = $"{shell} {encodedArgs}",
+                    // A bare ";" makes Windows Terminal open a second tab.
+                    Arguments = $"{shell} {encodedArgs.Replace(";", "\\;")}",
                     UseShellExecute = true
                 });
                 return true;

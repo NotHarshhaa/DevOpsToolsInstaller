@@ -125,7 +125,7 @@ public sealed class HomeStackItemViewModel : ObservableObject
         Bundle = bundle;
         _installedCount = installedCount;
 
-        var toolsById = allTools.ToDictionary(t => t.Id, t => t, StringComparer.OrdinalIgnoreCase);
+        var toolsById = IndexById(allTools);
         var chipNames = new List<string>();
         long totalEstimatedBytes = 0;
 
@@ -145,7 +145,15 @@ public sealed class HomeStackItemViewModel : ObservableObject
 
         ToolChips = chipNames;
         int mb = (int)Math.Max(10, totalEstimatedBytes / (1024 * 1024));
-        EstimatedSizeText = $"{TotalCount} tools, about {mb} MB";
+        EstimatedSizeText = $"{TotalCount} tool{(TotalCount == 1 ? "" : "s")}, about {mb} MB";
+    }
+
+    /// <summary>Indexes tools by id; custom feeds may repeat an id, in which case the first wins.</summary>
+    internal static Dictionary<string, ToolDefinition> IndexById(IEnumerable<ToolDefinition> tools)
+    {
+        var map = new Dictionary<string, ToolDefinition>(StringComparer.OrdinalIgnoreCase);
+        foreach (var tool in tools) map.TryAdd(tool.Id, tool);
+        return map;
     }
 
     private static long EstimateToolSizeBytes(ToolDefinition tool)
@@ -202,7 +210,7 @@ public sealed class HomePopularToolItemViewModel : ObservableObject
     public string LogoUrl => Tool.LogoUrl;
     public bool HasLogo => !string.IsNullOrWhiteSpace(LogoUrl);
 
-    public bool IsInstalled => Tool.IsInstalled || Tool.Status == ToolStatus.Downloaded;
+    public bool IsInstalled => Tool.IsInstalled;
     public string StatusText => IsInstalled ? "Installed" : "Available";
 
     public string AutomationLabel => $"{Name}, {Category}, {(IsInstalled ? "Installed" : "Not installed, click to install")}";
@@ -503,17 +511,46 @@ public sealed partial class HomeViewModel : ObservableObject
         if (_boundDownloadQueue != null)
         {
             _boundDownloadQueue.CollectionChanged -= DownloadQueue_CollectionChanged;
+            TrackQueueItems(Array.Empty<ToolDefinition>());
         }
 
         _boundDownloadQueue = downloadQueue;
         _boundDownloadQueue.CollectionChanged += DownloadQueue_CollectionChanged;
+        TrackQueueItems(_boundDownloadQueue);
 
         SyncActiveDownloads();
     }
 
     private void DownloadQueue_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        TrackQueueItems(_boundDownloadQueue ?? Enumerable.Empty<ToolDefinition>());
         SyncActiveDownloads();
+    }
+
+    private readonly HashSet<ToolDefinition> _trackedQueueItems = new();
+
+    /// <summary>
+    /// Follows the status of every queued tool. Tools enter the queue before
+    /// their transfer starts, so collection changes alone would leave the
+    /// "active downloads" card empty for the whole download.
+    /// </summary>
+    private void TrackQueueItems(IEnumerable<ToolDefinition> current)
+    {
+        var wanted = current.ToHashSet();
+        foreach (var tool in _trackedQueueItems.Where(t => !wanted.Contains(t)).ToList())
+        {
+            tool.PropertyChanged -= QueueItem_PropertyChanged;
+            _trackedQueueItems.Remove(tool);
+        }
+        foreach (var tool in wanted)
+        {
+            if (_trackedQueueItems.Add(tool)) tool.PropertyChanged += QueueItem_PropertyChanged;
+        }
+    }
+
+    private void QueueItem_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ToolDefinition.Status)) SyncActiveDownloads();
     }
 
     public void SyncActiveDownloads()
@@ -597,10 +634,12 @@ public sealed partial class HomeViewModel : ObservableObject
                 var list = new List<(ToolDefinition Tool, string? VersionToApply)>();
                 foreach (var tool in snapshot)
                 {
-                    if (UninstallService.IsInstalled(tool, dlFolder) || tool.Status == ToolStatus.Downloaded)
+                    if (UninstallService.IsInstalled(tool, dlFolder))
                     {
                         string? version = null;
-                        if (tool.Kind == ArtifactKind.Installer && string.IsNullOrWhiteSpace(tool.DetectedVersion))
+                        // Always re-read it: a vendor wizard may have finished an
+                        // upgrade since the last scan.
+                        if (tool.Kind == ArtifactKind.Installer)
                         {
                             version = UninstallService.GetInstalledVersion(tool);
                         }
@@ -647,7 +686,7 @@ public sealed partial class HomeViewModel : ObservableObject
             // 3. Tool Updates check
             var updates = await _toolUpdateService.CheckForUpdatesAsync(_installedTools, ct);
             Updates.Clear();
-            foreach (var upd in updates)
+            foreach (var upd in updates.Where(u => u.Tool.HasActionableUpdate))
             {
                 Updates.Add(new HomeUpdateItemViewModel(
                     upd.Tool, upd.CurrentVersion, upd.NewVersion, upd.VersionTransitionText));
@@ -704,7 +743,9 @@ public sealed partial class HomeViewModel : ObservableObject
             }
             else
             {
-                DynamicSubtitle = $"All {InstalledCount} tools are up to date. {pathDesc}";
+                DynamicSubtitle = InstalledCount == 1
+                    ? $"Your installed tool is up to date. {pathDesc}"
+                    : $"All {InstalledCount} tools are up to date. {pathDesc}";
             }
         }
         else
@@ -862,7 +903,7 @@ public sealed partial class HomeViewModel : ObservableObject
         }
         else if (HasInstalledTools)
         {
-            NextActionText = $"Nothing to do — all {InstalledCount} installed tools are current and PATH is healthy.";
+            NextActionText = "Nothing to do — your tools are current and PATH is healthy.";
             NextActionButtonText = string.Empty;
             NextActionTag = string.Empty;
             IsNextActionWarning = false;
@@ -896,7 +937,7 @@ public sealed partial class HomeViewModel : ObservableObject
 
     private void BuildStacks(MainWindow mw)
     {
-        var toolsById = mw.Tools.ToDictionary(t => t.Id, t => t, StringComparer.OrdinalIgnoreCase);
+        var toolsById = HomeStackItemViewModel.IndexById(mw.Tools);
 
         var stackList = new List<HomeStackItemViewModel>();
         foreach (var bundle in mw.Bundles)
@@ -906,7 +947,7 @@ public sealed partial class HomeViewModel : ObservableObject
             {
                 if (toolsById.TryGetValue(toolId, out var tool))
                 {
-                    if (tool.IsInstalled || tool.Status == ToolStatus.Downloaded)
+                    if (tool.IsInstalled)
                     {
                         installedInBundle++;
                     }
@@ -944,7 +985,7 @@ public sealed partial class HomeViewModel : ObservableObject
             "trivy"
         };
 
-        var toolsById = mw.Tools.ToDictionary(t => t.Id, t => t, StringComparer.OrdinalIgnoreCase);
+        var toolsById = HomeStackItemViewModel.IndexById(mw.Tools);
 
         // Detach before clearing — the old VMs subscribe to tools that live on.
         foreach (var vm in PopularTools.OfType<HomePopularToolItemViewModel>())
@@ -1104,22 +1145,22 @@ public sealed partial class HomeViewModel : ObservableObject
         var wasInstalled = tool.IsInstalled;
         _ = Task.Run(async () =>
         {
+            var succeeded = false;
+            var message = $"The download of {tool.Name} did not complete. Check the Downloads page for details.";
             try
             {
                 var dlFolder = DownloadService.DefaultDownloadsFolder;
                 if (wasInstalled)
                 {
-                    DownloadService.DiscardDownloadedArtifact(tool, dlFolder);
+                    DownloadService.DiscardStaleArtifact(tool, dlFolder);
                 }
                 await mw.DownloadSvc.DownloadAsync(tool, dlFolder);
                 if (tool.Status == ToolStatus.Downloaded)
                 {
                     var installRes = ArtifactService.Perform(tool, dlFolder);
-                    if (installRes.Success)
-                    {
-                        tool.IsInstalled = true;
-                    }
-                    else
+                    succeeded = installRes.Success;
+                    message = installRes.Message;
+                    if (!succeeded)
                     {
                         ActivityLogService.Warn(tool.Name, installRes.Message);
                     }
@@ -1127,11 +1168,11 @@ public sealed partial class HomeViewModel : ObservableObject
             }
             catch (Exception ex)
             {
+                message = ex.Message;
                 ActivityLogService.Error(tool.Name, $"Install failed: {ex.Message}");
             }
             finally
             {
-                var succeeded = tool.IsInstalled;
                 _ = mw.DispatcherQueue.TryEnqueue(() =>
                 {
                     SyncActiveDownloads();
@@ -1159,9 +1200,8 @@ public sealed partial class HomeViewModel : ObservableObject
 
                 ToastService.Show(
                     succeeded ? $"{tool.Name} ready" : $"{tool.Name} install failed",
-                    succeeded
-                        ? $"{tool.Name} was downloaded and installed successfully."
-                        : $"The download or install of {tool.Name} did not complete. Check the Downloads page for details.");
+                    message,
+                    succeeded ? NoteKind.Success : NoteKind.Error);
             }
         });
     }
@@ -1182,7 +1222,7 @@ public sealed partial class HomeViewModel : ObservableObject
             // Drop the previously downloaded artifact so version-pinned file
             // names (e.g. "kubectl.exe") fetch the new release instead of
             // short-circuiting on the stale download.
-            DownloadService.DiscardDownloadedArtifact(tool, DownloadService.DefaultDownloadsFolder);
+            DownloadService.DiscardStaleArtifact(tool, DownloadService.DefaultDownloadsFolder);
 
             tool.IsSelected = true;
             if (!mw.DownloadQueue.Contains(tool))
@@ -1206,10 +1246,10 @@ public sealed partial class HomeViewModel : ObservableObject
             {
                 if (tool.Status == ToolStatus.Downloaded)
                 {
-                    var installRes = ArtifactService.Perform(tool, dlFolder);
+                    // Extraction and signature checks are slow — keep them off the UI thread.
+                    var installRes = await Task.Run(() => ArtifactService.Perform(tool, dlFolder));
                     if (installRes.Success)
                     {
-                        tool.IsInstalled = true;
                         succeeded.Add(tool);
                     }
                     else
@@ -1226,17 +1266,11 @@ public sealed partial class HomeViewModel : ObservableObject
             _ = mw.DispatcherQueue.TryEnqueue(() =>
             {
                 SyncActiveDownloads();
-                // Only drop the updates that actually applied; failed ones stay listed.
-                foreach (var upd in Updates.Where(u => succeeded.Contains(u.Tool)).ToList())
+                // Only drop the updates that actually applied; failed ones and
+                // installers whose wizard is still open stay listed.
+                foreach (var upd in Updates.Where(u => !u.Tool.HasActionableUpdate).ToList())
                 {
                     Updates.Remove(upd);
-                }
-                foreach (var t in succeeded)
-                {
-                    if (!_installedTools.Contains(t))
-                    {
-                        _installedTools.Add(t);
-                    }
                 }
                 InstalledCount = _installedTools.Count;
                 HasInstalledTools = InstalledCount > 0;
@@ -1248,11 +1282,14 @@ public sealed partial class HomeViewModel : ObservableObject
                 UpdateDynamicSubtitle();
             });
 
+            var allDone = succeeded.Count == toolsToUpdate.Count;
+            var wizards = succeeded.Count(t => t.Kind == ArtifactKind.Installer);
             ToastService.Show(
                 $"Update all finished ({succeeded.Count}/{toolsToUpdate.Count})",
-                succeeded.Count == toolsToUpdate.Count
-                    ? "All selected tools were updated successfully."
-                    : "Some tools could not be updated — the remaining items stay listed on the Home page.");
+                !allDone ? "Some tools could not be updated — they stay listed on the Home page."
+                    : wizards > 0 ? $"Finish the setup wizard{(wizards == 1 ? "" : "s")} that opened to complete the updates."
+                    : "All tools were updated.",
+                allDone ? NoteKind.Success : NoteKind.Warning);
         }
         catch (Exception ex)
         {
@@ -1270,14 +1307,14 @@ public sealed partial class HomeViewModel : ObservableObject
 
     public void InstallStack(HomeStackItemViewModel stack, MainWindow mw)
     {
-        var toolsById = mw.Tools.ToDictionary(t => t.Id, t => t, StringComparer.OrdinalIgnoreCase);
+        var toolsById = HomeStackItemViewModel.IndexById(mw.Tools);
         var missingTools = new List<ToolDefinition>();
 
         foreach (var toolId in stack.Bundle.Tools)
         {
             if (toolsById.TryGetValue(toolId, out var tool))
             {
-                if (!tool.IsInstalled && tool.Status != ToolStatus.Downloaded)
+                if (!tool.IsInstalled && tool.Status != ToolStatus.Downloading)
                 {
                     missingTools.Add(tool);
                 }
@@ -1313,11 +1350,8 @@ public sealed partial class HomeViewModel : ObservableObject
                 if (tool.Status == ToolStatus.Downloaded)
                 {
                     var installRes = ArtifactService.Perform(tool, dlFolder);
-                    if (installRes.Success)
-                    {
-                        tool.IsInstalled = true;
-                        installedCount++;
-                    }
+                    if (installRes.Success) installedCount++;
+                    else ActivityLogService.Warn(tool.Name, installRes.Message);
                 }
             }
 
@@ -1328,8 +1362,11 @@ public sealed partial class HomeViewModel : ObservableObject
             });
 
             ToastService.Show(
-                $"{stack.Name}: {installedCount}/{missingTools.Count} tools installed",
-                "The remaining tools from this stack were deployed to your workstation.");
+                $"{stack.Name}: {installedCount} of {missingTools.Count} tools ready",
+                installedCount == missingTools.Count
+                    ? "Portable tools are deployed. Finish any setup wizards that opened."
+                    : "Some tools could not be installed — see the Downloads page for details.",
+                installedCount == missingTools.Count ? NoteKind.Success : NoteKind.Warning);
         });
 
         mw.NavigateTo("Downloads");

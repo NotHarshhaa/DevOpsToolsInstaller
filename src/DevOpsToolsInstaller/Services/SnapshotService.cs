@@ -34,7 +34,7 @@ public sealed class WorkstationSnapshot
 
     [JsonIgnore] public string CreatedLabel => CreatedAt.ToString("yyyy-MM-dd HH:mm");
     [JsonIgnore] public int ToolCount => Entries.Count;
-    [JsonIgnore] public string Subtitle => $"{ToolCount} tool(s) · {CreatedLabel} · {MachineName}";
+    [JsonIgnore] public string Subtitle => $"{DevOpsToolsInstaller.Helpers.Plural.Count(ToolCount, "tool")} · {CreatedLabel} · {MachineName}";
 }
 
 /// <summary>Result of diffing a snapshot against the current workstation.</summary>
