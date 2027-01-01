@@ -88,7 +88,7 @@
     window.dtiCopyText(codeEl.textContent.trim(), 'Command copied to clipboard').then((ok) => {
       if (!ok) return;
       const old = btn.textContent;
-      btn.textContent = 'COPIED';
+      btn.textContent = 'Copied';
       btn.classList.add('is-copied');
       setTimeout(() => {
         btn.textContent = old;
@@ -99,16 +99,16 @@
 
   // ── Global Ctrl+K Command Palette ─────────────────────────────────────
   const baseCommands = [
-    { title: 'Browse Tool Catalog (90 Tools)', cat: 'Page', hint: 'catalog.html', run: () => { location.href = 'catalog.html'; } },
+    { title: 'Browse Tool Catalog (113 tools)', cat: 'Page', hint: 'catalog.html', run: () => { location.href = 'catalog.html'; } },
     { title: 'Explore Features & Architecture', cat: 'Page', hint: 'features.html', run: () => { location.href = 'features.html'; } },
     { title: 'Inspect 6-Stage Security Pipeline', cat: 'Page', hint: 'security.html', run: () => { location.href = 'security.html'; } },
     { title: 'Headless CLI & Command Composer', cat: 'Page', hint: 'cli.html', run: () => { location.href = 'cli.html'; } },
-    { title: 'Download DevOps Tools Installer (v3.1.4)', cat: 'Action', hint: 'download.html', run: () => { location.href = 'download.html'; } },
+    { title: 'Download DevOps Tools Installer (v3.1.5)', cat: 'Action', hint: 'download.html', run: () => { location.href = 'download.html'; } },
     { title: 'Frequently Asked Questions', cat: 'Page', hint: 'faq.html', run: () => { location.href = 'faq.html'; } },
     { title: 'Copy WinGet Install Command', cat: 'Command', hint: 'winget', run: () => window.dtiCopyText('winget install NotHarshhaa.DevOpsToolsInstaller', 'Copied WinGet command') },
     { title: 'Copy Kubernetes Stack CLI Install', cat: 'Command', hint: '--install-bundle', run: () => window.dtiCopyText('.\\DevOpsToolsInstaller.exe --install-bundle k8s-starter', 'Copied stack CLI command') },
     { title: 'Copy Workstation Doctor Check', cat: 'Command', hint: '--path-doctor', run: () => window.dtiCopyText('.\\DevOpsToolsInstaller.exe --path-doctor', 'Copied PATH Doctor command') },
-    { title: 'Switch Theme (Dark / Light)', cat: 'UI', hint: '◐', run: () => themeBtn && themeBtn.click() }
+    { title: 'Switch Theme (Dark / Light)', cat: 'UI', hint: 'theme', run: () => themeBtn && themeBtn.click() }
   ];
 
   let catalogItems = null;
@@ -186,15 +186,15 @@
       paletteBackdrop.innerHTML = `
         <div class="cmd-dialog">
           <div class="cmd-input-row">
-            <span class="cmd-prefix" aria-hidden="true">&gt;</span>
-            <input id="cmd-palette-input" type="search" class="cmd-input" placeholder="Jump to page, CLI flag, or 90+ tools..." autocomplete="off">
-            <button type="button" class="cmd-close" aria-label="Close command palette">ESC</button>
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2 17 17"/></svg>
+            <input id="cmd-palette-input" type="search" class="cmd-input" placeholder="Jump to page, CLI flag, or tool…" autocomplete="off">
+            <button type="button" class="cmd-close" aria-label="Close command palette">Esc</button>
           </div>
           <div id="cmd-palette-list" class="cmd-list" role="listbox"></div>
           <div class="cmd-foot">
             <span>↑↓ Navigate</span>
             <span>↵ Open</span>
-            <span>ESC Close</span>
+            <span>Esc Close</span>
           </div>
         </div>
       `;

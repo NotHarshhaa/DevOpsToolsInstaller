@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Readable logos**: vendor logos sit on a light plate, so dark marks (GitHub, AWS, Helm) are visible in the dark theme.
 - **Catalog cards** show the exact update (`2.89.0 → 2.106.1`) instead of a badge that was cut off.
 - **Windows 11 look**: neutral Fluent surfaces replace the warm beige/brown ones in both themes, corners use the Windows 4px/8px radii, status tags are borderless in the system status colours, small text is at least 12px in most places, the menu button moved into the title bar next to flat notification and log buttons, and Environment & Setup uses native section tabs.
+- **Website**: restyled to the same Windows 11 look as the app in light and dark, with new app screenshots and current tool and stack counts.
 - **Consistent accent buttons**: every primary button uses the same rust fill and white label.
 - **Aligned page edges**: cards, rows and headers share one right margin; page headers wrap their actions instead of cutting off the title.
 - **Startup** checks for a newer app version when automatic checks are enabled.

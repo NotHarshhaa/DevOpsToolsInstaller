@@ -26,22 +26,11 @@
   <header class="site-header" role="banner">
     <div class="container">
       <a href="index.html" class="logo-link" aria-label="DevOps Tools Installer Home">
-        <svg viewBox="0 0 260 36" width="220" height="30" fill="currentColor" aria-hidden="true">
-          <g transform="translate(2, 2)">
-            <rect x="0" y="0" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M9 11 L15 16 L9 21" fill="none" stroke="currentColor" stroke-width="2"/>
-            <line x1="17" y1="21" x2="23" y2="21" stroke="currentColor" stroke-width="2"/>
-            <path d="M-2 4 V-2 H4 M28 -2 H34 V4 M34 28 V34 H28 M4 34 H-2 V28" fill="none" stroke="currentColor" stroke-width="1"/>
-          </g>
-          <text x="46" y="22" font-family="ui-monospace, monospace" font-size="15" font-weight="700" letter-spacing="-0.02em" fill="currentColor">DEVOPS TOOLS</text>
-          <text x="180" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0.08em" fill="currentColor">INSTALLER</text>
-          <line x1="46" y1="28" x2="252" y2="28" stroke="currentColor" stroke-width="0.75" stroke-dasharray="3 3"/>
-        </svg>
+        <img src="assets/img/app-icon.png" alt="" width="24" height="24">
+        <span>DevOps Tools Installer</span>
       </a>
 
-      <button id="nav-toggle" class="mobile-nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
-        MENU
-      </button>
+      <button id="nav-toggle" class="mobile-nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
 
       <nav id="site-nav" class="site-nav" role="navigation" aria-label="Main Navigation">
         <ul class="nav-list">
@@ -55,10 +44,11 @@
         </ul>
         <div class="header-actions">
           <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2 17 17"/></svg>
             <span>Search</span>
             <kbd>Ctrl+K</kbd>
           </button>
-          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme"><svg class="icon icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.4 4.4l1.4 1.4M14.2 14.2l1.4 1.4M4.4 15.6l1.4-1.4M14.2 5.8l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z"/></svg></button>
         </div>
       </nav>
     </div>
@@ -78,7 +68,7 @@
     <!-- Page Header -->
     <section class="section-tight" aria-labelledby="page-title">
       <div class="container">
-        <span class="micro-label">[01] OFFICIAL RELEASES</span>
+        <span class="micro-label">Official releases</span>
         <h1 id="page-title" class="mb-2">Download &amp; Distribution Options</h1>
         <p class="text-mute" style="max-width: 760px;">
           DevOps Tools Installer is distributed through verified channels: the Microsoft Store, Windows Package Manager (WinGet), an interactive setup wizard, and portable single-file executables.
@@ -86,36 +76,32 @@
       </div>
     </section>
 
-    <div class="container">
-      <hr class="double-rule" aria-hidden="true">
-    </div>
-
     <!-- System Requirements Box -->
     <section class="section-tight" aria-labelledby="requirements-title">
       <div class="container">
         <div class="corner-box">
-          <span class="micro-label">SYSTEM PREREQUISITES</span>
+          <span class="micro-label">System prerequisites</span>
           <h2 id="requirements-title" class="mb-2">System Requirements</h2>
           
           <div class="grid-4 mt-3">
             <div>
-              <span class="micro-label">OPERATING SYSTEM</span>
-              <p class="font-mono" style="font-weight: 700; font-size: var(--font-small);">Windows 11 / 10</p>
+              <span class="micro-label">Operating system</span>
+              <p style="font-weight: 600; font-size: var(--font-small);">Windows 11 / 10</p>
               <p class="text-mute" style="font-size: var(--font-micro);">Build 22000+ (Win 11) or Build 19041+ (Win 10)</p>
             </div>
             <div>
-              <span class="micro-label">ARCHITECTURE</span>
-              <p class="font-mono" style="font-weight: 700; font-size: var(--font-small);">x64 &amp; ARM64</p>
+              <span class="micro-label">Architecture</span>
+              <p style="font-weight: 600; font-size: var(--font-small);">x64 &amp; ARM64</p>
               <p class="text-mute" style="font-size: var(--font-micro);">Native builds for Intel/AMD and Snapdragon</p>
             </div>
             <div>
-              <span class="micro-label">RUNTIME</span>
-              <p class="font-mono" style="font-weight: 700; font-size: var(--font-small);">.NET 8.0</p>
+              <span class="micro-label">Runtime</span>
+              <p style="font-weight: 600; font-size: var(--font-small);">.NET 8.0</p>
               <p class="text-mute" style="font-size: var(--font-micro);">Self-contained inside all release binaries</p>
             </div>
             <div>
-              <span class="micro-label">PERMISSIONS</span>
-              <p class="font-mono" style="font-weight: 700; font-size: var(--font-small);">Standard User</p>
+              <span class="micro-label">Permissions</span>
+              <p style="font-weight: 600; font-size: var(--font-small);">Standard User</p>
               <p class="text-mute" style="font-size: var(--font-micro);">No admin rights required for portable tools or User PATH</p>
             </div>
           </div>
@@ -126,9 +112,8 @@
     <!-- Installation Channels Grid -->
     <section class="section" aria-labelledby="channels-title">
       <div class="container">
-        <div class="index-rail">
-          <span class="index-rail-marker">[02]</span>
-          <span class="micro-label">INSTALLATION METHODS</span>
+        <div>
+          <span class="micro-label">Installation methods</span>
           <h2 id="channels-title" class="mb-4">Select Your Distribution Channel</h2>
 
           <div class="channel-list">
@@ -136,7 +121,7 @@
             <article class="corner-box channel-row">
               <div class="channel-row__index">
                 <span class="channel-row__num">01</span>
-                <span class="micro-label">STORE AUTOMATION</span>
+                <span class="micro-label">Store automation</span>
               </div>
               <div class="channel-row__body">
                 <h3 class="mb-1">Microsoft Store</h3>
@@ -150,7 +135,7 @@
                 <div class="code-block">
                   <div class="code-header">
                     <span>PowerShell (WinGet Store ID)</span>
-                    <button class="copy-btn" aria-label="Copy store winget command">COPY</button>
+                    <button class="copy-btn" aria-label="Copy store winget command">Copy</button>
                   </div>
                   <div class="code-content">winget install 9PJL0VR3H7VG</div>
                 </div>
@@ -161,7 +146,7 @@
             <article class="corner-box channel-row">
               <div class="channel-row__index">
                 <span class="channel-row__num">02</span>
-                <span class="micro-label">WINDOWS PACKAGE MANAGER</span>
+                <span class="micro-label">Windows Package Manager</span>
               </div>
               <div class="channel-row__body">
                 <h3 class="mb-1">WinGet Community Repository</h3>
@@ -173,7 +158,7 @@
                 <div class="code-block">
                   <div class="code-header">
                     <span>PowerShell (WinGet)</span>
-                    <button class="copy-btn" aria-label="Copy winget command">COPY</button>
+                    <button class="copy-btn" aria-label="Copy winget command">Copy</button>
                   </div>
                   <div class="code-content">winget install NotHarshhaa.DevOpsToolsInstaller</div>
                 </div>
@@ -187,7 +172,7 @@
             <article class="corner-box channel-row">
               <div class="channel-row__index">
                 <span class="channel-row__num">03</span>
-                <span class="micro-label">STANDALONE INSTALLER</span>
+                <span class="micro-label">Standalone installer</span>
               </div>
               <div class="channel-row__body">
                 <h3 class="mb-1">Windows Setup Wizard (.exe)</h3>
@@ -207,7 +192,7 @@
             <article class="corner-box channel-row">
               <div class="channel-row__index">
                 <span class="channel-row__num">04</span>
-                <span class="micro-label">ZERO INSTALLATION</span>
+                <span class="micro-label">Zero installation</span>
               </div>
               <div class="channel-row__body">
                 <h3 class="mb-1">Portable Single-File Executable</h3>
@@ -231,9 +216,8 @@
     <!-- Integrity & Checksum Verification Section -->
     <section class="section" aria-labelledby="checksum-title">
       <div class="container">
-        <div class="index-rail">
-          <span class="index-rail-marker">[03]</span>
-          <span class="micro-label">CRYPTOGRAPHIC INTEGRITY</span>
+        <div>
+          <span class="micro-label">Cryptographic integrity</span>
           <h2 id="checksum-title" class="mb-2">Verifying Checksums with PowerShell</h2>
           <p class="text-mute mb-4">
             Verify downloaded installer artifacts against published digests before executing:
@@ -242,7 +226,7 @@
           <div class="code-block">
             <div class="code-header">
               <span>PowerShell (Integrity Verification)</span>
-              <button class="copy-btn" aria-label="Copy checksum verification command">COPY</button>
+              <button class="copy-btn" aria-label="Copy checksum verification command">Copy</button>
             </div>
             <div class="code-content"># Compute SHA-256 hash of the downloaded setup wizard
 Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
@@ -251,7 +235,7 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
           </div>
 
           <div class="callout-box mt-4">
-            <div class="callout-title">MICROSOFT DEFENDER SMARTSCREEN NOTE</div>
+            <div class="callout-title"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.5 16.500h15L10 3ZM10 8v4M10 14.200v.1"/></svg>Microsoft Defender SmartScreen note</div>
             <p class="text-mute" style="font-size: var(--font-small);">
               If Windows SmartScreen displays an <em>"Unrecognized app"</em> or <em>"Windows protected your PC"</em> warning on newly released builds, this is standard behavior for open-source binaries prior to broad reputation accumulation. Click <strong>"More info" &rarr; "Run anyway"</strong>, or verify the cryptographic SHA-256 hash against <code>SHA256SUMS.txt</code> on the GitHub release page.
             </p>
@@ -264,7 +248,7 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
     <section class="section section-tight" aria-labelledby="releases-cta-title">
       <div class="container">
         <div class="corner-box text-center">
-          <span class="micro-label">[04] ARCHIVED BUILDS</span>
+          <span class="micro-label">Archived builds</span>
           <h2 id="releases-cta-title" class="mb-2">Need previous releases or full changelog?</h2>
           <p class="text-mute mb-4">Inspect the complete release history, source code, and release notes on GitHub.</p>
           <div class="flex justify-between items-center flex-wrap gap-2" style="justify-content: center;">
@@ -282,7 +266,8 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
       <div class="footer-grid">
         <div>
           <div class="logo-link mb-2">
-            <span class="font-mono" style="font-size: 1.1rem; font-weight: 700;">DEVOPS TOOLS INSTALLER</span>
+            <img src="assets/img/app-icon.png" alt="" width="24" height="24">
+            <span>DevOps Tools Installer</span>
           </div>
           <p class="text-mute" style="font-size: var(--font-small); max-width: 380px;">
             A native Windows 11 desktop application to discover, verify, and provision cloud CLIs, containers, and infrastructure tools. Open source under Apache-2.0.
@@ -295,7 +280,7 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
         </div>
 
         <div>
-          <h4 class="footer-col-title">Navigation</h4>
+          <h3 class="footer-col-title">Navigation</h3>
           <ul class="footer-links">
             <li><a href="index.html" class="footer-link">Home</a></li>
             <li><a href="catalog.html" class="footer-link">Tool Catalog</a></li>
@@ -308,7 +293,7 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
         </div>
 
         <div>
-          <h4 class="footer-col-title">Resources</h4>
+          <h3 class="footer-col-title">Resources</h3>
           <ul class="footer-links">
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/releases/latest" class="footer-link" target="_blank" rel="noopener noreferrer">Latest Release (v3.1.5) ↗</a></li>
@@ -319,7 +304,7 @@ Get-FileHash .\DevOpsToolsInstaller_x64_Setup.exe -Algorithm SHA256
         </div>
 
         <div>
-          <h4 class="footer-col-title">Legal &amp; Policy</h4>
+          <h3 class="footer-col-title">Legal &amp; Policy</h3>
           <ul class="footer-links">
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/blob/master/LICENSE" class="footer-link" target="_blank" rel="noopener noreferrer">Apache-2.0 License ↗</a></li>
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/blob/master/PRIVACY.md" class="footer-link" target="_blank" rel="noopener noreferrer">Privacy Notice ↗</a></li>

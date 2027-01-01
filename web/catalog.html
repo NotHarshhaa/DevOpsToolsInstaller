@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Tool Catalog — DevOps Tools Installer</title>
-  <meta name="description" content="Browse all 90 official DevOps tools and cloud CLIs available in DevOps Tools Installer, with vendor logos, versions, and 12 curated stacks. Every download is pulled directly from the vendor's own endpoint.">
+  <meta name="description" content="Browse all 113 official DevOps tools and cloud CLIs available in DevOps Tools Installer, with vendor logos, versions, and 14 curated stacks. Every download is pulled directly from the vendor's own endpoint.">
   <link rel="canonical" href="https://notharshhaa.github.io/DevOpsToolsInstaller/catalog.html">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Tool Catalog — DevOps Tools Installer">
-  <meta property="og:description" content="90 official DevOps tools and cloud CLIs with real vendor logos, live versions, and 12 curated stacks — installed straight from upstream endpoints.">
+  <meta property="og:description" content="113 official DevOps tools and cloud CLIs with real vendor logos, live versions, and 14 curated stacks — installed straight from upstream endpoints.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://notharshhaa.github.io/DevOpsToolsInstaller/catalog.html">
   <meta property="og:image" content="https://notharshhaa.github.io/DevOpsToolsInstaller/assets/banner.png">
@@ -26,22 +26,11 @@
   <header class="site-header" role="banner">
     <div class="container">
       <a href="index.html" class="logo-link" aria-label="DevOps Tools Installer Home">
-        <svg viewBox="0 0 260 36" width="220" height="30" fill="currentColor" aria-hidden="true">
-          <g transform="translate(2, 2)">
-            <rect x="0" y="0" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M9 11 L15 16 L9 21" fill="none" stroke="currentColor" stroke-width="2"/>
-            <line x1="17" y1="21" x2="23" y2="21" stroke="currentColor" stroke-width="2"/>
-            <path d="M-2 4 V-2 H4 M28 -2 H34 V4 M34 28 V34 H28 M4 34 H-2 V28" fill="none" stroke="currentColor" stroke-width="1"/>
-          </g>
-          <text x="46" y="22" font-family="ui-monospace, monospace" font-size="15" font-weight="700" letter-spacing="-0.02em" fill="currentColor">DEVOPS TOOLS</text>
-          <text x="180" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0.08em" fill="currentColor">INSTALLER</text>
-          <line x1="46" y="28" x2="252" y2="28" stroke="currentColor" stroke-width="0.75" stroke-dasharray="3 3"/>
-        </svg>
+        <img src="assets/img/app-icon.png" alt="" width="24" height="24">
+        <span>DevOps Tools Installer</span>
       </a>
 
-      <button id="nav-toggle" class="mobile-nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
-        MENU
-      </button>
+      <button id="nav-toggle" class="mobile-nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
 
       <nav id="site-nav" class="site-nav" role="navigation" aria-label="Main Navigation">
         <ul class="nav-list">
@@ -55,10 +44,11 @@
         </ul>
         <div class="header-actions">
           <button id="cmd-palette-btn" type="button" class="cmd-trigger-btn" aria-label="Open command palette (Ctrl+K)" title="Search tools &amp; commands (Ctrl+K)">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2 17 17"/></svg>
             <span>Search</span>
             <kbd>Ctrl+K</kbd>
           </button>
-          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle theme"><svg class="icon icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.4 4.4l1.4 1.4M14.2 14.2l1.4 1.4M4.4 15.6l1.4-1.4M14.2 5.8l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z"/></svg></button>
         </div>
       </nav>
     </div>
@@ -78,37 +68,32 @@
     <!-- Page Header -->
     <section class="section-tight" aria-labelledby="page-title">
       <div class="container">
-        <span class="micro-label">[01] TOOL CATALOG</span>
-        <h1 id="page-title" class="mb-2">90 official tools. 12 categories. One window.</h1>
+        <span class="micro-label">Tool catalog</span>
+        <h1 id="page-title" class="mb-2">113 official tools. 13 categories. One window.</h1>
         <p class="text-mute" style="max-width: 780px;">
           Every entry is fetched from the vendor's own release endpoint at install time — nothing is bundled, nothing is mirrored.
           Versions below are read from the signed catalog the app ships with; the app can also pin an older release from each tool's
           live GitHub history.
         </p>
         <div class="badge-row mt-3">
-          <span class="badge-chip badge-chip-fill" id="catalog-count-chip">90 TOOLS</span>
-          <span class="badge-chip" id="catalog-category-chip">12 CATEGORIES</span>
-          <span class="badge-chip" id="catalog-stack-chip">12 STACKS</span>
-          <span class="badge-chip badge-chip-mute">SIGNED CATALOG</span>
+          <span class="badge-chip badge-chip-fill" id="catalog-count-chip">113 tools</span>
+          <span class="badge-chip" id="catalog-category-chip">13 categories</span>
+          <span class="badge-chip" id="catalog-stack-chip">14 stacks</span>
+          <span class="badge-chip badge-chip-mute">Signed catalog</span>
         </div>
       </div>
     </section>
 
-    <div class="container">
-      <hr class="double-rule" aria-hidden="true">
-    </div>
-
     <!-- Toolbar -->
     <section class="section-tight" aria-labelledby="browse-title">
       <div class="container">
-        <div class="index-rail">
-          <span class="index-rail-marker">[02]</span>
-          <span class="micro-label">BROWSE &amp; FILTER</span>
+        <div>
+          <span class="micro-label">Browse &amp; filter</span>
           <h2 id="browse-title" class="mb-4">Search the catalog</h2>
 
           <div class="catalog-toolbar">
             <div class="search-field">
-              <span class="search-field__prefix" aria-hidden="true">⌕</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2 17 17"/></svg>
               <input id="catalog-search" type="search" class="search-field__input" placeholder="Search 113 tools — e.g. terraform, kubectl, aws"
                      autocomplete="off" aria-label="Search tools by name, category, or description">
             </div>
@@ -139,16 +124,11 @@
       </div>
     </section>
 
-    <div class="container">
-      <hr class="double-rule" aria-hidden="true">
-    </div>
-
     <!-- Curated Stacks -->
     <section class="section" aria-labelledby="stacks-title">
       <div class="container">
-        <div class="index-rail">
-          <span class="index-rail-marker">[03]</span>
-          <span class="micro-label">CURATED STACKS</span>
+        <div>
+          <span class="micro-label">Curated stacks</span>
           <h2 id="stacks-title" class="mb-2">Install a role-based stack in one click</h2>
           <p class="text-mute mb-4" style="max-width: 760px;">
             Each stack is a curated tool set assembled by the project — a Kubernetes starter pack, a cloud engineer bundle, a complete
@@ -166,7 +146,7 @@
     <section class="section section-tight" aria-labelledby="catalog-cta-title">
       <div class="container">
         <div class="corner-box text-center">
-          <span class="micro-label">[04] READY WHEN YOU ARE</span>
+          <span class="micro-label">Ready when you are</span>
           <h2 id="catalog-cta-title" class="mb-2">Provision any of these in minutes.</h2>
           <p class="text-mute mb-4">Free, open source, zero telemetry. Installs never run silently — every vendor wizard still asks.</p>
           <div class="flex justify-between items-center flex-wrap gap-2" style="justify-content: center;">
@@ -184,7 +164,8 @@
       <div class="footer-grid">
         <div>
           <div class="logo-link mb-2">
-            <span class="font-mono" style="font-size: 1.1rem; font-weight: 700;">DEVOPS TOOLS INSTALLER</span>
+            <img src="assets/img/app-icon.png" alt="" width="24" height="24">
+            <span>DevOps Tools Installer</span>
           </div>
           <p class="text-mute" style="font-size: var(--font-small); max-width: 380px;">
             A native Windows 11 desktop application to discover, verify, and provision cloud CLIs, containers, and infrastructure tools. Open source under Apache-2.0.
@@ -197,7 +178,7 @@
         </div>
 
         <div>
-          <h4 class="footer-col-title">Navigation</h4>
+          <h3 class="footer-col-title">Navigation</h3>
           <ul class="footer-links">
             <li><a href="index.html" class="footer-link">Home</a></li>
             <li><a href="catalog.html" class="footer-link">Tool Catalog</a></li>
@@ -210,7 +191,7 @@
         </div>
 
         <div>
-          <h4 class="footer-col-title">Resources</h4>
+          <h3 class="footer-col-title">Resources</h3>
           <ul class="footer-links">
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/releases/latest" class="footer-link" target="_blank" rel="noopener noreferrer">Latest Release (v3.1.5) ↗</a></li>
@@ -221,7 +202,7 @@
         </div>
 
         <div>
-          <h4 class="footer-col-title">Legal &amp; Policy</h4>
+          <h3 class="footer-col-title">Legal &amp; Policy</h3>
           <ul class="footer-links">
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/blob/master/LICENSE" class="footer-link" target="_blank" rel="noopener noreferrer">Apache-2.0 License ↗</a></li>
             <li><a href="https://github.com/NotHarshhaa/DevOpsToolsInstaller/blob/master/PRIVACY.md" class="footer-link" target="_blank" rel="noopener noreferrer">Privacy Notice ↗</a></li>
@@ -265,7 +246,7 @@
             <span class="tool-card__cat" id="detail-modal-cat"></span>
           </div>
         </div>
-        <button type="button" class="cmd-close" id="detail-modal-close" aria-label="Close tool details">ESC</button>
+        <button type="button" class="cmd-close" id="detail-modal-close" aria-label="Close tool details">Esc</button>
       </div>
       <div class="detail-modal__body">
         <div class="detail-modal__meta" id="detail-modal-meta"></div>
@@ -274,7 +255,7 @@
         <div class="code-block">
           <div class="code-header">
             <span>CLI Install Command</span>
-            <button type="button" class="copy-btn">COPY</button>
+            <button type="button" class="copy-btn">Copy</button>
           </div>
           <div class="code-content" id="detail-modal-cli"></div>
         </div>
@@ -527,7 +508,7 @@
           renderTools();
         });
       });
-      document.getElementById('catalog-category-chip').textContent = `${categories.length} CATEGORIES`;
+      document.getElementById('catalog-category-chip').textContent = `${categories.length} categories`;
     };
 
     const scrollToHash = () => {
@@ -585,8 +566,8 @@
       .then(data => {
         tools = data.tools || [];
         stacks = data.stacks || [];
-        document.getElementById('catalog-count-chip').textContent = `${tools.length} TOOLS`;
-        document.getElementById('catalog-stack-chip').textContent = `${stacks.length} STACKS`;
+        document.getElementById('catalog-count-chip').textContent = `${tools.length} tools`;
+        document.getElementById('catalog-stack-chip').textContent = `${stacks.length} stacks`;
         renderFilters();
         renderTools();
         renderStacks();

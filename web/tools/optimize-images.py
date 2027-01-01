@@ -32,7 +32,7 @@ WEB_DIR = Path(__file__).resolve().parent.parent
 IMG_DIR = WEB_DIR / "assets" / "img"
 
 # Files that are not app screenshots (social preview art).
-SKIP = {"banner.png"}
+SKIP = {"banner.png", "app-icon.png"}
 
 WIDTHS = (1920, 960)
 QUALITY = 82
