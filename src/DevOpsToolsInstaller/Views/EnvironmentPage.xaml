@@ -11,6 +11,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -34,18 +35,25 @@
             <!-- NOTICE / INFOBAR -->
             <controls:InfoBar x:Name="PageNotice" Grid.Row="1" IsOpen="False" IsClosable="True" Margin="0,0,32,0" />
 
-            <!-- PIVOT SECTIONS -->
-            <controls:Pivot Grid.Row="2" Margin="0,0,32,16">
-                <controls:Pivot.Resources>
-                    <x:Double x:Key="PivotHeaderItemFontSize">15</x:Double>
-                    <Thickness x:Key="PivotHeaderItemMargin">10,0,10,0</Thickness>
-                </controls:Pivot.Resources>
+            <!-- SECTION TABS -->
+            <ScrollViewer Grid.Row="2" Margin="-12,0,32,0"
+                          HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                <controls:SelectorBar x:Name="SectionSelector" SelectionChanged="SectionSelector_SelectionChanged">
+                    <controls:SelectorBarItem Text="WSL &amp; Virtualization" IsSelected="True" />
+                    <controls:SelectorBarItem Text="PATH &amp; Environment Variables" />
+                    <controls:SelectorBarItem Text="Git &amp; SSH Wizard" />
+                    <controls:SelectorBarItem Text="Terminal &amp; PowerShell" />
+                </controls:SelectorBar>
+            </ScrollViewer>
+
+            <!-- SECTION CONTENT: one child per tab, in tab order -->
+            <Grid x:Name="SectionHost" Grid.Row="3" Margin="0,0,32,16">
 
                 <!-- ══════════════════════════════════════════════════════════
                      TAB 1: WSL & VIRTUALIZATION
                      ══════════════════════════════════════════════════════════ -->
-                <controls:PivotItem Header="WSL &amp; Virtualization">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,12,0,24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,24">
                         <StackPanel Spacing="16">
 
                             <!-- Prerequisites & Health Card -->
@@ -78,19 +86,19 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Background="{ThemeResource ControlFillColorDefaultBrush}" Padding="12" CornerRadius="6">
+                                        <Border Grid.Column="0" Background="{ThemeResource InsetFillBrush}" Padding="12" CornerRadius="4">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="WSL Engine" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock x:Name="WslEngineStatusText" Text="Detecting..." Style="{StaticResource BodyStrongTextBlockStyle}" />
                                             </StackPanel>
                                         </Border>
-                                        <Border Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}" Padding="12" CornerRadius="6">
+                                        <Border Grid.Column="1" Background="{ThemeResource InsetFillBrush}" Padding="12" CornerRadius="4">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Virtual Machine Platform" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock x:Name="VmpStatusText" Text="Detecting..." Style="{StaticResource BodyStrongTextBlockStyle}" />
                                             </StackPanel>
                                         </Border>
-                                        <Border Grid.Column="2" Background="{ThemeResource ControlFillColorDefaultBrush}" Padding="12" CornerRadius="6">
+                                        <Border Grid.Column="2" Background="{ThemeResource InsetFillBrush}" Padding="12" CornerRadius="4">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Default Version" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock x:Name="WslDefaultVersionText" Text="WSL 2" Style="{StaticResource BodyStrongTextBlockStyle}" />
@@ -126,7 +134,7 @@
                                         </StackPanel>
                                         <Button Grid.Column="1" Click="ProbeWslTools_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE72C;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE72C;" FontSize="12" />
                                                 <TextBlock Text="Check Tools" />
                                             </StackPanel>
                                         </Button>
@@ -139,13 +147,11 @@
 
                         </StackPanel>
                     </ScrollViewer>
-                </controls:PivotItem>
 
                 <!-- ══════════════════════════════════════════════════════════
                      TAB 2: PATH & ENVIRONMENT VARIABLES
                      ══════════════════════════════════════════════════════════ -->
-                <controls:PivotItem Header="PATH &amp; Environment Variables">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,12,0,24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,24" Visibility="Collapsed">
                         <StackPanel Spacing="16">
 
                             <!-- User PATH Manager -->
@@ -163,19 +169,19 @@
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                                             <Button Click="RestorePathBackup_Click" ToolTipService.ToolTip="Restore previously backed-up PATH configuration">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <FontIcon Glyph="&#xE777;" FontSize="11" />
+                                                    <FontIcon Glyph="&#xE777;" FontSize="12" />
                                                     <TextBlock Text="Restore Backup" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Click="EnsureBinOnPath_Click">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <FontIcon Glyph="&#xE71B;" FontSize="11" />
+                                                    <FontIcon Glyph="&#xE71B;" FontSize="12" />
                                                     <TextBlock Text="Pin Tools\bin First" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Click="CleanPath_Click" Style="{StaticResource AccentButtonStyle}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <FontIcon Glyph="&#xE74D;" FontSize="11" />
+                                                    <FontIcon Glyph="&#xE74D;" FontSize="12" />
                                                     <TextBlock Text="Clean Dead &amp; Duplicates" />
                                                 </StackPanel>
                                             </Button>
@@ -255,13 +261,11 @@
 
                         </StackPanel>
                     </ScrollViewer>
-                </controls:PivotItem>
 
                 <!-- ══════════════════════════════════════════════════════════
                      TAB 3: GIT & SSH WIZARD
                      ══════════════════════════════════════════════════════════ -->
-                <controls:PivotItem Header="Git &amp; SSH Wizard">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,12,0,24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,24" Visibility="Collapsed">
                         <StackPanel Spacing="16">
 
                             <!-- Git Configuration Card -->
@@ -301,7 +305,7 @@
 
                                     <Button Click="SaveGitConfig_Click" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Margin="0,4,0,0">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE74E;" FontSize="11" />
+                                            <FontIcon Glyph="&#xE74E;" FontSize="12" />
                                             <TextBlock Text="Save Git Configuration" />
                                         </StackPanel>
                                     </Button>
@@ -320,7 +324,7 @@
                                     </StackPanel>
 
                                     <!-- Generate key -->
-                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" Padding="14" CornerRadius="6" Margin="0,8,0,0">
+                                    <Border Background="{ThemeResource InsetFillBrush}" Padding="14" CornerRadius="4" Margin="0,8,0,0">
                                         <StackPanel Spacing="10">
                                             <TextBlock Text="Generate New SSH Key Pair" Style="{StaticResource BodyStrongTextBlockStyle}" />
                                             <Grid ColumnSpacing="12" RowSpacing="8">
@@ -341,7 +345,7 @@
                                                 <TextBox Grid.Row="0" Grid.Column="1" x:Name="KeyEmailInput" Header="Comment / Email" PlaceholderText="user@company.com" />
                                                 <Button Grid.Row="0" Grid.Column="2" Click="GenerateKey_Click" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Bottom">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <FontIcon Glyph="&#xE8D7;" FontSize="11" />
+                                                        <FontIcon Glyph="&#xE8D7;" FontSize="12" />
                                                         <TextBlock Text="Generate Key" />
                                                     </StackPanel>
                                                 </Button>
@@ -367,7 +371,7 @@
                                         </StackPanel>
                                         <Button Grid.Column="1" x:Name="EnableSshAgentButton" Click="EnableSshAgent_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE768;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE768;" FontSize="12" />
                                                 <TextBlock Text="Enable &amp; Start Agent" />
                                             </StackPanel>
                                         </Button>
@@ -377,13 +381,13 @@
                                     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
                                         <Button Click="TestGitHubSsh_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE756;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE756;" FontSize="12" />
                                                 <TextBlock Text="Test GitHub SSH Auth" />
                                             </StackPanel>
                                         </Button>
                                         <Button Click="TestGitLabSsh_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE756;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE756;" FontSize="12" />
                                                 <TextBlock Text="Test GitLab SSH Auth" />
                                             </StackPanel>
                                         </Button>
@@ -393,13 +397,11 @@
 
                         </StackPanel>
                     </ScrollViewer>
-                </controls:PivotItem>
 
                 <!-- ══════════════════════════════════════════════════════════
                      TAB 4: TERMINAL & POWERSHELL
                      ══════════════════════════════════════════════════════════ -->
-                <controls:PivotItem Header="Terminal &amp; PowerShell">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,12,0,24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,24" Visibility="Collapsed">
                         <StackPanel Spacing="16">
 
                             <!-- Windows Terminal Settings -->
@@ -422,7 +424,7 @@
 
                                     <Button Click="SaveTerminalSettings_Click" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE74E;" FontSize="11" />
+                                            <FontIcon Glyph="&#xE74E;" FontSize="12" />
                                             <TextBlock Text="Apply Terminal Settings" />
                                         </StackPanel>
                                     </Button>
@@ -447,13 +449,13 @@
                                     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
                                         <Button Click="ApplyPowerShellSetup_Click" Style="{StaticResource AccentButtonStyle}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE768;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE768;" FontSize="12" />
                                                 <TextBlock Text="Apply Recommended PowerShell Setup" />
                                             </StackPanel>
                                         </Button>
                                         <Button Click="OpenProfileInEditor_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE70F;" FontSize="11" />
+                                                <FontIcon Glyph="&#xE70F;" FontSize="12" />
                                                 <TextBlock Text="Open $PROFILE in Editor" />
                                             </StackPanel>
                                         </Button>
@@ -464,9 +466,8 @@
 
                         </StackPanel>
                     </ScrollViewer>
-                </controls:PivotItem>
 
-            </controls:Pivot>
+            </Grid>
         </Grid>
     </appControls:PageContainer>
 </Page>

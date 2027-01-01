@@ -383,6 +383,9 @@ public sealed partial class MainWindow : Window
         RootGrid.KeyboardAccelerators.Add(openSettingsAccel);
     }
 
+    private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args)
+        => NavView.IsPaneOpen = !NavView.IsPaneOpen;
+
     private void LogDrawerToggleBtn_Click(object sender, RoutedEventArgs e)
     {
         BottomLogDrawer.Toggle(animate: true);
@@ -893,7 +896,6 @@ public sealed partial class MainWindow : Window
             PlaceholderText = "Type a page, action, or tool name... (e.g. Doctor, Stacks)",
             QueryIcon = new FontIcon { Glyph = "\uE721" },
             VerticalAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(8),
             Margin = new Thickness(0, 8, 0, 0)
         };
 
@@ -905,8 +907,8 @@ public sealed partial class MainWindow : Window
             <ColumnDefinition Width=""*"" />
             <ColumnDefinition Width=""Auto"" />
         </Grid.ColumnDefinitions>
-        <Border Grid.Column=""0"" Width=""28"" Height=""28"" CornerRadius=""6""
-                Background=""{ThemeResource ControlFillColorSecondaryBrush}""
+        <Border Grid.Column=""0"" Width=""28"" Height=""28"" CornerRadius=""4""
+                Background=""{ThemeResource InsetFillBrush}""
                 VerticalAlignment=""Center"">
             <FontIcon Glyph=""{Binding Glyph}"" FontSize=""13""
                       Foreground=""{ThemeResource CustomAccentPrimaryBrush}""

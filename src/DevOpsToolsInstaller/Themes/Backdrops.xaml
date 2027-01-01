@@ -17,12 +17,6 @@
     <SolidColorBrush x:Key="InAppSurfaceFillBrush" Color="{ThemeResource LayerFillColorDefault}" />
     <SolidColorBrush x:Key="InAppSurfaceStrokeBrush" Color="{ThemeResource CardStrokeColorDefault}" />
 
-    <!-- NavigationView pane: transparent so the in-app acrylic surface
-         (inserted behind the pane content in MainWindow) shows through.
-         When transparency effects are disabled, the pane shows the window's
-         Mica Alt fallback (opaque) instead. -->
-    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
-
     <!-- Shared in-app acrylic backdrop instance for control templates.
          DesktopAcrylicController follows light/dark and renders an opaque
          fallback color when Windows transparency effects are disabled. -->
@@ -32,17 +26,19 @@
          the system's default material; this is for custom Flyout content. -->
     <Style x:Key="AcrylicFlyoutPresenterStyle" TargetType="FlyoutPresenter">
         <Setter Property="Background" Value="{ThemeResource InAppSurfaceFillBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource InAppSurfaceStrokeBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorFlyoutBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="0" />
+        <Setter Property="Padding" Value="12" />
         <Setter Property="MinWidth" Value="96" />
         <Setter Property="MaxWidth" Value="720" />
         <Setter Property="AllowFocusOnInteraction" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="FlyoutPresenter">
-                    <Grid CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid CornerRadius="{TemplateBinding CornerRadius}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}">
                         <controls:SystemBackdropElement
                             SystemBackdrop="{StaticResource InAppAcrylicBackdrop}"
                             CornerRadius="{TemplateBinding CornerRadius}"
@@ -51,7 +47,6 @@
                             MinWidth="{TemplateBinding MinWidth}"
                             MaxWidth="{TemplateBinding MaxWidth}"
                             MaxHeight="{TemplateBinding MaxHeight}"
-                            Margin="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Top"

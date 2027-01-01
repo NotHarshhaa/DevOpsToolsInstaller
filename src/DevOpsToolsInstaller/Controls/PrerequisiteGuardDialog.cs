@@ -52,7 +52,7 @@ public static class PrerequisiteGuardDialog
                 Background = ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
                 BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(12, 8, 12, 8)
             };
 
@@ -66,7 +66,7 @@ public static class PrerequisiteGuardDialog
             col.Children.Add(new TextBlock
             {
                 Text = item.Reason,
-                FontSize = 11,
+                FontSize = 12,
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });

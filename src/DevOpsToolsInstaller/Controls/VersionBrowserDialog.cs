@@ -110,11 +110,11 @@ public static class VersionBrowserDialog
             SelectionMode = ListViewSelectionMode.Single,
             BorderThickness = new Thickness(1),
             BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
-            CornerRadius = new CornerRadius(6)
+            CornerRadius = new CornerRadius(4)
         };
         root.Children.Add(list);
 
-        var countText = new TextBlock { FontSize = 11, Foreground = secondary };
+        var countText = new TextBlock { FontSize = 12, Foreground = secondary };
         root.Children.Add(countText);
 
         var customBox = new TextBox { PlaceholderText = "Not listed? Type an exact version, e.g. 1.8.5" };
@@ -130,7 +130,7 @@ public static class VersionBrowserDialog
         // Details card for the selected version.
         var detailTitle = new TextBlock { FontWeight = FontWeights.SemiBold, FontSize = 14 };
         var detailFile = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-        var detailUrl = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, Foreground = secondary };
+        var detailUrl = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, Foreground = secondary };
         var checksumIcon = new FontIcon { FontSize = 13 };
         var checksumText = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap };
         var availIcon = new FontIcon { FontSize = 13 };
@@ -155,7 +155,7 @@ public static class VersionBrowserDialog
         var detailCard = new Border
         {
             Padding = new Thickness(12, 10, 12, 10),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Background = ThemeBrushHelper.GetBrush("CardBackgroundFillColorDefaultBrush"),
             BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
@@ -531,7 +531,7 @@ public static class VersionBrowserDialog
         CornerRadius = new CornerRadius(4),
         Padding = new Thickness(6, 1, 6, 1),
         VerticalAlignment = VerticalAlignment.Center,
-        Child = new TextBlock { Text = text, FontSize = 11, Foreground = ThemeBrushHelper.GetBrush(fgKey) }
+        Child = new TextBlock { Text = text, FontSize = 12, Foreground = ThemeBrushHelper.GetBrush(fgKey) }
     };
 
     private static void SetLine(FontIcon icon, TextBlock text, string glyph, string brushKey, string message)

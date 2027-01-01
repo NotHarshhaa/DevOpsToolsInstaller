@@ -33,25 +33,10 @@ public sealed partial class HomePage : Page, IRefreshablePage
         Unloaded += (_, _) => _metricAnimCts?.Cancel();
         ActualThemeChanged += (s, e) =>
         {
-            ApplyHeroFadeColor();
             RenderActivityTrends();
             RenderActivityHeatmap();
             RenderMetricMiniBars();
         };
-    }
-
-    private void ApplyHeroFadeColor()
-    {
-        HeroFadeStop.Color = ActualTheme == ElementTheme.Light
-            ? Windows.UI.Color.FromArgb(0xFF, 0xF7, 0xF5, 0xF2)
-            : Windows.UI.Color.FromArgb(0xFF, 0x14, 0x13, 0x12);
-
-        // "Transparent" is transparent *white*: fading to it from a dark colour
-        // passes through grey. Fade to the same colour at zero alpha instead.
-        var clear = HeroFadeStop.Color;
-        clear.A = 0;
-        HeroFadeEndStop.Color = clear;
-        HeroFadeRestStop.Color = clear;
     }
 
     // ── Local activity sparklines (installs / updates per day) ──
@@ -123,7 +108,6 @@ public sealed partial class HomePage : Page, IRefreshablePage
         var mw = App.MainWindowInstance;
         if (mw is null) return;
 
-        ApplyHeroFadeColor();
         await ViewModel.LoadDashboardAsync(mw);
 
         // The user may have moved on (or closed the app) while the scan ran;
@@ -401,7 +385,7 @@ public sealed partial class HomePage : Page, IRefreshablePage
             Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
             BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(12)
         };
 

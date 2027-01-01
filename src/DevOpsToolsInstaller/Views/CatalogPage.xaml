@@ -109,7 +109,7 @@
                                       ToolTipService.ToolTip="Select for batch install"
                                       AutomationProperties.Name="Select this tool for batch install" />
 
-                            <Border Grid.Column="1" Width="36" Height="36" CornerRadius="6"
+                            <Border Grid.Column="1" Width="36" Height="36" CornerRadius="4"
                                     Background="{ThemeResource LogoPlateBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
@@ -132,7 +132,7 @@
                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding VendorLabel}"
-                                           FontSize="11"
+                                           FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
@@ -166,7 +166,7 @@
                         <!-- Status badges: category · update · installed version -->
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
                             <Border Style="{StaticResource BadgeStyle}">
-                                <TextBlock Text="{Binding Category}" FontSize="11"
+                                <TextBlock Text="{Binding Category}" FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
 
@@ -176,7 +176,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE72C;" FontSize="10"
                                               Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
-                                    <TextBlock Text="{Binding UpdateTransitionText}" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="{Binding UpdateTransitionText}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
                                 </StackPanel>
                             </Border>
@@ -186,7 +186,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE73E;" FontSize="10"
                                               Foreground="{ThemeResource CustomSuccessBadgeTextBrush}" />
-                                    <TextBlock Text="{Binding InstalledVersionLabel}" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="{Binding InstalledVersionLabel}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource CustomSuccessBadgeTextBrush}" />
                                 </StackPanel>
                             </Border>
@@ -208,7 +208,7 @@
                                 <Border Style="{StaticResource BadgeStyle}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <FontIcon Glyph="&#xE8EC;" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock Text="{Binding DisplayVersionWithV}" FontSize="11"
+                                        <TextBlock Text="{Binding DisplayVersionWithV}" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                 </Border>
@@ -347,7 +347,7 @@
                                   ToolTipService.ToolTip="Select for batch install"
                                   AutomationProperties.Name="Select this tool for batch install" />
 
-                        <Border Grid.Column="1" Width="28" Height="28" CornerRadius="5"
+                        <Border Grid.Column="1" Width="28" Height="28" CornerRadius="4"
                                 Background="{ThemeResource LogoPlateBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1" VerticalAlignment="Center">
@@ -363,10 +363,10 @@
                         </Border>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding Category}" FontSize="11"
+                            <TextBlock Text="{Binding Category}" FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </StackPanel>
@@ -383,13 +383,13 @@
                             <StackPanel Orientation="Horizontal" Spacing="4"
                                         Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <FontIcon Glyph="&#xE72C;" FontSize="10" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                <TextBlock Text="Update available" FontSize="11"
+                                <TextBlock Text="Update available" FontSize="12"
                                            Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4"
                                         Visibility="{Binding ShowInstalledBadge, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                <TextBlock Text="{Binding InstalledVersionLabel}" FontSize="11"
+                                <TextBlock Text="{Binding InstalledVersionLabel}" FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </StackPanel>
@@ -534,18 +534,18 @@
 
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Border Style="{StaticResource BadgeStyle}">
-                                        <TextBlock x:Name="PaneCategory" FontSize="11"
+                                        <TextBlock x:Name="PaneCategory" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                     <Border Style="{StaticResource BadgeStyle}">
-                                        <TextBlock x:Name="PaneKind" FontSize="11"
+                                        <TextBlock x:Name="PaneKind" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                     <Border x:Name="PaneInstalledBadge" Style="{StaticResource SuccessBadgeStyle}" Visibility="Collapsed">
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <FontIcon Glyph="&#xE73E;" FontSize="10"
                                                       Foreground="{ThemeResource CustomSuccessBadgeTextBrush}" />
-                                            <TextBlock x:Name="PaneInstalledText" FontSize="11" FontWeight="SemiBold"
+                                            <TextBlock x:Name="PaneInstalledText" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource CustomSuccessBadgeTextBrush}" />
                                         </StackPanel>
                                     </Border>
@@ -620,7 +620,7 @@
                                                 Padding="5,2" CornerRadius="4" Click="CopySha_Click"
                                                 ToolTipService.ToolTip="Copy SHA-256 checksum"
                                                 AutomationProperties.Name="Copy SHA-256 checksum">
-                                            <FontIcon Glyph="&#xE8C8;" FontSize="11"
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="12"
                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Button>
                                     </Grid>
@@ -640,7 +640,7 @@
                                                 Padding="5,2" CornerRadius="4" Click="CopySourceUrl_Click"
                                                 ToolTipService.ToolTip="Copy direct download link"
                                                 AutomationProperties.Name="Copy direct download link">
-                                            <FontIcon Glyph="&#xE8C8;" FontSize="11"
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="12"
                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Button>
                                     </Grid>
@@ -736,7 +736,7 @@
                         Severity="Informational"
                         Title="Stack Filter Active"
                         Message="Showing only tools belonging to this curated stack. All tools in this stack are pre-selected for installation."
-                        CornerRadius="6"
+                        CornerRadius="4"
                         Margin="0,0,32,0"
                         Closed="ActiveStackInfoBar_Closed">
                         <InfoBar.ActionButton>
@@ -918,7 +918,7 @@
                             Visibility="Collapsed"
                             ToolTipService.ToolTip="Scroll categories left"
                             AutomationProperties.Name="Scroll categories left">
-                        <FontIcon Glyph="&#xE76B;" FontSize="11" />
+                        <FontIcon Glyph="&#xE76B;" FontSize="12" />
                     </Button>
 
                     <!-- Scrollable chip row. Chips are built in code (BuildCategoryChips)
@@ -963,7 +963,7 @@
                             CornerRadius="4" Padding="6,6" VerticalAlignment="Center"
                             ToolTipService.ToolTip="Scroll categories right"
                             AutomationProperties.Name="Scroll categories right">
-                        <FontIcon Glyph="&#xE76C;" FontSize="11" />
+                        <FontIcon Glyph="&#xE76C;" FontSize="12" />
                     </Button>
                 </Grid>
 
@@ -1036,7 +1036,7 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                         <HyperlinkButton Content="Refresh Catalog" Click="RefreshCatalog_Click"
-                                         FontSize="11" Padding="4,2"
+                                         FontSize="12" Padding="4,2"
                                          Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                     </StackPanel>
                 </Grid>
@@ -1060,7 +1060,7 @@
                         <TextBlock x:Name="SelectionCountText"
                                    Text="0 selected"
                                    VerticalAlignment="Center"
-                                   FontSize="13"
+                                   FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 

@@ -36,7 +36,7 @@ public static class CliCheatSheetDialog
             Background = ThemeBrushHelper.GetBrush("LayerFillColorAltBrush"),
             BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(12, 8, 12, 8),
             Visibility = Visibility.Collapsed
         };
@@ -89,7 +89,7 @@ public static class CliCheatSheetDialog
             Background = ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
             BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(12, 10, 12, 10)
         };
 
@@ -109,7 +109,7 @@ public static class CliCheatSheetDialog
         header.Children.Add(new TextBlock
         {
             Text = recipe.Description,
-            FontSize = 11,
+            FontSize = 12,
             Foreground = ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
             TextWrapping = TextWrapping.Wrap
         });
@@ -174,8 +174,8 @@ public static class CliCheatSheetDialog
                     Spacing = 5,
                     Children =
                     {
-                        new FontIcon { Glyph = "\uE768", FontSize = 11 },
-                        new TextBlock { Text = "Run", FontSize = 11, FontWeight = FontWeights.SemiBold }
+                        new FontIcon { Glyph = "\uE768", FontSize = 12 },
+                        new TextBlock { Text = "Run", FontSize = 12, FontWeight = FontWeights.SemiBold }
                     }
                 }
             };

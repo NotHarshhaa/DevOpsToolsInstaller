@@ -291,7 +291,7 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="6"
+                                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="4"
                                             Background="{ThemeResource LogoPlateBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
@@ -313,7 +313,7 @@
                                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="PreviewVendor" Text="Custom source"
-                                                   FontSize="11"
+                                                   FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -328,11 +328,11 @@
 
                                 <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
                                     <Border Style="{StaticResource BadgeStyle}">
-                                        <TextBlock x:Name="PreviewCategory" Text="Uncategorised" FontSize="11"
+                                        <TextBlock x:Name="PreviewCategory" Text="Uncategorised" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                     <Border Style="{StaticResource BadgeStyle}">
-                                        <TextBlock x:Name="PreviewKind" Text="Installer" FontSize="11"
+                                        <TextBlock x:Name="PreviewKind" Text="Installer" FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                 </StackPanel>
@@ -348,7 +348,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <FontIcon Glyph="&#xE8EC;" FontSize="10"
                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <TextBlock x:Name="PreviewVersion" Text="v1.0.0" FontSize="11"
+                                            <TextBlock x:Name="PreviewVersion" Text="v1.0.0" FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                     </Border>

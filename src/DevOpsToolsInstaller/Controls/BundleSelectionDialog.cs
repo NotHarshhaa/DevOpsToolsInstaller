@@ -60,7 +60,7 @@ public static class BundleSelectionDialog
         {
             var card = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
@@ -84,7 +84,7 @@ public static class BundleSelectionDialog
                 Width = 40,
                 Height = 40,
                 CornerRadius = new CornerRadius(8),
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             var iconText = new TextBlock
@@ -123,7 +123,7 @@ public static class BundleSelectionDialog
 
             var countBadge = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(6, 1, 6, 1),
                 VerticalAlignment = VerticalAlignment.Center
@@ -131,7 +131,7 @@ public static class BundleSelectionDialog
             var countText = new TextBlock
             {
                 Text = $"{bundle.Tools.Count} tools",
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             };
             countBadge.Child = countText;
@@ -193,7 +193,7 @@ public static class BundleSelectionDialog
                 var pillText = new TextBlock
                 {
                     Text = displayName,
-                    FontSize = 11,
+                    FontSize = 12,
                     Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 };
                 toolPill.Child = pillText;

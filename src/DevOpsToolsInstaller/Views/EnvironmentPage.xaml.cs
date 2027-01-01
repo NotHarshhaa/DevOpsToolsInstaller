@@ -32,6 +32,18 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         await RefreshAsync();
     }
 
+    private void SectionSelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        // Raised during InitializeComponent, before the sections exist.
+        if (SectionHost is null) return;
+
+        int selected = sender.Items.IndexOf(sender.SelectedItem);
+        for (int i = 0; i < SectionHost.Children.Count; i++)
+        {
+            SectionHost.Children[i].Visibility = i == selected ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     private async void RefreshAll_Click(object sender, RoutedEventArgs e)
     {
         await RefreshAsync();
@@ -83,9 +95,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 var card = new Border
                 {
-                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                     Padding = new Thickness(12, 10, 12, 10),
-                    CornerRadius = new CornerRadius(6)
+                    CornerRadius = new CornerRadius(4)
                 };
 
                 var grid = new Grid();
@@ -132,7 +144,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                     {
                         Orientation = Orientation.Horizontal,
                         Spacing = 4,
-                        Children = { new FontIcon { Glyph = "\uE756", FontSize = 11 }, new TextBlock { Text = "Open Terminal", FontSize = 12 } }
+                        Children = { new FontIcon { Glyph = "\uE756", FontSize = 12 }, new TextBlock { Text = "Open Terminal", FontSize = 12 } }
                     },
                     Padding = new Thickness(10, 4, 10, 4)
                 };
@@ -216,9 +228,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var row = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 Padding = new Thickness(12, 8, 12, 8),
-                CornerRadius = new CornerRadius(5)
+                CornerRadius = new CornerRadius(4)
             };
 
             var grid = new Grid();
@@ -263,7 +275,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 4,
-                    Children = { new FontIcon { Glyph = "\uE896", FontSize = 11 }, new TextBlock { Text = "Install in WSL", FontSize = 11 } }
+                    Children = { new FontIcon { Glyph = "\uE896", FontSize = 12 }, new TextBlock { Text = "Install in WSL", FontSize = 12 } }
                 };
                 installBtn.Click += (s, e) =>
                 {
@@ -274,7 +286,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             }
 
             var copyBtn = new Button { Padding = new Thickness(8, 4, 8, 4) };
-            copyBtn.Content = new TextBlock { Text = "Copy Cmd", FontSize = 11 };
+            copyBtn.Content = new TextBlock { Text = "Copy Cmd", FontSize = 12 };
             copyBtn.Click += (s, e) =>
             {
                 var cmd = WslService.GetInstallCommandForDistro(distroName, t.ToolId);
@@ -307,9 +319,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var pRow = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 Padding = new Thickness(12, 8, 12, 8),
-                CornerRadius = new CornerRadius(5)
+                CornerRadius = new CornerRadius(4)
             };
 
             var pGrid = new Grid();
@@ -332,7 +344,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             Grid.SetColumn(pDesc, 1);
             pGrid.Children.Add(pDesc);
 
-            var applyBtn = new Button { Content = new TextBlock { Text = "Apply Preset", FontSize = 11 }, Padding = new Thickness(8, 4, 8, 4) };
+            var applyBtn = new Button { Content = new TextBlock { Text = "Apply Preset", FontSize = 12 }, Padding = new Thickness(8, 4, 8, 4) };
             applyBtn.Click += (s, e) =>
             {
                 EnvironmentVariableService.ApplyPreset(p);
@@ -374,9 +386,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             var item = items[i];
             var card = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 Padding = new Thickness(10, 6, 10, 6),
-                CornerRadius = new CornerRadius(5)
+                CornerRadius = new CornerRadius(4)
             };
 
             var grid = new Grid();
@@ -387,7 +399,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             var idxText = new TextBlock
             {
                 Text = $"#{item.Index + 1}",
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorTertiaryBrush"),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -463,9 +475,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
         {
             var vRow = new Border
             {
-                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                 Padding = new Thickness(10, 6, 10, 6),
-                CornerRadius = new CornerRadius(5)
+                CornerRadius = new CornerRadius(4)
             };
 
             var vGrid = new Grid();
@@ -653,9 +665,9 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
             {
                 var kRow = new Border
                 {
-                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush"),
+                    Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
                     Padding = new Thickness(12, 8, 12, 8),
-                    CornerRadius = new CornerRadius(5)
+                    CornerRadius = new CornerRadius(4)
                 };
 
                 var kGrid = new Grid();
@@ -681,7 +693,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 4,
-                    Children = { new FontIcon { Glyph = "\uE71B", FontSize = 10 }, new TextBlock { Text = "Add to Agent", FontSize = 11 } }
+                    Children = { new FontIcon { Glyph = "\uE71B", FontSize = 10 }, new TextBlock { Text = "Add to Agent", FontSize = 12 } }
                 };
                 addAgentBtn.Click += async (s, e) =>
                 {
@@ -695,7 +707,7 @@ public sealed partial class EnvironmentPage : Page, IRefreshablePage
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 6,
-                    Children = { new FontIcon { Glyph = "\uE8C8", FontSize = 11 }, new TextBlock { Text = "Copy Public Key", FontSize = 11 } }
+                    Children = { new FontIcon { Glyph = "\uE8C8", FontSize = 12 }, new TextBlock { Text = "Copy Public Key", FontSize = 12 } }
                 };
                 copyBtn.Click += (s, e) =>
                 {

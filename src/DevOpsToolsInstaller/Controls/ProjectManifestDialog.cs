@@ -162,7 +162,7 @@ public static class ProjectManifestDialog
                 var card = new Border
                 {
                     Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
-                    CornerRadius = new CornerRadius(6),
+                    CornerRadius = new CornerRadius(4),
                     Padding = new Thickness(12, 8, 12, 8)
                 };
 
@@ -188,7 +188,7 @@ public static class ProjectManifestDialog
                 titlePanel.Children.Add(new TextBlock
                 {
                     Text = item.Detail,
-                    FontSize = 11,
+                    FontSize = 12,
                     Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
                 Grid.SetColumn(titlePanel, 1);
@@ -204,7 +204,7 @@ public static class ProjectManifestDialog
                 verBadge.Child = new TextBlock
                 {
                     Text = $"v{item.RequiredVersion}",
-                    FontSize = 11,
+                    FontSize = 12,
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                     Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
                 };

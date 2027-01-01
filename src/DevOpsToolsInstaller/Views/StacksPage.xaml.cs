@@ -1405,7 +1405,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                             new TextBlock
                             {
                                 Text = $"{match.Source}: {match.SourceDetail}",
-                                FontSize = 11,
+                                FontSize = 12,
                                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                                 TextTrimming = TextTrimming.CharacterEllipsis
                             }
@@ -1439,7 +1439,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                 content.Children.Add(new TextBlock
                 {
                     Text = string.Join("\n", extras),
-                    FontSize = 11,
+                    FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });

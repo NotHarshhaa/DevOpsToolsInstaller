@@ -57,10 +57,10 @@
                 <!-- Left: Title & Count -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <FontIcon Glyph="&#xE756;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="Live Logs" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="Live Logs" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
                     <Border Style="{StaticResource BadgeStyle}" Padding="6,1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind ViewModel.HeaderSummaryText, Mode=OneWay}"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Border>
                 </StackPanel>
@@ -94,7 +94,7 @@
                                   ToolTipService.ToolTip="Auto-scroll to latest entries (uncheck to pause)"
                                   AutomationProperties.Name="Pause auto-scroll">
                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE898;" FontSize="11" />
+                            <FontIcon Glyph="&#xE898;" FontSize="12" />
                             <TextBlock Text="{x:Bind GetAutoScrollLabel(ViewModel.IsAutoScrollEnabled), Mode=OneWay}" FontSize="12" />
                         </StackPanel>
                     </ToggleButton>
@@ -105,7 +105,7 @@
                             ToolTipService.ToolTip="Copy filtered logs to clipboard"
                             AutomationProperties.Name="Copy log messages">
                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE8C8;" FontSize="11" />
+                            <FontIcon Glyph="&#xE8C8;" FontSize="12" />
                             <TextBlock Text="Copy" FontSize="12" />
                         </StackPanel>
                     </Button>
@@ -116,7 +116,7 @@
                             ToolTipService.ToolTip="Clear activity log history"
                             AutomationProperties.Name="Clear activity logs">
                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE74D;" FontSize="11" />
+                            <FontIcon Glyph="&#xE74D;" FontSize="12" />
                             <TextBlock Text="Clear" FontSize="12" />
                         </StackPanel>
                     </Button>
@@ -173,7 +173,7 @@
                             <TextBlock Grid.Column="0"
                                        Text="{x:Bind TimeLabel}"
                                        FontFamily="Cascadia Mono, Consolas, Courier New"
-                                       FontSize="11"
+                                       FontSize="12"
                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                        VerticalAlignment="Center" />
 
@@ -217,7 +217,7 @@
                             <TextBlock Grid.Column="3"
                                        Text="{x:Bind Message}"
                                        FontFamily="Cascadia Mono, Consolas, Courier New"
-                                       FontSize="11"
+                                       FontSize="12"
                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                        TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis"

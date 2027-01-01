@@ -1525,7 +1525,7 @@ public sealed partial class SettingsPage : Page
                 Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
                 BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(12, 8, 12, 8)
             };
 
@@ -1559,7 +1559,7 @@ public sealed partial class SettingsPage : Page
             info.Children.Add(new TextBlock
             {
                 Text = $"{feed.Url} • {feed.StatusText}",
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             });
 
@@ -1569,7 +1569,7 @@ public sealed partial class SettingsPage : Page
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
 
             var syncBtn = new Button { Padding = new Thickness(6, 4, 6, 4) };
-            syncBtn.Content = new FontIcon { Glyph = "\uE72C", FontSize = 11 };
+            syncBtn.Content = new FontIcon { Glyph = "\uE72C", FontSize = 12 };
             ToolTipService.SetToolTip(syncBtn, "Sync this feed now");
             syncBtn.Click += async (s, e) =>
             {
@@ -1583,7 +1583,7 @@ public sealed partial class SettingsPage : Page
             if (!feed.IsPolicyEnforced)
             {
                 var delBtn = new Button { Padding = new Thickness(6, 4, 6, 4) };
-                delBtn.Content = new FontIcon { Glyph = "\uE74D", FontSize = 11 };
+                delBtn.Content = new FontIcon { Glyph = "\uE74D", FontSize = 12 };
                 ToolTipService.SetToolTip(delBtn, "Unsubscribe from feed");
                 delBtn.Click += async (s, e) =>
                 {
@@ -1688,7 +1688,7 @@ public sealed partial class SettingsPage : Page
         else
         {
             PolicyStatusText.Text = "Standard (Unmanaged)";
-            PolicyStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorDefaultBrush");
+            PolicyStatusBadge.Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush");
             PolicyStatusText.Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush");
         }
     }

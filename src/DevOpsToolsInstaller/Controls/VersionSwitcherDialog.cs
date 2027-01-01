@@ -89,7 +89,7 @@ public static class VersionSwitcherDialog
         var activeBadge = new Border
         {
             Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentSubtleBrush"),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(10, 4, 10, 4),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -152,7 +152,7 @@ public static class VersionSwitcherDialog
                 var card = new Border
                 {
                     Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
-                    CornerRadius = new CornerRadius(6),
+                    CornerRadius = new CornerRadius(4),
                     Padding = new Thickness(12, 8, 12, 8)
                 };
 
@@ -182,7 +182,7 @@ public static class VersionSwitcherDialog
                 titlePanel.Children.Add(new TextBlock
                 {
                     Text = $"{v.FileSizeFormatted} • Installed {v.InstalledAt:yyyy-MM-dd}",
-                    FontSize = 11,
+                    FontSize = 12,
                     Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
                 });
                 Grid.SetColumn(titlePanel, 1);
@@ -200,7 +200,7 @@ public static class VersionSwitcherDialog
                     activeTag.Child = new TextBlock
                     {
                         Text = "Active",
-                        FontSize = 11,
+                        FontSize = 12,
                         FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                         Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CustomAccentPrimaryBrush")
                     };
@@ -212,7 +212,7 @@ public static class VersionSwitcherDialog
                     var switchBtn = new Button
                     {
                         Content = "Switch to this",
-                        FontSize = 11,
+                        FontSize = 12,
                         Padding = new Thickness(10, 4, 10, 4),
                         Tag = v.Version,
                         VerticalAlignment = VerticalAlignment.Center

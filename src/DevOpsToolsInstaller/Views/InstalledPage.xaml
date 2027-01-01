@@ -216,7 +216,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE9D9;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
-                                <TextBlock Text="CLI health-check latency" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="13" />
+                                <TextBlock Text="CLI health-check latency" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="14" />
                                 <TextBlock Text="probe execution time per tool, ms"
                                            Style="{StaticResource CaptionTextBlockStyle}"
                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
@@ -224,7 +224,7 @@
                             <Button Grid.Column="1" Click="CloseLatencyChart_Click" Padding="6,2"
                                     ToolTipService.ToolTip="Hide latency chart"
                                     AutomationProperties.Name="Hide latency chart">
-                                <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
                             </Button>
                         </Grid>
                         <lvc:CartesianChart x:Name="LatencyChart" Height="170"
@@ -425,8 +425,8 @@
                                                     ToolTipService.ToolTip="A newer release is available in the catalog."
                                                     Visibility="{Binding HasActionableUpdate, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE896;" FontSize="11" Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
-                                                    <TextBlock Text="Update available" FontSize="11" FontWeight="SemiBold"
+                                                    <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
+                                                    <TextBlock Text="Update available" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
                                                 </StackPanel>
                                             </Border>
@@ -435,8 +435,8 @@
                                                     ToolTipService.ToolTip="Installed, but its folder is not on the User or Machine PATH — the command will not resolve in a new terminal. Use Doctor → PATH to fix it."
                                                     Visibility="{Binding IsOnPath, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
                                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE7BA;" FontSize="11" Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
-                                                    <TextBlock Text="Not on PATH" FontSize="11" FontWeight="SemiBold"
+                                                    <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
+                                                    <TextBlock Text="Not on PATH" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource CustomWarningBadgeTextBrush}" />
                                                 </StackPanel>
                                             </Border>
@@ -445,8 +445,8 @@
                                                     ToolTipService.ToolTip="Your installed version is newer than the copy pinned in the tool catalog."
                                                     Visibility="{Binding IsNewerThanCatalog, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE8FB;" FontSize="11" Foreground="{ThemeResource CustomPurpleBadgeTextBrush}" />
-                                                    <TextBlock Text="Newer than catalog" FontSize="11" FontWeight="SemiBold"
+                                                    <FontIcon Glyph="&#xE8FB;" FontSize="12" Foreground="{ThemeResource CustomPurpleBadgeTextBrush}" />
+                                                    <TextBlock Text="Newer than catalog" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource CustomPurpleBadgeTextBrush}" />
                                                 </StackPanel>
                                             </Border>
@@ -455,7 +455,7 @@
                                         <!-- COL 3: Installed version -->
                                         <TextBlock Grid.Column="3"
                                                    Text="{Binding VersionColumnText}"
-                                                   FontSize="13"
+                                                   FontSize="14"
                                                    TextTrimming="CharacterEllipsis"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    VerticalAlignment="Center" />
@@ -607,7 +607,7 @@
                     <TextBlock x:Name="SelectionCountText"
                                Text="0 selected"
                                VerticalAlignment="Center"
-                               FontSize="13"
+                               FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 

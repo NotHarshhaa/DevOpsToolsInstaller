@@ -78,7 +78,7 @@
                             <!-- Health Score Badge -->
                             <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="10,4"
+                                    BorderThickness="1" CornerRadius="4" Padding="10,4"
                                     AutomationProperties.Name="{x:Bind ViewModel.HealthScoreAutomationName, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE95E;" FontSize="12" Foreground="{x:Bind ViewModel.HealthScoreForegroundBrush, Mode=OneWay}" />
@@ -91,7 +91,7 @@
                             <!-- Passed Badge -->
                             <Border Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="10,4"
+                                    BorderThickness="1" CornerRadius="4" Padding="10,4"
                                     AutomationProperties.Name="{x:Bind ViewModel.PassedAutomationName, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
@@ -103,7 +103,7 @@
                             <!-- Warnings Badge -->
                             <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="10,4"
+                                    BorderThickness="1" CornerRadius="4" Padding="10,4"
                                     AutomationProperties.Name="{x:Bind ViewModel.WarningAutomationName, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
@@ -115,7 +115,7 @@
                             <!-- Failed Badge -->
                             <Border Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="10,4"
+                                    BorderThickness="1" CornerRadius="4" Padding="10,4"
                                     AutomationProperties.Name="{x:Bind ViewModel.FailedAutomationName, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
@@ -280,9 +280,9 @@
                                                         <Border Visibility="{x:Bind HasDetails, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                                                BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,4,0,0">
+                                                                BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,4,0,0">
                                                             <TextBlock Text="{x:Bind Details}"
-                                                                       FontFamily="Consolas, Segoe UI" FontSize="11"
+                                                                       FontFamily="Consolas, Segoe UI" FontSize="12"
                                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                        TextWrapping="Wrap" />
                                                         </Border>
@@ -297,7 +297,7 @@
                                                                 ToolTipService.ToolTip="Apply automatic fix (with confirmation)"
                                                                 AutomationProperties.Name="{x:Bind FixAutomationName, Mode=OneWay}">
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <FontIcon Glyph="&#xE909;" FontSize="11" />
+                                                                <FontIcon Glyph="&#xE909;" FontSize="12" />
                                                                 <TextBlock Text="{x:Bind FixButtonText}" FontWeight="SemiBold" FontSize="12" />
                                                             </StackPanel>
                                                         </Button>
@@ -308,7 +308,7 @@
                                                                 ToolTipService.ToolTip="View recommendations and instructions"
                                                                 AutomationProperties.Name="{x:Bind LearnMoreAutomationName, Mode=OneWay}">
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <FontIcon Glyph="&#xE897;" FontSize="11" />
+                                                                <FontIcon Glyph="&#xE897;" FontSize="12" />
                                                                 <TextBlock Text="{x:Bind LearnMoreTitle}" FontSize="12" />
                                                             </StackPanel>
                                                         </Button>

@@ -45,7 +45,7 @@
 
                 <!-- Search: filters the sections and cards below by title or description. -->
                 <AutoSuggestBox x:Name="SettingsSearchBox"
-                                MaxWidth="520"
+                                Width="320"
                                 HorizontalAlignment="Left"
                                 PlaceholderText="Search settings…"
                                 TextChanged="SettingsSearchBox_TextChanged"
@@ -555,7 +555,7 @@
                         </tk:SettingsExpander.HeaderIcon>
                         <tk:SettingsExpander.Content>
                             <Border x:Name="PathStatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,2">
-                                <TextBlock x:Name="PathStatusText" Text="Checking…" FontSize="11" FontWeight="SemiBold"
+                                <TextBlock x:Name="PathStatusText" Text="Checking…" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
                         </tk:SettingsExpander.Content>
@@ -638,7 +638,7 @@
                                 <tk:SettingsCard.Description>
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                         <Border x:Name="CompletionStatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,2">
-                                            <TextBlock x:Name="CompletionStatusText" Text="Check Status" FontSize="11" FontWeight="SemiBold"
+                                            <TextBlock x:Name="CompletionStatusText" Text="Check Status" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Border>
                                     </StackPanel>
@@ -735,7 +735,7 @@
                                 </tk:SettingsCard.HeaderIcon>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Border x:Name="ShortcutStatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,2" VerticalAlignment="Center">
-                                        <TextBlock x:Name="ShortcutStatusText" Text="Ready" FontSize="11" FontWeight="SemiBold"
+                                        <TextBlock x:Name="ShortcutStatusText" Text="Ready" FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                     <Button x:Name="DesktopShortcutButton" Click="DesktopShortcut_Click"
@@ -854,7 +854,7 @@
                                         <StackPanel Spacing="6">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                 <Border x:Name="UpdateStatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,2">
-                                                    <TextBlock x:Name="UpdateStatusBadgeText" Text="Ready" FontSize="11" FontWeight="SemiBold"
+                                                    <TextBlock x:Name="UpdateStatusBadgeText" Text="Ready" FontSize="12" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 </Border>
                                                 <TextBlock x:Name="UpdateLastCheckedText" Text="Last checked: Checking…"
@@ -1036,7 +1036,7 @@
                             </tk:SettingsExpander.HeaderIcon>
                             <tk:SettingsExpander.Content>
                                 <Border x:Name="PolicyStatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,4">
-                                    <TextBlock x:Name="PolicyStatusText" Text="Standard (Unmanaged)" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock x:Name="PolicyStatusText" Text="Standard (Unmanaged)" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Border>
                             </tk:SettingsExpander.Content>
@@ -1103,13 +1103,13 @@
                                     </tk:SettingsCard.Header>
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <Border x:Name="WingetDetectBadge" Style="{StaticResource BadgeStyle}" Padding="8,4">
-                                            <TextBlock x:Name="WingetDetectText" Text="winget: Checking…" FontSize="11" />
+                                            <TextBlock x:Name="WingetDetectText" Text="winget: Checking…" FontSize="12" />
                                         </Border>
                                         <Border x:Name="ScoopDetectBadge" Style="{StaticResource BadgeStyle}" Padding="8,4">
-                                            <TextBlock x:Name="ScoopDetectText" Text="Scoop: Checking…" FontSize="11" />
+                                            <TextBlock x:Name="ScoopDetectText" Text="Scoop: Checking…" FontSize="12" />
                                         </Border>
                                         <Border x:Name="ChocoDetectBadge" Style="{StaticResource BadgeStyle}" Padding="8,4">
-                                            <TextBlock x:Name="ChocoDetectText" Text="Chocolatey: Checking…" FontSize="11" />
+                                            <TextBlock x:Name="ChocoDetectText" Text="Chocolatey: Checking…" FontSize="12" />
                                         </Border>
                                     </StackPanel>
                                 </tk:SettingsCard>

@@ -44,7 +44,7 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" Width="60" Height="60" CornerRadius="12"
-                                Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                Background="{ThemeResource InsetFillBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -57,15 +57,15 @@
                             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                 <TextBlock Text="DevOps Tools Installer" Style="{StaticResource SubtitleTextBlockStyle}" FontWeight="Bold" />
                                 <Border Style="{StaticResource BadgeStyle}" Padding="7,2">
-                                    <TextBlock x:Name="AboutVersionBadgeText" Text="v3.1.4" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock x:Name="AboutVersionBadgeText" Text="v3.1.4" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Border>
                                 <Border Style="{StaticResource BadgeStyle}" Padding="7,2">
-                                    <TextBlock Text="WinUI 3 • .NET 8" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="WinUI 3 • .NET 8" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Border>
                                 <Border Style="{StaticResource BadgeStyle}" Padding="7,2">
-                                    <TextBlock Text="Zero Telemetry" FontSize="11" FontWeight="SemiBold"
+                                    <TextBlock Text="Zero Telemetry" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Border>
                             </StackPanel>
@@ -110,39 +110,39 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- OS Tile -->
-                                <Border Grid.Column="0" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Column="0" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="Operating System" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock x:Name="OsVersionText" Text="Windows 11" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="OsVersionText" Text="Windows 11" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Arch Tile -->
-                                <Border Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Column="1" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="Platform Architecture" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock x:Name="ArchitectureText" Text="x64 (64-bit Native)" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="ArchitectureText" Text="x64 (64-bit Native)" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Runtime Tile -->
-                                <Border Grid.Column="2" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Column="2" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="Runtime / Framework" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock x:Name="RuntimeVersionText" Text=".NET 8.0 • WinUI 3" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="RuntimeVersionText" Text=".NET 8.0 • WinUI 3" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- PATH Tile -->
-                                <Border Grid.Column="3" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Column="3" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <TextBlock Text="User PATH Status" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         <Border x:Name="PathStatusBadge" Style="{StaticResource BadgeStyle}" HorizontalAlignment="Left" Padding="6,1">
-                                            <TextBlock x:Name="PathStatusBadgeText" Text="Checking…" FontSize="11" FontWeight="SemiBold"
+                                            <TextBlock x:Name="PathStatusBadgeText" Text="Checking…" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Border>
                                     </StackPanel>
@@ -197,7 +197,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                     <TextBlock Text="HARSHHAA" Style="{StaticResource SubtitleTextBlockStyle}" FontWeight="Bold" />
                                     <Border Style="{StaticResource BadgeStyle}" Padding="7,2">
-                                        <TextBlock Text="Lead Maintainer" FontSize="11" FontWeight="SemiBold"
+                                        <TextBlock Text="Lead Maintainer" FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
                                 </StackPanel>
@@ -205,7 +205,7 @@
                                 <HyperlinkButton Click="AuthorGitHub_Click" Padding="0" Margin="0,0,0,2">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="&#xE774;" FontSize="12" />
-                                        <TextBlock Text="https://github.com/NotHarshhaa" FontSize="13" />
+                                        <TextBlock Text="https://github.com/NotHarshhaa" FontSize="14" />
                                     </StackPanel>
                                 </HyperlinkButton>
 
@@ -252,7 +252,7 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="8" Padding="14">
+                                <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource InsetFillBrush}" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE72E;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
@@ -263,7 +263,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="8" Padding="14">
+                                <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource InsetFillBrush}" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE756;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
@@ -274,7 +274,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Grid.Row="1" Grid.Column="0" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="8" Padding="14">
+                                <Border Grid.Row="1" Grid.Column="0" Background="{ThemeResource InsetFillBrush}" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE71D;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
@@ -285,7 +285,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="8" Padding="14">
+                                <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource InsetFillBrush}" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
@@ -317,7 +317,7 @@
                         <!-- Use Case 1 -->
                         <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE7F4;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -330,7 +330,7 @@
                         <!-- Use Case 2 -->
                         <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE909;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -343,7 +343,7 @@
                         <!-- Use Case 3 -->
                         <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE753;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -356,7 +356,7 @@
                         <!-- Use Case 4 -->
                         <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE943;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -369,7 +369,7 @@
                         <!-- Use Case 5 -->
                         <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE72E;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -382,7 +382,7 @@
                         <!-- Use Case 6 -->
                         <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
                             <StackPanel Spacing="8">
-                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource InsetFillBrush}" HorizontalAlignment="Left">
                                     <FontIcon Glyph="&#xE756;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                 </Border>
@@ -414,14 +414,14 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- Risk / Precaution 1 -->
-                                <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="6">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <Border Width="26" Height="26" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <Border Width="26" Height="26" CornerRadius="4" Background="{ThemeResource InsetFillBrush}">
                                                 <FontIcon Glyph="&#xE774;" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <TextBlock Text="Official Direct Downloads" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="Official Direct Downloads" FontWeight="SemiBold" FontSize="14" />
                                         </StackPanel>
                                         <TextBlock Text="All downloads are fetched directly from official vendor GitHub releases and verified endpoints (e.g. dl.k8s.io, amazonaws.com, hashicorp.com). No third-party mirror servers or modified binaries are used."
                                                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -429,14 +429,14 @@
                                 </Border>
 
                                 <!-- Risk / Precaution 2 -->
-                                <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="6">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <Border Width="26" Height="26" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <Border Width="26" Height="26" CornerRadius="4" Background="{ThemeResource InsetFillBrush}">
                                                 <FontIcon Glyph="&#xE756;" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <TextBlock Text="User-Level PATH &amp; Permissions" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="User-Level PATH &amp; Permissions" FontWeight="SemiBold" FontSize="14" />
                                         </StackPanel>
                                         <TextBlock Text="Portable CLI tools extract to your local Tools\bin folder and link via Current User PATH (HKCU). System-wide environment variables (HKLM) are never touched without explicit UAC elevation for system MSI installers."
                                                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -444,14 +444,14 @@
                                 </Border>
 
                                 <!-- Risk / Precaution 3 -->
-                                <Border Grid.Row="1" Grid.Column="0" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Row="1" Grid.Column="0" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="6">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <Border Width="26" Height="26" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <Border Width="26" Height="26" CornerRadius="4" Background="{ThemeResource InsetFillBrush}">
                                                 <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <TextBlock Text="SmartScreen &amp; Integrity" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="SmartScreen &amp; Integrity" FontWeight="SemiBold" FontSize="14" />
                                         </StackPanel>
                                         <TextBlock Text="Newly released open-source versions may display Windows SmartScreen notifications until global reputation builds. Always verify SHA-256 checksums against official vendor release pages."
                                                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -459,14 +459,14 @@
                                 </Border>
 
                                 <!-- Risk / Precaution 4 -->
-                                <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                     <StackPanel Spacing="6">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <Border Width="26" Height="26" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
+                                            <Border Width="26" Height="26" CornerRadius="4" Background="{ThemeResource InsetFillBrush}">
                                                 <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <TextBlock Text="Enterprise Governance" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="Enterprise Governance" FontWeight="SemiBold" FontSize="14" />
                                         </StackPanel>
                                         <TextBlock Text="If operating on managed corporate laptops, ensure that installing third-party developer CLIs and container engines complies with your organization's IT and security baselines."
                                                    Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -475,13 +475,13 @@
                             </Grid>
 
                             <!-- Official Legal Disclaimer & Trademark Notice -->
-                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                            <Border Background="{ThemeResource InsetFillBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="8" Padding="16">
                                 <StackPanel Spacing="6">
                                     <TextBlock Text="Legal Disclaimer &amp; Trademark Attribution" FontWeight="SemiBold" FontSize="12"
                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                    <TextBlock TextWrapping="Wrap" FontSize="11" LineHeight="16"
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="16"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                Text="DevOps Tools Installer is an independent open-source catalog utility and is NOT affiliated with, sponsored by, or endorsed by Docker, Microsoft Corporation, Amazon Web Services, Google LLC, HashiCorp, CNCF, or any other trademark owner. All third-party product names, logos, trademarks, and registered trademarks remain the property of their respective holders. Every tool downloaded through this application is distributed under its own respective vendor license (e.g. Apache-2.0, MIT, MPL, or commercial terms). This software is provided 'AS IS' WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. The authors and maintainers disclaim any liability for system damages, data loss, or policy violations resulting from installing or executing third-party tools." />
                                 </StackPanel>

@@ -33,10 +33,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tray icon never appeared**: the icon failed to initialize, so "close to tray" always quit the app. The icon, its menu and close-to-tray now work.
 - **Crash on exit**: closing the app no longer intermittently ends in an application error.
 - **Window placement**: size, position and maximized state are restored correctly across monitors and display scales.
+- **Navigation menu in narrow windows**: the opened menu had no background, so page content showed through it.
+- **Unreadable warning tags**: warning tags in Doctor and the log drawer turned dark when the app theme differed from the Windows theme.
+- **Downloads toolbar**: commands were cut off at common window widths.
 
 ### Changed
 - **Readable logos**: vendor logos sit on a light plate, so dark marks (GitHub, AWS, Helm) are visible in the dark theme.
 - **Catalog cards** show the exact update (`2.89.0 → 2.106.1`) instead of a badge that was cut off.
+- **Windows 11 look**: neutral Fluent surfaces replace the warm beige/brown ones in both themes, corners use the Windows 4px/8px radii, status tags are borderless in the system status colours, small text is at least 12px in most places, the menu button moved into the title bar next to flat notification and log buttons, and Environment & Setup uses native section tabs.
 - **Consistent accent buttons**: every primary button uses the same rust fill and white label.
 - **Aligned page edges**: cards, rows and headers share one right margin; page headers wrap their actions instead of cutting off the title.
 - **Startup** checks for a newer app version when automatic checks are enabled.

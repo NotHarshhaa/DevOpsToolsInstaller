@@ -51,7 +51,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                    <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource CustomAccentSubtleBrush}">
+                                    <Border Width="36" Height="36" CornerRadius="4" Background="{ThemeResource LogoPlateBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                                         <Image x:Name="KubeLogoImage" Width="22" Height="22" Stretch="Uniform"
                                                HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Image.Source>
@@ -68,7 +68,7 @@
                                 </StackPanel>
                                 <Border Grid.Column="1" x:Name="KubeActiveBadge"
                                         Background="{ThemeResource CustomAccentSubtleBrush}"
-                                        CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                                        CornerRadius="4" Padding="10,4" VerticalAlignment="Center">
                                     <TextBlock x:Name="KubeActiveBadgeText" Text="No Context"
                                                FontWeight="SemiBold" FontSize="12"
                                                Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
@@ -147,7 +147,7 @@
                                                         IsEnabled="{x:Bind CanSwitch, Mode=OneWay}"
                                                         Tag="{x:Bind Name}"
                                                         Click="SwitchContext_Click"
-                                                        FontSize="11" Padding="10,4" CornerRadius="4"
+                                                        FontSize="12" Padding="10,4" CornerRadius="4"
                                                         VerticalAlignment="Center" />
                                             </Grid>
                                         </DataTemplate>
@@ -174,7 +174,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Width="32" Height="32" CornerRadius="6" Background="#1AEC7211">
+                                        <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource LogoPlateBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                                             <Image x:Name="AwsLogoImage" Width="20" Height="20" Stretch="Uniform"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Image.Source>
@@ -184,7 +184,7 @@
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="AWS CLI" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                            <TextBlock x:Name="AwsStatusBadge" Text="Checking..." FontSize="11"
+                                            <TextBlock x:Name="AwsStatusBadge" Text="Checking..." FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
@@ -202,14 +202,14 @@
                                     </Grid>
                                     <Grid>
                                         <TextBlock Text="Credentials:" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock x:Name="AwsAccountSummaryText" Text="—" FontSize="11" HorizontalAlignment="Right" />
+                                        <TextBlock x:Name="AwsAccountSummaryText" Text="—" FontSize="12" HorizontalAlignment="Right" />
                                     </Grid>
                                 </StackPanel>
 
                                 <Button x:Name="AwsLoginButton" Click="AwsLogin_Click"
                                         HorizontalAlignment="Stretch" Margin="0,6,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                        <FontIcon Glyph="&#xE756;" FontSize="11" />
+                                        <FontIcon Glyph="&#xE756;" FontSize="12" />
                                         <TextBlock Text="AWS SSO Login" />
                                     </StackPanel>
                                 </Button>
@@ -225,7 +225,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Width="32" Height="32" CornerRadius="6" Background="#1A0078D4">
+                                        <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource LogoPlateBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                                             <Image x:Name="AzureLogoImage" Width="20" Height="20" Stretch="Uniform"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Image.Source>
@@ -235,7 +235,7 @@
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Azure CLI" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                            <TextBlock x:Name="AzureStatusBadge" Text="Checking..." FontSize="11"
+                                            <TextBlock x:Name="AzureStatusBadge" Text="Checking..." FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
@@ -261,7 +261,7 @@
                                 <Button x:Name="AzureLoginButton" Click="AzureLogin_Click"
                                         HorizontalAlignment="Stretch" Margin="0,6,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                        <FontIcon Glyph="&#xE756;" FontSize="11" />
+                                        <FontIcon Glyph="&#xE756;" FontSize="12" />
                                         <TextBlock Text="Azure Login (az login)" />
                                     </StackPanel>
                                 </Button>
@@ -277,7 +277,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Width="32" Height="32" CornerRadius="6" Background="#1A4285F4">
+                                        <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource LogoPlateBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                                             <Image x:Name="GcpLogoImage" Width="20" Height="20" Stretch="Uniform"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Image.Source>
@@ -287,7 +287,7 @@
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Google Cloud SDK" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                            <TextBlock x:Name="GcpStatusBadge" Text="Checking..." FontSize="11"
+                                            <TextBlock x:Name="GcpStatusBadge" Text="Checking..." FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                     </StackPanel>
@@ -313,7 +313,7 @@
                                 <Button x:Name="GcpLoginButton" Click="GcpLogin_Click"
                                         HorizontalAlignment="Stretch" Margin="0,6,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                        <FontIcon Glyph="&#xE756;" FontSize="11" />
+                                        <FontIcon Glyph="&#xE756;" FontSize="12" />
                                         <TextBlock Text="GCloud Login" />
                                     </StackPanel>
                                 </Button>

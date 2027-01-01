@@ -27,10 +27,23 @@
                                 <Setter Target="DownloadsCommandBar.DefaultLabelPosition" Value="Collapsed" />
                             </VisualState.Setters>
                         </VisualState>
+                        <!-- Medium: filters on their own row, labelled commands. -->
+                        <VisualState x:Name="MediumDownloadsToolbar">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1000" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="StatusSegmented.(Grid.Row)" Value="1" />
+                                <Setter Target="StatusSegmented.(Grid.Column)" Value="0" />
+                                <Setter Target="StatusSegmented.(Grid.ColumnSpan)" Value="5" />
+                                <Setter Target="StatusSegmented.HorizontalAlignment" Value="Left" />
+                                <Setter Target="DownloadsCommandBar.DefaultLabelPosition" Value="Right" />
+                            </VisualState.Setters>
+                        </VisualState>
                         <!-- Wide: everything fits on a single row. -->
                         <VisualState x:Name="WideDownloadsToolbar">
                             <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="1240" />
+                                <AdaptiveTrigger MinWindowWidth="1640" />
                             </VisualState.StateTriggers>
                             <VisualState.Setters>
                                 <Setter Target="StatusSegmented.(Grid.Row)" Value="0" />
@@ -186,13 +199,13 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE9D9;" FontSize="13" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
-                                <TextBlock Text="Total throughput" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="13" />
+                                <TextBlock Text="Total throughput" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="14" />
                                 <TextBlock Text="all active transfers, MB/s"
                                            Style="{StaticResource CaptionTextBlockStyle}"
                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="ThroughputValueText" Grid.Column="1" Text="0.0 MB/s"
-                                       FontWeight="SemiBold" FontSize="13"
+                                       FontWeight="SemiBold" FontSize="14"
                                        Foreground="{ThemeResource CustomAccentPrimaryBrush}" VerticalAlignment="Center" />
                         </Grid>
                         <lvc:CartesianChart x:Name="ThroughputChart" Height="90"
@@ -271,12 +284,12 @@
                                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
 
                                                 <Border Style="{StaticResource BadgeStyle}">
-                                                    <TextBlock Text="{Binding Category}" FontSize="11"
+                                                    <TextBlock Text="{Binding Category}" FontSize="12"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 </Border>
 
                                                 <Border Style="{StaticResource BadgeStyle}">
-                                                    <TextBlock Text="{Binding KindLabel}" FontSize="11"
+                                                    <TextBlock Text="{Binding KindLabel}" FontSize="12"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 </Border>
 
@@ -285,9 +298,9 @@
                                                         Visibility="{Binding IsDownloaded, Converter={StaticResource BoolToVisibilityConverter}}"
                                                         ToolTipService.ToolTip="{Binding SignatureSummary}">
                                                     <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                        <FontIcon Glyph="{Binding SignatureResult.Glyph, FallbackValue='&#xE9CE;'}" FontSize="11"
+                                                        <FontIcon Glyph="{Binding SignatureResult.Glyph, FallbackValue='&#xE9CE;'}" FontSize="12"
                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                        <TextBlock Text="{Binding SignatureResult.StatusBadge, FallbackValue='Checking signature…'}" FontSize="11"
+                                                        <TextBlock Text="{Binding SignatureResult.StatusBadge, FallbackValue='Checking signature…'}" FontSize="12"
                                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     </StackPanel>
                                                 </Border>
@@ -321,20 +334,20 @@
                                                     <TextBlock Text="{Binding FileName}"
                                                                Style="{StaticResource CaptionTextBlockStyle}"
                                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                                               FontSize="11" />
-                                                    <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                               FontSize="12" />
+                                                    <TextBlock Text="•" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                                Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                     <TextBlock Text="{Binding DownloadSpeed, Mode=OneWay}"
                                                                Style="{StaticResource CaptionTextBlockStyle}"
                                                                Foreground="{ThemeResource CustomAccentPrimaryBrush}"
-                                                               FontWeight="SemiBold" FontSize="11"
+                                                               FontWeight="SemiBold" FontSize="12"
                                                                Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                                    <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    <TextBlock Text="•" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                                Visibility="{Binding HasEta, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                     <TextBlock Text="{Binding DownloadEta, Mode=OneWay}"
                                                                Style="{StaticResource CaptionTextBlockStyle}"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                               FontSize="11"
+                                                               FontSize="12"
                                                                Visibility="{Binding HasEta, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                 </StackPanel>
 
@@ -342,7 +355,7 @@
                                                 <TextBlock Grid.Column="1"
                                                            Style="{StaticResource CaptionTextBlockStyle}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                           FontWeight="SemiBold" FontSize="11">
+                                                           FontWeight="SemiBold" FontSize="12">
                                                     <Run Text="{Binding ProgressPercent, Mode=OneWay}" /><Run Text="%" />
                                                 </TextBlock>
                                             </Grid>
@@ -423,7 +436,7 @@
                                         <Button Click="RemoveFromQueue_Click"
                                                 ToolTipService.ToolTip="Remove item from queue"
                                                 AutomationProperties.Name="Remove item from download queue">
-                                            <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
                                         </Button>
                                     </StackPanel>
                                 </Grid>
@@ -459,7 +472,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Log Header -->
-                        <Border Grid.Row="0" Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        <Border Grid.Row="0" Background="{ThemeResource InsetFillBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
                                 Padding="14,8" CornerRadius="8,8,0,0">
                             <Grid ColumnSpacing="10">
@@ -472,7 +485,7 @@
                                           Foreground="{ThemeResource CustomAccentPrimaryBrush}" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                     <TextBlock Text="Activity &amp; Diagnostic Log"
-                                               Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="13" />
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="14" />
                                     <TextBlock Text="Live process and verification output"
                                                Style="{StaticResource CaptionTextBlockStyle}"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
@@ -480,14 +493,14 @@
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                     <Button Click="CopyLog_Click" Padding="8,4" ToolTipService.ToolTip="Copy log to clipboard">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE8C8;" FontSize="11" />
-                                            <TextBlock Text="Copy Log" FontSize="11" />
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="12" />
+                                            <TextBlock Text="Copy Log" FontSize="12" />
                                         </StackPanel>
                                     </Button>
                                     <Button Click="ClearLog_Click" Padding="8,4" ToolTipService.ToolTip="Clear all log entries">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE894;" FontSize="11" />
-                                            <TextBlock Text="Clear" FontSize="11" />
+                                            <FontIcon Glyph="&#xE894;" FontSize="12" />
+                                            <TextBlock Text="Clear" FontSize="12" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -517,18 +530,18 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding TimeLabel}"
-                                                   FontSize="11" FontFamily="Consolas"
+                                                   FontSize="12" FontFamily="Consolas"
                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                    VerticalAlignment="Center" />
-                                        <FontIcon Grid.Column="1" Glyph="{Binding SeverityGlyph}" FontSize="11"
+                                        <FontIcon Grid.Column="1" Glyph="{Binding SeverityGlyph}" FontSize="12"
                                                    VerticalAlignment="Center"
                                                    Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
                                         <TextBlock Grid.Column="2" Text="{Binding ToolName}"
-                                                   FontSize="11" FontWeight="SemiBold"
+                                                   FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="3" Text="{Binding Message}"
-                                                   FontSize="11"
+                                                   FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    TextTrimming="CharacterEllipsis"
                                                    VerticalAlignment="Center" />
@@ -567,7 +580,7 @@
                 MaxWidth="460">
                 <StackPanel Spacing="18" HorizontalAlignment="Center">
                     <Border Width="64" Height="64" CornerRadius="32"
-                            Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                            Background="{ThemeResource InsetFillBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             HorizontalAlignment="Center">
@@ -585,7 +598,7 @@
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"
-                                   FontSize="13" />
+                                   FontSize="14" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">

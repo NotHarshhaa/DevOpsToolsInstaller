@@ -185,7 +185,7 @@ public static class RepoScannerDialog
                     {
                         Text = $"{sig.Ecosystem}: {sig.Evidence}",
                         FontFamily = new FontFamily("Cascadia Mono, Consolas"),
-                        FontSize = 11,
+                        FontSize = 12,
                         Foreground = ThemeBrushHelper.GetBrush("CustomAccentBadgeTextBrush")
                     };
                     signalsHost.Children.Add(chip);
@@ -198,7 +198,7 @@ public static class RepoScannerDialog
                         Background = ThemeBrushHelper.GetBrush("CardBackgroundFillColorSecondaryBrush"),
                         BorderBrush = ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
                         BorderThickness = new Thickness(1),
-                        CornerRadius = new CornerRadius(6),
+                        CornerRadius = new CornerRadius(4),
                         Padding = new Thickness(10, 8, 10, 8)
                     };
 
@@ -229,7 +229,7 @@ public static class RepoScannerDialog
                     textCol.Children.Add(new TextBlock
                     {
                         Text = rec.Reason,
-                        FontSize = 11,
+                        FontSize = 12,
                         Foreground = ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush"),
                         TextTrimming = TextTrimming.CharacterEllipsis
                     });
@@ -253,7 +253,7 @@ public static class RepoScannerDialog
                     {
                         Text = rec.IsInstalled ? "Installed" : "Missing",
                         FontFamily = new FontFamily("Cascadia Mono, Consolas"),
-                        FontSize = 11,
+                        FontSize = 12,
                         FontWeight = FontWeights.SemiBold,
                         Foreground = ThemeBrushHelper.GetBrush(rec.IsInstalled
                             ? "CustomSuccessBadgeTextBrush"

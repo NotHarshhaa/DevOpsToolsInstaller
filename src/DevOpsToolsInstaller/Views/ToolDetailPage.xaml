@@ -96,25 +96,25 @@
                             <Border Style="{StaticResource BadgeStyle}" VerticalAlignment="Center"
                                     x:Name="HeroFavoriteBadge">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE735;" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="Favorite" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <FontIcon Glyph="&#xE735;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="Favorite" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Border Style="{StaticResource BadgeStyle}">
-                                <TextBlock x:Name="HeroCategory" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock x:Name="HeroCategory" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
                             <Border Style="{StaticResource BadgeStyle}">
-                                <TextBlock x:Name="HeroKind" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock x:Name="HeroKind" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
                             <Border Style="{StaticResource BadgeStyle}">
-                                <TextBlock x:Name="HeroVersion" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock x:Name="HeroVersion" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
                             <Border x:Name="HeroCorporateBadge" Style="{StaticResource AccentBadgeStyle}" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource CustomAccentPrimaryBrush}" />
-                                    <TextBlock x:Name="HeroCorporateText" Text="Company Approved" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
+                                    <TextBlock x:Name="HeroCorporateText" Text="Company Approved" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource CustomAccentBadgeTextBrush}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -128,7 +128,7 @@
                                      AutomationProperties.Name="Install tool">
                             <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,0,6,0">
                                 <FontIcon Glyph="&#xE896;" FontSize="13" />
-                                <TextBlock x:Name="HeroInstallButtonText" Text="Install" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock x:Name="HeroInstallButtonText" Text="Install" FontWeight="SemiBold" FontSize="14" />
                             </StackPanel>
                             <SplitButton.Flyout>
                                 <MenuFlyout>
@@ -241,7 +241,7 @@
                             <FontIcon Glyph="&#xE9D9;" />
                         </tk:SettingsCard.HeaderIcon>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="ShaText" FontFamily="Consolas" FontSize="11"
+                            <TextBlock x:Name="ShaText" FontFamily="Consolas" FontSize="12"
                                        IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis"
                                        MaxWidth="300" VerticalAlignment="Center"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -260,7 +260,7 @@
                             <FontIcon Glyph="&#xE896;" />
                         </tk:SettingsCard.HeaderIcon>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="DownloadUrlText" FontFamily="Consolas" FontSize="11"
+                            <TextBlock x:Name="DownloadUrlText" FontFamily="Consolas" FontSize="12"
                                        IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis"
                                        MaxWidth="300" VerticalAlignment="Center"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -281,7 +281,7 @@
                         </tk:SettingsCard.HeaderIcon>
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Border x:Name="StatusBadge" Style="{StaticResource BadgeStyle}" Padding="8,2">
-                                <TextBlock x:Name="StatusBadgeText" Text="Not installed" FontSize="11" FontWeight="SemiBold"
+                                <TextBlock x:Name="StatusBadgeText" Text="Not installed" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Border>
                             <TextBlock x:Name="StatusDetailText" Text="" Style="{StaticResource CaptionTextBlockStyle}"
@@ -387,7 +387,7 @@
                                             Background="{ThemeResource LayerFillColorAltBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="6"
+                                            CornerRadius="4"
                                             Padding="12,8"
                                             Visibility="Collapsed">
                                         <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">

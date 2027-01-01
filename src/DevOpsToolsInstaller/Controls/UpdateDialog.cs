@@ -40,8 +40,8 @@ public static class UpdateDialog
         {
             Width = 48,
             Height = 48,
-            CornerRadius = new CornerRadius(10),
-            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
+            CornerRadius = new CornerRadius(8),
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
             VerticalAlignment = VerticalAlignment.Center
         };
         var logoImg = new Image
@@ -67,14 +67,14 @@ public static class UpdateDialog
             Child = new TextBlock
             {
                 Text = $"Current: v{AppUpdaterService.CurrentVersion}",
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("TextFillColorSecondaryBrush")
             }
         };
         var arrowIcon = new FontIcon
         {
             Glyph = "\uE72A",
-            FontSize = 11,
+            FontSize = 12,
             Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("AccentTextFillColorPrimaryBrush"),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -88,7 +88,7 @@ public static class UpdateDialog
             Child = new TextBlock
             {
                 Text = $"Latest: {release.TagName}",
-                FontSize = 11,
+                FontSize = 12,
                 FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                 Foreground = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("SystemFillColorSuccessBrush")
             }
@@ -191,10 +191,10 @@ public static class UpdateDialog
         };
         var notesBorder = new Border
         {
-            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("ControlFillColorSecondaryBrush"),
+            Background = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("InsetFillBrush"),
             BorderBrush = DevOpsToolsInstaller.Helpers.ThemeBrushHelper.GetBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Padding = new Thickness(12)
         };
         var notesText = new TextBlock

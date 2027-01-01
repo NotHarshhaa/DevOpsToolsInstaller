@@ -97,7 +97,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8"
-                                        Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                        Background="{ThemeResource InsetFillBrush}"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1" VerticalAlignment="Center">
                                     <FontIcon x:Name="DetailGlyph" Glyph="&#xE71D;" FontSize="20"
@@ -142,7 +142,7 @@
                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" x:Name="DetailEstSizeText"
-                                               FontSize="11"
+                                               FontSize="12"
                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                VerticalAlignment="Center" />
                                 </Grid>
@@ -186,7 +186,7 @@
                                                           ToolTipService.ToolTip="Include this tool when installing"
                                                           AutomationProperties.Name="Include this tool when installing" />
 
-                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="6"
+                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="4"
                                                         Background="{ThemeResource LogoPlateBrush}"
                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1"
@@ -202,15 +202,15 @@
                                                 </Border>
 
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
                                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                TextTrimming="CharacterEllipsis" />
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <TextBlock Text="{Binding VersionText}" FontSize="11"
+                                                        <TextBlock Text="{Binding VersionText}" FontSize="12"
                                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                        <TextBlock Text="•" FontSize="11"
+                                                        <TextBlock Text="•" FontSize="12"
                                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                                        <TextBlock Text="{Binding SizeText}" FontSize="11"
+                                                        <TextBlock Text="{Binding SizeText}" FontSize="12"
                                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     </StackPanel>
                                                 </StackPanel>
@@ -220,7 +220,7 @@
                                                     <FontIcon Glyph="&#xE73E;" FontSize="10"
                                                               Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                                                               Visibility="{Binding IsInstalledOrDownloaded, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                                    <TextBlock Text="{Binding StatusText}" FontSize="11"
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="12"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                VerticalAlignment="Center" />
                                                 </StackPanel>
@@ -361,7 +361,7 @@
                                     CornerRadius="4" Padding="6,6" VerticalAlignment="Center"
                                     Visibility="Collapsed"
                                     ToolTipService.ToolTip="Scroll left">
-                                <FontIcon Glyph="&#xE76B;" FontSize="11" />
+                                <FontIcon Glyph="&#xE76B;" FontSize="12" />
                             </Button>
 
                             <!-- Scrollable Chips Container -->
@@ -391,7 +391,7 @@
                             <Button Grid.Column="2" x:Name="ScrollRightButton" Click="ScrollRight_Click"
                                     CornerRadius="4" Padding="6,6" VerticalAlignment="Center"
                                     ToolTipService.ToolTip="Scroll right">
-                                <FontIcon Glyph="&#xE76C;" FontSize="11" />
+                                <FontIcon Glyph="&#xE76C;" FontSize="12" />
                             </Button>
                         </Grid>
 
@@ -464,7 +464,7 @@
 
                                                 <Border Grid.Column="1" Style="{StaticResource BadgeStyle}" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding ToolsCountBadgeText}"
-                                                               FontSize="11" FontWeight="Medium"
+                                                               FontSize="12" FontWeight="Medium"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 </Border>
                                             </Grid>
@@ -498,7 +498,7 @@
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
 
-                                                                <Border Grid.Column="0" Width="24" Height="24" CornerRadius="6"
+                                                                <Border Grid.Column="0" Width="24" Height="24" CornerRadius="4"
                                                                         Background="{ThemeResource LogoPlateBrush}"
                                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                                         BorderThickness="1"
@@ -521,7 +521,7 @@
                                                                            VerticalAlignment="Center" />
 
                                                                 <TextBlock Grid.Column="2" Text="{Binding VersionText}"
-                                                                           FontSize="11"
+                                                                           FontSize="12"
                                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                            VerticalAlignment="Center" />
                                                             </Grid>
@@ -530,7 +530,7 @@
                                                 </ItemsControl>
 
                                                 <TextBlock Text="{Binding RemainingToolsText}"
-                                                           FontSize="11"
+                                                           FontSize="12"
                                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                            ToolTipService.ToolTip="{Binding RemainingToolsTooltip}"
                                                            Visibility="{Binding HasRemainingTools, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -545,11 +545,11 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <TextBlock Grid.Column="0" Text="{Binding ProgressText}"
-                                                               FontSize="11"
+                                                               FontSize="12"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="1" Text="{Binding EstimatedSizeText}"
-                                                               FontSize="11"
+                                                               FontSize="12"
                                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                                VerticalAlignment="Center" />
                                                 </Grid>
@@ -614,7 +614,7 @@
                                                 <!-- All Installed Button -->
                                                 <Button Grid.Column="0"
                                                         HorizontalAlignment="Stretch"
-                                                        Padding="14,8" CornerRadius="6"
+                                                        Padding="14,8" CornerRadius="4"
                                                         IsEnabled="False"
                                                         Visibility="{Binding IsFullyInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
                                                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -626,7 +626,7 @@
                                                 <!-- View tools -->
                                                 <Button Grid.Column="1"
                                                         Click="ViewStackTools_Click"
-                                                        Padding="10,8" CornerRadius="6"
+                                                        Padding="10,8" CornerRadius="4"
                                                         ToolTipService.ToolTip="See every tool in this stack, with versions and sizes"
                                                         AutomationProperties.Name="View tools in this stack">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -683,7 +683,7 @@
                                         <TextBlock Text="Catalog Tools" FontWeight="SemiBold" FontSize="15" />
                                         <Border Style="{StaticResource BadgeStyle}" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind BuilderViewModel.FilteredAvailableCount, Mode=OneWay}"
-                                                       FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Border>
                                     </StackPanel>
                                 </Grid>
@@ -716,8 +716,8 @@
                                         <DataTemplate x:DataType="models:ToolDefinition">
                                             <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                     BorderThickness="1"
-                                                    Background="{ThemeResource ControlFillColorDefaultBrush}"
-                                                    CornerRadius="6"
+                                                    Background="{ThemeResource InsetFillBrush}"
+                                                    CornerRadius="4"
                                                     Padding="10,8"
                                                     helpers:Motion.HoverLift="True">
                                                 <Grid ColumnSpacing="10">
@@ -728,7 +728,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Logo / Glyph -->
-                                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="6"
+                                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="4"
                                                             Background="{ThemeResource LogoPlateBrush}"
                                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                             BorderThickness="1"
@@ -745,12 +745,12 @@
                                                     <!-- Tool Info -->
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                                             <Border Style="{StaticResource BadgeStyle}" Padding="4,1">
                                                                 <TextBlock Text="{x:Bind Category}" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                             </Border>
                                                         </StackPanel>
-                                                        <TextBlock Text="{x:Bind Description}" FontSize="11"
+                                                        <TextBlock Text="{x:Bind Description}" FontSize="12"
                                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                    MaxLines="1" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
@@ -766,7 +766,7 @@
                                                             AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
                                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                                             <FontIcon Glyph="&#xE710;" FontSize="10" />
-                                                            <TextBlock Text="Add" FontSize="11" FontWeight="SemiBold" />
+                                                            <TextBlock Text="Add" FontSize="12" FontWeight="SemiBold" />
                                                         </StackPanel>
                                                     </Button>
                                                 </Grid>
@@ -836,7 +836,7 @@
                                                     <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="{ThemeResource AccentFillColorDefaultBrush}" />
                                                     <TextBlock Text="{x:Bind BuilderViewModel.EstimatedSizeFormatted, Mode=OneWay}"
                                                                FontWeight="SemiBold" FontSize="12" />
-                                                    <TextBlock Text="est." FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <TextBlock Text="est." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -864,7 +864,7 @@
                                                 IsEnabled="{x:Bind BuilderViewModel.CanInstall, Mode=OneWay}"
                                                 Background="{ThemeResource AccentFillColorDefaultBrush}"
                                                 Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                                Padding="16,8" CornerRadius="6"
+                                                Padding="16,8" CornerRadius="4"
                                                 ToolTipService.ToolTip="Download and queue all tools in this stack"
                                                 AutomationProperties.Name="Install this stack">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -876,7 +876,7 @@
                                         <!-- Save Button -->
                                         <Button Click="SaveCustomStack_Click"
                                                 IsEnabled="{x:Bind BuilderViewModel.CanInstall, Mode=OneWay}"
-                                                Padding="12,8" CornerRadius="6"
+                                                Padding="12,8" CornerRadius="4"
                                                 ToolTipService.ToolTip="Save to custom presets for future 1-click use"
                                                 AutomationProperties.Name="Save stack">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -888,7 +888,7 @@
                                         <!-- Export (.json) Button -->
                                         <Button Click="ExportCustomStack_Click"
                                                 IsEnabled="{x:Bind BuilderViewModel.CanInstall, Mode=OneWay}"
-                                                Padding="12,8" CornerRadius="6"
+                                                Padding="12,8" CornerRadius="4"
                                                 ToolTipService.ToolTip="Export stack definition as JSON"
                                                 AutomationProperties.Name="Export stack as JSON">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -900,7 +900,7 @@
                                         <!-- Export Offline Air-Gap Bundle -->
                                         <Button Click="ExportBuilderOffline_Click"
                                                 IsEnabled="{x:Bind BuilderViewModel.CanInstall, Mode=OneWay}"
-                                                Padding="12,8" CornerRadius="6"
+                                                Padding="12,8" CornerRadius="4"
                                                 ToolTipService.ToolTip="Download this stack to a folder or USB for air-gapped computers"
                                                 AutomationProperties.Name="Export offline air-gap bundle">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -911,7 +911,7 @@
 
                                         <!-- Import (.json) Button -->
                                         <Button Click="ImportCustomStack_Click"
-                                                Padding="12,8" CornerRadius="6"
+                                                Padding="12,8" CornerRadius="4"
                                                 ToolTipService.ToolTip="Import stack definition from a JSON file"
                                                 AutomationProperties.Name="Import stack from JSON">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -925,7 +925,7 @@
                                     <Button Grid.Column="1"
                                             Click="ClearCustomStack_Click"
                                             IsEnabled="{x:Bind BuilderViewModel.HasTools, Mode=OneWay}"
-                                            Padding="10,8" CornerRadius="6"
+                                            Padding="10,8" CornerRadius="4"
                                             ToolTipService.ToolTip="Clear all tools from current stack"
                                             AutomationProperties.Name="Clear stack">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -946,9 +946,9 @@
                                 <Grid Grid.Row="3">
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                         <FontIcon Glyph="&#xE71D;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock Text="Stack Tools" FontWeight="SemiBold" FontSize="13" />
+                                        <TextBlock Text="Stack Tools" FontWeight="SemiBold" FontSize="14" />
                                         <TextBlock Text="• Drag items to reorder, or use Delete key to remove"
-                                                   FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                                   FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Grid>
 
@@ -968,7 +968,7 @@
                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10"
                                                 Visibility="{x:Bind BuilderViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <Border Width="56" Height="56" CornerRadius="28"
-                                                Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                                Background="{ThemeResource InsetFillBrush}"
                                                 HorizontalAlignment="Center">
                                             <FontIcon Glyph="&#xE71D;" FontSize="24"
                                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
@@ -1004,7 +1004,7 @@
                                                 <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1"
                                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                                        CornerRadius="6"
+                                                        CornerRadius="4"
                                                         Padding="10,8">
                                                     <Grid ColumnSpacing="10">
                                                         <Grid.ColumnDefinitions>
@@ -1021,7 +1021,7 @@
                                                                   ToolTipService.ToolTip="Drag to reorder" />
 
                                                         <!-- Logo / Glyph -->
-                                                        <Border Grid.Column="1" Width="32" Height="32" CornerRadius="6"
+                                                        <Border Grid.Column="1" Width="32" Height="32" CornerRadius="4"
                                                                 Background="{ThemeResource LogoPlateBrush}"
                                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                                 BorderThickness="1"
@@ -1038,12 +1038,12 @@
                                                         <!-- Name & Category -->
                                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" />
+                                                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="14" />
                                                                 <Border Style="{StaticResource BadgeStyle}" Padding="4,1">
                                                                     <TextBlock Text="{x:Bind Category}" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                                 </Border>
                                                             </StackPanel>
-                                                            <TextBlock Text="{x:Bind Description}" FontSize="11"
+                                                            <TextBlock Text="{x:Bind Description}" FontSize="12"
                                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                        MaxLines="1" TextTrimming="CharacterEllipsis" />
                                                         </StackPanel>
