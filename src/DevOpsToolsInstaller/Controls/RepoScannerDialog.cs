@@ -291,6 +291,8 @@ public static class RepoScannerDialog
             CloseButtonText = "Close",
             DefaultButton = ContentDialogButton.Close
         };
+        // The default 548px limit cuts off the right edge of this content.
+        dialog.Resources["ContentDialogMaxWidth"] = 740.0;
 
         browseBtn.Click += async (_, _) =>
         {
@@ -417,6 +419,6 @@ public static class RepoScannerDialog
         };
 
         _ = RunScanAsync();
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }

@@ -447,7 +447,7 @@ public static class VersionBrowserDialog
         ContentDialogResult result;
         try
         {
-            result = await dialog.ShowAsync();
+            result = await dialog.ShowThemedAsync();
         }
         finally
         {

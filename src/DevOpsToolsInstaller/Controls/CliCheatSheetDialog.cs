@@ -78,8 +78,10 @@ public static class CliCheatSheetDialog
             CloseButtonText = "Close",
             DefaultButton = ContentDialogButton.Close
         };
+        // The default 548px limit cuts off the right edge of this content.
+        dialog.Resources["ContentDialogMaxWidth"] = 740.0;
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     public static Border BuildRecipeCard(CliRecipe recipe, Border outputContainer, TextBlock outputText)

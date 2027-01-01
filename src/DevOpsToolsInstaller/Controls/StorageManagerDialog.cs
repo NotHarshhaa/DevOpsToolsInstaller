@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
@@ -203,7 +204,7 @@ public static class StorageManagerDialog
         };
 
         Refresh();
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     /// <summary>Builds an "icon | label ..... value" statistics row; the value column is returned via <paramref name="valueText"/>.</summary>

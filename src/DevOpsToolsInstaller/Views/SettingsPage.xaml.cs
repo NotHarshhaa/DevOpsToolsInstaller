@@ -491,7 +491,7 @@ public sealed partial class SettingsPage : Page
         });
 
         dialog.Content = sp;
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private void FixPath_Click(object sender, RoutedEventArgs e)
@@ -550,7 +550,7 @@ public sealed partial class SettingsPage : Page
         sp.Children.Add(combo);
 
         dialog.Content = sp;
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowThemedAsync();
 
         if (result == ContentDialogResult.Primary &&
             combo.SelectedItem is ComboBoxItem selItem &&
@@ -698,7 +698,7 @@ public sealed partial class SettingsPage : Page
             XamlRoot = this.XamlRoot
         };
 
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowThemedAsync();
         if (result == ContentDialogResult.Primary)
         {
             var folder = DownloadService.DefaultDownloadsFolder;
@@ -895,7 +895,7 @@ public sealed partial class SettingsPage : Page
             XamlRoot = this.XamlRoot
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private void UpdateLastCheckedDisplay()

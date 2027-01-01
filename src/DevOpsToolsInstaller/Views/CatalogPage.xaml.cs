@@ -430,7 +430,7 @@ public sealed partial class CatalogPage : Page, IRefreshablePage
             XamlRoot = XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         if (string.IsNullOrWhiteSpace(nameBox.Text))
         {

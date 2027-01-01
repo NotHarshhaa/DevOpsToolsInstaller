@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -324,6 +325,6 @@ public static class VersionSwitcherDialog
 
         dialog.Content = root;
         RefreshVersionsList();
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }

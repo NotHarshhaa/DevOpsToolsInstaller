@@ -503,7 +503,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
                     DefaultButton = ContentDialogButton.Close,
                     XamlRoot = this.XamlRoot
                 };
-                await blockDialog.ShowAsync();
+                await blockDialog.ShowThemedAsync();
                 return;
             }
 
@@ -522,7 +522,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
                     XamlRoot = this.XamlRoot
                 };
 
-                if (await warningDialog.ShowAsync() != ContentDialogResult.Primary)
+                if (await warningDialog.ShowThemedAsync() != ContentDialogResult.Primary)
                     return;
             }
         }
@@ -689,7 +689,7 @@ public sealed partial class DownloadsPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary)
             return;
 
         StatusText.Text = $"Removing {tool.Name}…";

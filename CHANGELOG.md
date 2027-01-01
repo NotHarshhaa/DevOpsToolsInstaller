@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Navigation menu in narrow windows**: the opened menu had no background, so page content showed through it.
 - **Unreadable warning tags**: warning tags in Doctor and the log drawer turned dark when the app theme differed from the Windows theme.
 - **Downloads toolbar**: commands were cut off at common window widths.
+- **Unreadable dialogs**: dialogs followed the Windows theme instead of the app theme, which left text unreadable when the two differed.
+- **Cut-off dialogs**: the Repo Auto-Detector and CLI Cheat-Sheet no longer lose their right edge.
 - **Stuck resumable downloads**: an HTTP 416 response for a fully-written `.partial` file now restarts the download instead of failing permanently.
 - **`file://` tool sources**: accepted by the security check but crashed in `HttpClient`; they are now copied locally with progress and SHA-256 verification.
 - **Missing download folder**: custom/offline-bundle destination folders are created before writing.

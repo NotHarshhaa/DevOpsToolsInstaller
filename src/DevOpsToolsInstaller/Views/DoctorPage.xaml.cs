@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -145,7 +146,7 @@ public sealed partial class DoctorPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary)
             return;
 
         var result = PathDoctorService.ApplySafeFixes();
@@ -194,7 +195,7 @@ public sealed partial class DoctorPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary)
             return;
 
         if (PathDoctorService.RestoreBackup(_lastPathFixBackup))
@@ -338,7 +339,7 @@ public sealed partial class DoctorPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        var dialogResult = await dialog.ShowAsync();
+        var dialogResult = await dialog.ShowThemedAsync();
         if (dialogResult != ContentDialogResult.Primary)
             return;
 
@@ -418,6 +419,6 @@ public sealed partial class DoctorPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }

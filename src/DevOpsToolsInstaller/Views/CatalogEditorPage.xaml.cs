@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.IO;
 using System.Linq;
@@ -181,7 +182,7 @@ public sealed partial class CatalogEditorPage : Page, IRefreshablePage
             XamlRoot = XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         CustomCatalogService.Delete(id);
         Clear_Click(sender, e);

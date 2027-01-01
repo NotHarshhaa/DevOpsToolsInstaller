@@ -87,7 +87,7 @@ public static class PrerequisiteGuardDialog
             DefaultButton = ContentDialogButton.Primary
         };
 
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowThemedAsync();
         return result switch
         {
             ContentDialogResult.Primary => PrerequisiteDecision.InstallWithPrerequisites,

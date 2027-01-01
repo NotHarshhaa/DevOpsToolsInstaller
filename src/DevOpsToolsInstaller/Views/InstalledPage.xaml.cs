@@ -1035,7 +1035,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private bool _isRunningHealthChecks;
@@ -1222,7 +1222,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     // ── Uninstall ───────────────────────────────────────────────────────
@@ -1263,7 +1263,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary)
             return;
 
         StatusText.Text = $"Removing {tool.Name}…";
@@ -1317,7 +1317,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary)
             return;
 
         var dlFolder = DownloadService.DefaultDownloadsFolder;
@@ -1441,7 +1441,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 DefaultButton = ContentDialogButton.Close
             };
 
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {
@@ -1503,7 +1503,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 DefaultButton = ContentDialogButton.Close
             };
 
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {
@@ -1563,7 +1563,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 CloseButtonText = "OK",
                 DefaultButton = ContentDialogButton.Close
             };
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {
@@ -1607,7 +1607,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 CloseButtonText = "OK",
                 DefaultButton = ContentDialogButton.Close
             };
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {
@@ -1658,7 +1658,7 @@ public sealed partial class InstalledPage : Page, IRefreshablePage
                 CloseButtonText = "OK",
                 DefaultButton = ContentDialogButton.Close
             };
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {

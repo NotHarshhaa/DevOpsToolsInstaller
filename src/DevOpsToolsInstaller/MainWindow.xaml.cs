@@ -1003,7 +1003,7 @@ public sealed partial class MainWindow : Window
             dialog.Hide();
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
 
         if (chosen is not null)
         {

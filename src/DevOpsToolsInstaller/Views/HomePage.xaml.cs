@@ -433,7 +433,7 @@ public sealed partial class HomePage : Page, IRefreshablePage
             DefaultButton = ContentDialogButton.Close
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private void SeeAllStacks_Click(object sender, RoutedEventArgs e)
@@ -612,7 +612,7 @@ public sealed partial class HomePage : Page, IRefreshablePage
             CloseButtonText = closeText,
             DefaultButton = ContentDialogButton.Close
         };
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private async void InstallPopularTool_Click(object sender, RoutedEventArgs e)

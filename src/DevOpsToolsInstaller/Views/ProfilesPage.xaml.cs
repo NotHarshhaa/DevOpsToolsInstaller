@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -302,7 +303,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         ProfileStoreService.Delete(profile.Id);
         RefreshProfiles();
@@ -374,7 +375,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             CloseButtonText = "Close",
             XamlRoot = xamlRoot
         };
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 
     private async void RestoreSnapshot_Click(object sender, RoutedEventArgs e)
@@ -405,7 +406,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         await InstallToolsAsync(missing, $"snapshot '{snapshot.Name}'");
     }
@@ -427,7 +428,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         SnapshotService.Delete(snapshot.Name);
         RefreshSnapshots();
@@ -462,7 +463,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
         InstallHistoryService.Clear();
         RefreshHistory();
         ShowNotice("Install history cleared.", InfoBarSeverity.Informational);
@@ -527,7 +528,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
         if (toolCombo.SelectedItem is not ComboBoxItem selectedTool ||
             selectedTool.Tag is not string selectedId ||
             versionCombo.SelectedItem is not string version)
@@ -750,7 +751,7 @@ public sealed partial class ProfilesPage : Page, IRefreshablePage
             XamlRoot = xamlRoot
         };
 
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowThemedAsync();
         return (
             string.IsNullOrWhiteSpace(nameBox.Text) ? defaultName : nameBox.Text.Trim(),
             descBox.Text?.Trim() ?? string.Empty,

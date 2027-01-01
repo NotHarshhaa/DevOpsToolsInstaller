@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -928,7 +929,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
             XamlRoot = this.XamlRoot
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
         CustomStacksService.DeleteCustomStack(target.Id);
         mw.Bundles.Remove(target);
@@ -996,7 +997,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                 CloseButtonText = "OK",
                 DefaultButton = ContentDialogButton.Close
             };
-            await dialog.ShowAsync();
+            await dialog.ShowThemedAsync();
         }
         catch (Exception ex)
         {
@@ -1455,7 +1456,7 @@ public sealed partial class StacksPage : Page, IRefreshablePage
                 XamlRoot = this.XamlRoot
             };
 
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return;
 
             int selected = 0;
             foreach (var (box, match) in checkboxes)

@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -213,7 +214,7 @@ public static class BundleSelectionDialog
         rootStack.Children.Add(scrollViewer);
         dialog.Content = rootStack;
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
         return selectedBundle;
     }
 }

@@ -1,3 +1,4 @@
+using DevOpsToolsInstaller.Helpers;
 using System;
 using System.IO;
 using System.Threading;
@@ -347,6 +348,6 @@ public static class UpdateDialog
             args.Cancel = true; // Keep dialog visible
         };
 
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }
